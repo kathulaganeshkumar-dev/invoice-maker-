@@ -34,16 +34,21 @@ export class DocumentArchiveService {
       if (!company) return { savedPath: null, error: 'Company not found' };
 
       const branch = invoice.branch_id
-        ? await this.companyService.getBranchById(companyId, invoice.branch_id)
+        ? (await this.companyService.getBranches(companyId)).find((b) => b.id === invoice.branch_id) || null
         : null;
 
       const template = (invoice as any).letterhead_template_id
         ? await this.letterheadService.getTemplateById(companyId, (invoice as any).letterhead_template_id)
         : null;
 
+      const letterheadTemplate = (invoice as any).letterhead_background_id
+        ? await this.letterheadService.getTemplateById(companyId, (invoice as any).letterhead_background_id)
+        : null;
+
       const pdfBytes = await PdfEngine.generateInvoicePdf(invoice, {
         mode: 'DIGITAL_LETTERHEAD',
         template: template || undefined,
+        letterheadTemplate: letterheadTemplate || undefined,
         company,
         branch,
       });
@@ -105,16 +110,21 @@ export class DocumentArchiveService {
       if (!company) return { savedPath: null, error: 'Company not found' };
 
       const branch = quotation.branch_id
-        ? await this.companyService.getBranchById(companyId, quotation.branch_id)
+        ? (await this.companyService.getBranches(companyId)).find((b) => b.id === quotation.branch_id) || null
         : null;
 
       const template = (quotation as any).letterhead_template_id
         ? await this.letterheadService.getTemplateById(companyId, (quotation as any).letterhead_template_id)
         : null;
 
+      const letterheadTemplate = (quotation as any).letterhead_background_id
+        ? await this.letterheadService.getTemplateById(companyId, (quotation as any).letterhead_background_id)
+        : null;
+
       const pdfBytes = await PdfEngine.generateQuotationPdf(quotation, {
         mode: 'DIGITAL_LETTERHEAD',
         template: template || undefined,
+        letterheadTemplate: letterheadTemplate || undefined,
         company,
         branch,
       } as any);

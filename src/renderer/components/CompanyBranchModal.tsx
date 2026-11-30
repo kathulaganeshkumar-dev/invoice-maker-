@@ -487,9 +487,6 @@ export const CompanyBranchModal: React.FC<Props> = ({
                 >
                   <span>New</span>
                 </button>
-                <span className="text-xs text-slate-500">
-                  Click row to open company • Click company name to edit
-                </span>
               </div>
 
               {/* Business Companies Table (scrollable when companies exceed viewport space) */}

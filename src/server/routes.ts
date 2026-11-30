@@ -1664,10 +1664,20 @@ export function createApiRouter(db: Knex): Router {
         template = undefined;
       }
 
+      const requestedLetterheadId =
+        req.query.letterhead_id !== undefined
+          ? (req.query.letterhead_id as string)
+          : invoice.letterhead_background_id;
+      let letterheadTemplate: any = null;
+      if (requestedLetterheadId) {
+        letterheadTemplate = await letterheadService.getTemplateById(companyId, requestedLetterheadId);
+      }
+
       const mode = (req.query.mode as any) || 'DIGITAL_LETTERHEAD';
       const pdfBytes = await PdfEngine.generateInvoicePdf(invoice, {
         mode,
         template: template || undefined,
+        letterheadTemplate: letterheadTemplate || undefined,
         company: company!,
         branch,
       });
@@ -1939,12 +1949,22 @@ export function createApiRouter(db: Knex): Router {
       if (req.query.bottom_margin_mm) {
         quotation.bottom_margin_mm = Number(req.query.bottom_margin_mm);
       }
-      const showOverlay = req.query.overlay === 'true' || Boolean(quotation.print_letterhead_overlay);
+      const requestedLetterheadId =
+        req.query.letterhead_id !== undefined
+          ? (req.query.letterhead_id as string)
+          : quotation.letterhead_background_id;
+      let letterheadTemplate: any = null;
+      if (requestedLetterheadId) {
+        letterheadTemplate = await letterheadService.getTemplateById(companyId, requestedLetterheadId);
+      }
+
+      const showOverlay = req.query.overlay === 'true' || Boolean(quotation.print_letterhead_overlay) || Boolean(letterheadTemplate);
 
       const mode = (req.query.mode as any) || 'DIGITAL_LETTERHEAD';
       const pdfBytes = await PdfEngine.generateQuotationPdf(quotation, {
         mode,
         template: template || undefined,
+        letterheadTemplate: letterheadTemplate || undefined,
         company: company!,
         branch,
         showOverlay,
@@ -2524,9 +2544,12 @@ export function createApiRouter(db: Knex): Router {
       const orientation = req.body?.orientation === 'LANDSCAPE' || req.body?.orientation === 'PORTRAIT'
         ? req.body.orientation
         : undefined;
-      const appliesTo = req.body?.applies_to === 'INVOICE' || req.body?.applies_to === 'QUOTATION'
-        ? req.body.applies_to
-        : 'BOTH';
+      const appliesTo =
+        req.body?.applies_to === 'INVOICE' ||
+        req.body?.applies_to === 'QUOTATION' ||
+        req.body?.applies_to === 'LETTERHEAD'
+          ? req.body.applies_to
+          : 'BOTH';
 
       const result = await letterheadService.importTemplateFile(
         companyId,
@@ -2550,10 +2573,11 @@ export function createApiRouter(db: Knex): Router {
       const { companyId, templateId } = getParams(req);
       const fileInfo = await letterheadService.getTemplateFile(companyId, templateId);
       const safeFileName = sanitizeFilenameSegment(fileInfo.fileName, 'template');
+      const resolvedPath = path.resolve(fileInfo.filePath);
       res.setHeader('Content-Type', fileInfo.contentType);
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Content-Disposition', `inline; filename="${safeFileName}"`);
-      res.sendFile(fileInfo.filePath);
+      res.sendFile(resolvedPath);
     } catch (err: any) {
       res.status(404).json({ error: err.message });
     }

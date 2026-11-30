@@ -390,6 +390,7 @@ export interface Invoice {
   cancelled_at?: string;
   cancellation_reason?: string;
   letterhead_template_id?: string;
+  letterhead_background_id?: string;
   notes?: string;
   terms_conditions?: string;
   terms_and_conditions?: string;
@@ -485,6 +486,7 @@ export interface Quotation {
   converted_invoice_id?: string;
   converted_at?: string;
   letterhead_template_id?: string;
+  letterhead_background_id?: string;
   salutation?: string; // default "Dear Sir,"
   opening_text?: string; // default "With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following."
   closing_text?: string; // default "Thanking you and assuring of our best services and attention at all times."
@@ -790,7 +792,7 @@ export interface LayoutConfiguration {
   is_igst?: boolean;
 }
 
-export type TemplateAppliesTo = 'INVOICE' | 'QUOTATION' | 'BOTH';
+export type TemplateAppliesTo = 'INVOICE' | 'QUOTATION' | 'BOTH' | 'LETTERHEAD';
 
 export interface LetterheadTemplate {
   id: string;

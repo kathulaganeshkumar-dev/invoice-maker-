@@ -21,6 +21,8 @@ import {
   Layers,
   ArrowUpRight,
   TrendingUp,
+  RefreshCw,
+  Activity,
 } from 'lucide-react';
 
 interface Props {

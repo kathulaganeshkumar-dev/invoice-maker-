@@ -278,6 +278,7 @@ export class QuotationService {
         closing_text: input.closing_text || 'Thanking you and assuring of our best services and attention at all times.',
         sign_off_company: input.sign_off_company || 'For VARUN SYSTEMS.',
         letterhead_template_id: input.letterhead_template_id || undefined,
+        letterhead_background_id: input.letterhead_background_id || undefined,
         notes: input.notes || undefined,
         terms_conditions: terms,
         terms_and_conditions: terms,
@@ -448,6 +449,7 @@ export class QuotationService {
         left_margin_mm: input.left_margin_mm !== undefined ? Number(input.left_margin_mm) : existing.left_margin_mm,
         right_margin_mm: input.right_margin_mm !== undefined ? Number(input.right_margin_mm) : existing.right_margin_mm,
         print_letterhead_overlay: input.print_letterhead_overlay !== undefined ? Boolean(input.print_letterhead_overlay) : existing.print_letterhead_overlay,
+        letterhead_background_id: input.letterhead_background_id !== undefined ? input.letterhead_background_id : existing.letterhead_background_id,
         is_gst: input.is_gst !== undefined ? Boolean(input.is_gst) : existing.is_gst,
         updated_at: now,
       };

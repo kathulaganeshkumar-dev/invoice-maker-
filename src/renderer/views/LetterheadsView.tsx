@@ -27,7 +27,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
   const [viewingCompanyId, setViewingCompanyId] = useState<string>(companyId);
   const [templates, setTemplates] = useState<LetterheadTemplate[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<'ALL' | 'INVOICE' | 'QUOTATION' | 'BOTH'>('ALL');
+  const [activeTab, setActiveTab] = useState<'ALL' | 'INVOICE' | 'QUOTATION' | 'BOTH' | 'LETTERHEAD'>('ALL');
 
   // Upload Print Template Form State
   const [uploadCompanyId, setUploadCompanyId] = useState<string>(companyId);
@@ -196,14 +196,25 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
     if (activeTab === 'BOTH') {
       return templates.filter((t) => !t.applies_to || t.applies_to === 'BOTH');
     }
+    if (activeTab === 'LETTERHEAD') {
+      return templates.filter((t) => t.applies_to === 'LETTERHEAD');
+    }
     return templates;
   }, [templates, activeTab]);
 
   const countInvoice = templates.filter((t) => t.applies_to === 'INVOICE').length;
   const countQuotation = templates.filter((t) => t.applies_to === 'QUOTATION').length;
   const countBoth = templates.filter((t) => !t.applies_to || t.applies_to === 'BOTH').length;
+  const countLetterhead = templates.filter((t) => t.applies_to === 'LETTERHEAD').length;
 
   const renderAppliesToBadge = (scope?: TemplateAppliesTo) => {
+    if (scope === 'LETTERHEAD') {
+      return (
+        <span className="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+          Letterhead
+        </span>
+      );
+    }
     if (scope === 'INVOICE') {
       return (
         <span className="text-[10px] bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 font-bold px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
@@ -343,6 +354,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
               <option value="BOTH">Both Invoices &amp; Quotations</option>
               <option value="INVOICE">Invoices Only</option>
               <option value="QUOTATION">Quotations Only</option>
+              <option value="LETTERHEAD">Letterhead (Print On)</option>
             </select>
           </div>
 
@@ -425,6 +437,17 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
               }`}
             >
               Both ({countBoth})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('LETTERHEAD')}
+              className={`px-3 py-1 rounded-md transition-colors ${
+                activeTab === 'LETTERHEAD'
+                  ? 'bg-emerald-600 text-white shadow-xs font-bold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              Letterheads ({countLetterhead})
             </button>
           </div>
         </div>
@@ -697,6 +720,34 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                           Available in both Commercial Quotations and Sales &amp; Tax Invoices.
+                        </p>
+                      </div>
+                    </label>
+
+                    <label
+                      className={`flex items-start space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                        editAppliesTo === 'LETTERHEAD'
+                          ? 'bg-emerald-50/70 border-emerald-400 dark:bg-emerald-950/40 dark:border-emerald-700'
+                          : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="appliesTo"
+                        value="LETTERHEAD"
+                        checked={editAppliesTo === 'LETTERHEAD'}
+                        onChange={() => setEditAppliesTo('LETTERHEAD')}
+                        className="mt-0.5 text-emerald-600 cursor-pointer"
+                      />
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                          <span>Letterhead</span>
+                          <span className="text-[9px] bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold px-1.5 py-0.2 rounded">
+                            Print Background
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          Listed under Letterheads so you can print any Invoice or Quotation on it (including softcopy PDFs).
                         </p>
                       </div>
                     </label>

@@ -105,6 +105,8 @@ export const QuotationsView: React.FC<Props> = ({
 
   // Selected print template in the viewing modal
   const [activePrintTemplateId, setActivePrintTemplateId] = useState<string>('');
+  const [selectedLetterheadId, setSelectedLetterheadId] = useState<string>('');
+  const [activeLetterheadId, setActiveLetterheadId] = useState<string>('');
   const [isQuickAddCustomerOpen, setIsQuickAddCustomerOpen] = useState<boolean>(false);
 
   // Staff and Creator state
@@ -178,6 +180,20 @@ export const QuotationsView: React.FC<Props> = ({
       sublabel: `${tpl.file_type} - ${tpl.orientation || 'Portrait'}`,
     }));
   }, [quotationTemplates]);
+
+  const letterheadOptions = useMemo(() => {
+    const letterheadsOnly = templates.filter(
+      (tpl) => tpl.applies_to === 'LETTERHEAD' || tpl.id === 'builtin-varun-shree-letterhead'
+    );
+    return [
+      { value: '', label: 'None (Plain / Pre-printed)', sublabel: 'No background letterhead' },
+      ...letterheadsOnly.map((tpl) => ({
+        value: tpl.id,
+        label: tpl.id.startsWith('builtin-') ? `${tpl.name} (Built-in)` : tpl.name,
+        sublabel: `${tpl.file_type} - ${tpl.orientation || 'Portrait'}`,
+      })),
+    ];
+  }, [templates]);
 
   const catalogItemOptions = useMemo(() => {
     return products.map((p) => {
@@ -260,9 +276,11 @@ export const QuotationsView: React.FC<Props> = ({
       const full = await api.getQuotation(companyId, q.id);
       setViewingQuotation(full || q);
       setActivePrintTemplateId(full?.letterhead_template_id || q.letterhead_template_id || (templates[0]?.id || ''));
+      setActiveLetterheadId(full?.letterhead_background_id || q.letterhead_background_id || '');
     } catch {
       setViewingQuotation(q);
       setActivePrintTemplateId(q.letterhead_template_id || (templates[0]?.id || ''));
+      setActiveLetterheadId(q.letterhead_background_id || '');
     }
   };
 
@@ -459,6 +477,7 @@ export const QuotationsView: React.FC<Props> = ({
       setQuoteDate(target.quotation_date ? target.quotation_date.split('T')[0] : new Date().toISOString().split('T')[0]);
       setValidUntil(target.valid_until_date ? target.valid_until_date.split('T')[0] : new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]);
       setSelectedTemplateId(target.letterhead_template_id || '');
+      setSelectedLetterheadId(target.letterhead_background_id || '');
       setCreatorName(target.created_by_device_name || '');
       setTopMarginMm(target.top_margin_mm !== undefined && target.top_margin_mm !== null ? Number(target.top_margin_mm) : 55);
       setBottomMarginMm(target.bottom_margin_mm !== undefined && target.bottom_margin_mm !== null ? Number(target.bottom_margin_mm) : 32);
@@ -562,6 +581,8 @@ export const QuotationsView: React.FC<Props> = ({
           quotation_date: quoteDate,
           valid_until_date: validUntil,
           letterhead_template_id: selectedTemplateId || undefined,
+          letterhead_background_id: selectedLetterheadId || undefined,
+          print_letterhead_overlay: Boolean(selectedLetterheadId),
           created_by_device_name: creatorName.trim() || undefined,
           top_margin_mm: topMarginMm,
           bottom_margin_mm: bottomMarginMm,
@@ -617,6 +638,8 @@ export const QuotationsView: React.FC<Props> = ({
         quotation_date: quoteDate,
         valid_until_date: validUntil,
         letterhead_template_id: selectedTemplateId || undefined,
+        letterhead_background_id: selectedLetterheadId || undefined,
+        print_letterhead_overlay: Boolean(selectedLetterheadId),
         created_by_device_name: creatorName.trim() || undefined,
         top_margin_mm: topMarginMm,
         bottom_margin_mm: bottomMarginMm,
@@ -704,9 +727,19 @@ export const QuotationsView: React.FC<Props> = ({
     }
   };
 
-  const handlePrintPdf = (quoteId: string, mode: 'DIGITAL_LETTERHEAD' | 'PREPRINTED_STATIONERY' = 'DIGITAL_LETTERHEAD') => {
-    const templateId = activePrintTemplateId || selectedTemplateId || templates[0]?.id || '';
-    const url = api.getQuotationPdfUrl(companyId, quoteId, { mode, templateId: templateId || undefined });
+  const handlePrintPdf = (
+    quoteId: string,
+    mode: 'DIGITAL_LETTERHEAD' | 'PREPRINTED_STATIONERY' = 'DIGITAL_LETTERHEAD',
+    templateOverride?: string,
+    letterheadOverride?: string
+  ) => {
+    const templateId = templateOverride !== undefined ? templateOverride : (activePrintTemplateId || selectedTemplateId || templates[0]?.id || '');
+    const letterheadId = letterheadOverride !== undefined ? letterheadOverride : activeLetterheadId;
+    const url = api.getQuotationPdfUrl(companyId, quoteId, {
+      mode,
+      templateId: templateId || undefined,
+      letterheadId,
+    });
     window.open(url, '_blank');
   };
 
@@ -726,7 +759,11 @@ export const QuotationsView: React.FC<Props> = ({
       }
 
       const templateId = activePrintTemplateId || selectedTemplateId || templates[0]?.id || '';
-      const pdfUrl = api.getQuotationPdfUrl(companyId, quoteId, { mode: 'DIGITAL_LETTERHEAD', templateId: templateId || undefined });
+      const pdfUrl = api.getQuotationPdfUrl(companyId, quoteId, {
+        mode: 'DIGITAL_LETTERHEAD',
+        templateId: templateId || undefined,
+        letterheadId: activeLetterheadId,
+      });
       const res = await fetch(pdfUrl);
       if (!res.ok) throw new Error('Failed to generate Quotation PDF from server');
       const blob = await res.blob();
@@ -769,6 +806,7 @@ export const QuotationsView: React.FC<Props> = ({
     setCustomerGstinInput('');
     setItems([{ item_name: '', description: '', hsn_or_sac: '', quantity: '1', units: '01', rate: '', gst_rate: '18.00', unit: 'NOS' }]);
     setNotes('');
+    setSelectedLetterheadId('');
     setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_TERMS);
     setCustomRoundOff('0.00');
     setAutoSaveNewItems(true);
@@ -1222,7 +1260,12 @@ export const QuotationsView: React.FC<Props> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handlePrintPdf(q.id, 'DIGITAL_LETTERHEAD');
+                          handlePrintPdf(
+                            q.id,
+                            'DIGITAL_LETTERHEAD',
+                            q.letterhead_template_id || templates[0]?.id || '',
+                            q.letterhead_background_id || ''
+                          );
                         }}
                         className="inline-flex items-center space-x-1 px-2 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold transition-colors shadow-xs"
                         title="Open Quotation PDF immediately"
@@ -1315,17 +1358,26 @@ export const QuotationsView: React.FC<Props> = ({
             <div className="p-6 overflow-y-auto space-y-4 text-xs flex-1">
               {/* Template Switcher & Print Toolbar */}
               <div className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center space-x-2 flex-1 min-w-[260px]">
+                <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[300px]">
                   <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1.5 shrink-0">
                     <FileText className="w-4 h-4 text-brand-600" />
                     <span>Template:</span>
                   </span>
-                  <div className="flex-1 max-w-sm">
+                  <div className="flex-1 min-w-[180px] max-w-xs">
                     <SearchableSelect
                       options={printTemplateOptions}
                       value={activePrintTemplateId}
                       onChange={(val) => setActivePrintTemplateId(val)}
                       placeholder="Select print template..."
+                      size="sm"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-[180px] max-w-xs">
+                    <SearchableSelect
+                      options={letterheadOptions}
+                      value={activeLetterheadId}
+                      onChange={(val) => setActiveLetterheadId(val)}
+                      placeholder="Letterhead (Optional)..."
                       size="sm"
                     />
                   </div>
@@ -1644,13 +1696,6 @@ export const QuotationsView: React.FC<Props> = ({
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
                     <label className="font-semibold text-slate-700 dark:text-slate-300">Customer *</label>
-                    <button
-                      type="button"
-                      onClick={() => setIsQuickAddCustomerOpen(true)}
-                      className="text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-semibold cursor-pointer"
-                    >
-                      <span>+ New Customer</span>
-                    </button>
                   </div>
                   <SearchableSelect
                     options={customerOptions}
@@ -1689,7 +1734,7 @@ export const QuotationsView: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Print Template Selection for new quotation */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
@@ -1703,6 +1748,22 @@ export const QuotationsView: React.FC<Props> = ({
                     value={selectedTemplateId}
                     onChange={(val) => setSelectedTemplateId(val)}
                     placeholder="Select print template..."
+                  />
+                </div>
+
+                {/* Letterhead Selection (Print On) */}
+                <div>
+                  <div className="flex items-center justify-between h-6 mb-1.5">
+                    <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
+                      <FileText className="w-3.5 h-3.5 text-purple-600" />
+                      <span>Letterhead (Print On)</span>
+                    </label>
+                  </div>
+                  <SearchableSelect
+                    options={letterheadOptions}
+                    value={selectedLetterheadId}
+                    onChange={(val) => setSelectedLetterheadId(val)}
+                    placeholder="Select letterhead..."
                   />
                 </div>
 

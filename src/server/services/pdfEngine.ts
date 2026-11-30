@@ -165,11 +165,55 @@ function getStateInitials(stateName?: string, stateCode?: string, gstin?: string
 export interface PdfGenerationOptions {
   mode: 'DIGITAL_LETTERHEAD' | 'PREPRINTED_STATIONERY';
   template?: LetterheadTemplate;
+  letterheadTemplate?: LetterheadTemplate;
   company: Company;
   branch?: Branch;
 }
 
 export class PdfEngine {
+  /**
+   * Draws a PDF/PNG/JPG letterhead template as a full-page background behind document content.
+   */
+  private static async drawLetterheadBackground(
+    pdfDoc: PDFDocument,
+    page: PDFPage,
+    bgTemplate?: LetterheadTemplate
+  ): Promise<boolean> {
+    if (!bgTemplate?.file_path || !fs.existsSync(bgTemplate.file_path)) {
+      return false;
+    }
+    try {
+      const { width, height } = page.getSize();
+      const tplPath = bgTemplate.file_path;
+      const ext = tplPath.toLowerCase();
+      const bgBytes = fs.readFileSync(tplPath);
+
+      if (bgTemplate.file_type === 'PDF' || ext.endsWith('.pdf')) {
+        const bgDoc = await PDFDocument.load(bgBytes, { ignoreEncryption: true });
+        if (bgDoc.getPageCount() > 0) {
+          const [bgPage] = await pdfDoc.embedPages([bgDoc.getPages()[0]]);
+          page.drawPage(bgPage, { x: 0, y: 0, width, height });
+          return true;
+        }
+      } else if (
+        bgTemplate.file_type === 'PNG' ||
+        bgTemplate.file_type === 'JPG' ||
+        ext.endsWith('.png') ||
+        ext.endsWith('.jpg') ||
+        ext.endsWith('.jpeg')
+      ) {
+        const embeddedImg =
+          bgTemplate.file_type === 'PNG' || ext.endsWith('.png')
+            ? await pdfDoc.embedPng(bgBytes)
+            : await pdfDoc.embedJpg(bgBytes);
+        page.drawImage(embeddedImg, { x: 0, y: 0, width, height });
+        return true;
+      }
+    } catch {
+      // Background overlay fallback ignored
+    }
+    return false;
+  }
   /**
    * Generates a vector-accurate PDF invoice supporting both Digital letterhead backgrounds
    * and Preprinted stationery overlay.
@@ -209,42 +253,43 @@ export class PdfEngine {
 
     const isDigital = options.mode === 'DIGITAL_LETTERHEAD';
     const template = options.template;
+    const bgTemplate = options.letterheadTemplate || template;
 
     let pdfDoc: PDFDocument;
     let page: PDFPage;
     let hasFileBackground = false;
 
     // Check if background template file (PDF / PNG / JPG) exists
-    const tplPath = template?.file_path;
+    const tplPath = bgTemplate?.file_path;
     const hasValidPath = Boolean(tplPath && fs.existsSync(tplPath));
 
     if (isDigital && hasValidPath && tplPath) {
       const ext = tplPath.toLowerCase();
       const templateBytes = fs.readFileSync(tplPath);
 
-      if (template?.file_type === 'PDF' || ext.endsWith('.pdf')) {
+      if (bgTemplate?.file_type === 'PDF' || ext.endsWith('.pdf')) {
         pdfDoc = await PDFDocument.load(templateBytes, { ignoreEncryption: true });
         if (pdfDoc.getPageCount() > 0) {
           page = pdfDoc.getPage(0);
         } else {
           page = pdfDoc.addPage(
-            template?.orientation === 'LANDSCAPE' ? [841.89, 595.28] : [595.28, 841.89]
+            bgTemplate?.orientation === 'LANDSCAPE' ? [841.89, 595.28] : [595.28, 841.89]
           );
         }
         hasFileBackground = true;
       } else if (
-        template?.file_type === 'PNG' ||
-        template?.file_type === 'JPG' ||
+        bgTemplate?.file_type === 'PNG' ||
+        bgTemplate?.file_type === 'JPG' ||
         ext.endsWith('.png') ||
         ext.endsWith('.jpg') ||
         ext.endsWith('.jpeg')
       ) {
         pdfDoc = await PDFDocument.create();
-        const isLandscape = template?.orientation === 'LANDSCAPE';
+        const isLandscape = bgTemplate?.orientation === 'LANDSCAPE';
         page = pdfDoc.addPage(isLandscape ? [841.89, 595.28] : [595.28, 841.89]);
         const { width: pW, height: pH } = page.getSize();
         const embeddedImg =
-          template?.file_type === 'PNG' || ext.endsWith('.png')
+          bgTemplate?.file_type === 'PNG' || ext.endsWith('.png')
             ? await pdfDoc.embedPng(templateBytes)
             : await pdfDoc.embedJpg(templateBytes);
         page.drawImage(embeddedImg, { x: 0, y: 0, width: pW, height: pH });
@@ -1335,19 +1380,14 @@ export class PdfEngine {
     const toPdfY = (topY: number) => height - topY;
 
     // Optional Digital Letterhead Overlay
-    const renderDigitalOverlay = Boolean(
-      (invoice.print_letterhead_overlay || (options as any).showOverlay) &&
+    const activeBgTemplate =
       options.mode !== 'PREPRINTED_STATIONERY'
-    );
-    if (renderDigitalOverlay && options.template?.file_path && fs.existsSync(options.template.file_path)) {
-      try {
-        const bgBytes = fs.readFileSync(options.template.file_path);
-        const bgDoc = await PDFDocument.load(bgBytes);
-        const [bgPage] = await pdfDoc.embedPages([bgDoc.getPages()[0]]);
-        page.drawPage(bgPage, { x: 0, y: 0, width, height });
-      } catch {
-        // Overlay fallback ignored
-      }
+        ? options.letterheadTemplate ||
+          (options.template?.id === 'builtin-varun-shree-letterhead' ? options.template : undefined) ||
+          ((invoice.print_letterhead_overlay || (options as any).showOverlay) ? options.template : undefined)
+        : undefined;
+    if (activeBgTemplate) {
+      await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
     }
 
     const drawHeaderAndBoxes = (isContinuation: boolean = false) => {
@@ -1663,6 +1703,9 @@ export class PdfEngine {
         page.drawLine({ start: { x: leftX, y: toPdfY(currentY) }, end: { x: rightX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
 
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+        if (activeBgTemplate) {
+          await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+        }
         currentY = drawHeaderAndBoxes(true);
         currentY = drawTableHeader(currentY);
       }
@@ -2116,8 +2159,17 @@ export class PdfEngine {
       fontItalic = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
     }
 
+    const activeBgTemplate =
+      options.mode !== 'PREPRINTED_STATIONERY'
+        ? options.letterheadTemplate ||
+          (options.template?.id === 'builtin-varun-shree-letterhead' ? options.template : undefined) ||
+          ((invoice.print_letterhead_overlay || (options as any).showOverlay) ? options.template : undefined)
+        : undefined;
+    const hasBgOverlay = Boolean(activeBgTemplate?.file_path && fs.existsSync(activeBgTemplate.file_path));
+
     const pageWidthPt = 612;
-    const pageHeightPt = 792;
+    const pageHeightPt = hasBgOverlay ? 841.89 : 792;
+    const yOffset = hasBgOverlay ? 28 : 0;
 
     const companyName = (options.company?.legal_name || options.company?.name || 'VARUN SHREE INFOTECH PVT LTD.').trim();
     const companyGstin = (options.company?.gstin || options.branch?.gstin || '36AAKCV1634J1Z3').trim();
@@ -2207,20 +2259,11 @@ export class PdfEngine {
 
     let page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
     const { width, height } = page.getSize();
-    const toPdfY = (topY: number) => height - topY;
+    const toPdfY = (topY: number) => height - (topY + yOffset);
 
     // Optional Digital Letterhead Overlay
-    const renderDigitalOverlay = Boolean(
-      (invoice.print_letterhead_overlay || (options as any).showOverlay) &&
-      options.mode !== 'PREPRINTED_STATIONERY'
-    );
-    if (renderDigitalOverlay && options.template?.file_path && fs.existsSync(options.template.file_path)) {
-      try {
-        const bgBytes = fs.readFileSync(options.template.file_path);
-        const bgDoc = await PDFDocument.load(bgBytes);
-        const [bgPage] = await pdfDoc.embedPages([bgDoc.getPages()[0]]);
-        page.drawPage(bgPage, { x: 0, y: 0, width, height });
-      } catch {}
+    if (hasBgOverlay && activeBgTemplate) {
+      await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
     }
 
     // Geometry based on exact coordinates from official VSIT sample PDFs
@@ -2862,6 +2905,9 @@ export class PdfEngine {
         });
 
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+        if (hasBgOverlay && activeBgTemplate) {
+          await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+        }
         currentTopY = drawHeaderAndMetadata(true);
         tableBodyStartY = drawTableHeader(currentTopY);
         itemCursorY = tableBodyStartY;
@@ -3502,9 +3548,19 @@ export class PdfEngine {
     };
 
     const MM_TO_PT = 2.83464567;
+    const activeBgTemplate =
+      options.mode !== 'PREPRINTED_STATIONERY'
+        ? options.letterheadTemplate ||
+          (options.template?.id === 'builtin-varun-shree-letterhead' ? options.template : undefined) ||
+          ((quotation.print_letterhead_overlay || (options as any).showOverlay) ? options.template : undefined)
+        : undefined;
+    const hasBgOverlay = Boolean(activeBgTemplate?.file_path && fs.existsSync(activeBgTemplate.file_path));
+
     // Configurable letterhead clearances (defaults: Top 55mm, Bottom 32mm, Left 15mm, Right 15mm)
-    const topMarginMm = quotation.top_margin_mm !== undefined ? Number(quotation.top_margin_mm) : 55.0;
-    const bottomMarginMm = quotation.bottom_margin_mm !== undefined ? Number(quotation.bottom_margin_mm) : 32.0;
+    const rawTopMarginMm = quotation.top_margin_mm !== undefined ? Number(quotation.top_margin_mm) : 55.0;
+    const rawBottomMarginMm = quotation.bottom_margin_mm !== undefined ? Number(quotation.bottom_margin_mm) : 32.0;
+    const topMarginMm = hasBgOverlay ? Math.max(rawTopMarginMm, 42.0) : rawTopMarginMm;
+    const bottomMarginMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 38.0) : rawBottomMarginMm;
     const leftMarginMm = quotation.left_margin_mm !== undefined ? Number(quotation.left_margin_mm) : 15.0;
     const rightMarginMm = quotation.right_margin_mm !== undefined ? Number(quotation.right_margin_mm) : 15.0;
 
@@ -3542,17 +3598,9 @@ export class PdfEngine {
     const { width, height } = page.getSize();
     const toPdfY = (topY: number) => height - topY;
 
-    // Optional Digital Letterhead Overlay (ONLY if explicitly enabled)
-    const renderDigitalOverlay = Boolean(quotation.print_letterhead_overlay || (options as any).showOverlay);
-    if (renderDigitalOverlay && options.template?.file_path && fs.existsSync(options.template.file_path)) {
-      try {
-        const bgBytes = fs.readFileSync(options.template.file_path);
-        const bgDoc = await PDFDocument.load(bgBytes);
-        const [bgPage] = await pdfDoc.embedPages([bgDoc.getPages()[0]]);
-        page.drawPage(bgPage, { x: 0, y: 0, width, height });
-      } catch {
-        // Overlay fallback ignored
-      }
+    // Optional Digital Letterhead Overlay
+    if (hasBgOverlay && activeBgTemplate) {
+      await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
     }
 
     const drawHeader = (isContinuation: boolean = false) => {
@@ -3795,6 +3843,9 @@ export class PdfEngine {
           color: rgb(0, 0, 0),
         });
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+        if (hasBgOverlay && activeBgTemplate) {
+          await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+        }
         currentY = drawHeader(true);
         currentY = drawTableHeader(currentY);
       }
@@ -3876,6 +3927,9 @@ export class PdfEngine {
     // Check space for Summary Totals & Terms
     if (currentY + 160 > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+      if (hasBgOverlay && activeBgTemplate) {
+        await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+      }
       currentY = topMarginPt + 20;
     }
 
@@ -4021,6 +4075,9 @@ export class PdfEngine {
     // Check space for Terms & Conditions Block
     if (currentY + 110 > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+      if (hasBgOverlay && activeBgTemplate) {
+        await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+      }
       currentY = topMarginPt + 20;
     }
 
@@ -4074,6 +4131,9 @@ export class PdfEngine {
       // Check page boundary for long terms
       if (itemTermsY + 14 > height - bottomMarginPt - 50) {
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+        if (hasBgOverlay && activeBgTemplate) {
+          await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+        }
         itemTermsY = topMarginPt + 20;
       }
       page.drawText(tLine, {
@@ -4114,6 +4174,9 @@ export class PdfEngine {
     const totalFooterHeight = 122;
     if (courtesyY + totalFooterHeight > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+      if (hasBgOverlay && activeBgTemplate) {
+        await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+      }
       courtesyY = topMarginPt + 20;
     }
 

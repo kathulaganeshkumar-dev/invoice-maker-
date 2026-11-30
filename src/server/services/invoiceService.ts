@@ -276,6 +276,7 @@ export class InvoiceService {
         balance_amount: docTotals.grandTotal,
         status: 'DRAFT',
         letterhead_template_id: input.letterhead_template_id || undefined,
+        letterhead_background_id: input.letterhead_background_id || undefined,
         notes: input.notes || undefined,
         terms_conditions:
           (input.terms_conditions && input.terms_conditions.trim()) ||
@@ -529,6 +530,8 @@ export class InvoiceService {
         dc_date: input.dc_date || input.delivery_challan_date || existing.dc_date,
         agent_name: input.agent_name !== undefined ? input.agent_name : existing.agent_name,
         letterhead_template_id: input.letterhead_template_id !== undefined ? input.letterhead_template_id : existing.letterhead_template_id,
+        letterhead_background_id: input.letterhead_background_id !== undefined ? input.letterhead_background_id : existing.letterhead_background_id,
+        print_letterhead_overlay: input.print_letterhead_overlay !== undefined ? Boolean(input.print_letterhead_overlay) : existing.print_letterhead_overlay,
         subtotal: docTotals.subtotal,
         total_taxable_value: docTotals.totalTaxableValue,
         total_cgst: docTotals.totalCgst,

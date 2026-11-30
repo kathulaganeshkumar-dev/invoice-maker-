@@ -156,7 +156,7 @@ export const InvoicesView: React.FC<Props> = ({
   });
 
   useEffect(() => {
-    api.getWorkstationPermissions().then((res) => {
+    api.getMyWorkstationPermission().then((res) => {
       const ws = res?.workstation;
       if (ws) {
         setInternalIsOwner(Boolean(ws.is_admin || ws.device_name === 'Host Server (Primary PC)'));
@@ -185,6 +185,7 @@ export const InvoicesView: React.FC<Props> = ({
   const [docType, setDocType] = useState<DocumentType>(defaultDocType);
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>('');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
+  const [selectedLetterheadId, setSelectedLetterheadId] = useState<string>('');
   const [poNumber, setPoNumber] = useState<string>('');
   const [poDate, setPoDate] = useState<string>('');
   const [referenceNumber, setReferenceNumber] = useState<string>('');
@@ -233,6 +234,7 @@ export const InvoicesView: React.FC<Props> = ({
 
   // Selected print template in the viewing modal
   const [activePrintTemplateId, setActivePrintTemplateId] = useState<string>('');
+  const [activeLetterheadId, setActiveLetterheadId] = useState<string>('');
   const [isQuickAddCustomerOpen, setIsQuickAddCustomerOpen] = useState<boolean>(false);
 
   // Staff and Creator state
@@ -282,6 +284,20 @@ export const InvoicesView: React.FC<Props> = ({
       sublabel: `${tpl.file_type} - ${tpl.orientation || 'Portrait'}`,
     }));
   }, [availableInvoiceTemplates]);
+
+  const letterheadOptions = useMemo(() => {
+    const letterheadsOnly = templates.filter(
+      (tpl) => tpl.applies_to === 'LETTERHEAD' || tpl.id === 'builtin-varun-shree-letterhead'
+    );
+    return [
+      { value: '', label: 'None (Plain / Pre-printed)', sublabel: 'No background letterhead' },
+      ...letterheadsOnly.map((tpl) => ({
+        value: tpl.id,
+        label: tpl.id.startsWith('builtin-') ? `${tpl.name} (Built-in)` : tpl.name,
+        sublabel: `${tpl.file_type} - ${tpl.orientation || 'Portrait'}`,
+      })),
+    ];
+  }, [templates]);
 
   const catalogItemOptions = useMemo(() => {
     return products.map((p) => {
@@ -606,6 +622,8 @@ export const InvoicesView: React.FC<Props> = ({
           dc_date: dcDate || undefined,
           agent_name: agentName.trim() || undefined,
           letterhead_template_id: selectedTemplateId || undefined,
+          letterhead_background_id: selectedLetterheadId || undefined,
+          print_letterhead_overlay: Boolean(selectedLetterheadId),
           created_by_device_name: creatorName.trim() || undefined,
           items: validItems.map((it) => ({
             item_id: it.item_id || undefined,
@@ -684,6 +702,8 @@ export const InvoicesView: React.FC<Props> = ({
         dc_date: dcDate || undefined,
         agent_name: agentName.trim() || undefined,
         letterhead_template_id: selectedTemplateId || undefined,
+        letterhead_background_id: selectedLetterheadId || undefined,
+        print_letterhead_overlay: Boolean(selectedLetterheadId),
         created_by_device_name: creatorName.trim() || undefined,
         finalize_on_create: invoicePaymentStatus !== 'DRAFT',
         mark_as_paid: invoicePaymentStatus === 'PAID' || invoicePaymentStatus === 'PARTIAL',
@@ -763,6 +783,7 @@ export const InvoicesView: React.FC<Props> = ({
       setDueDate(target.due_date || target.invoice_date || new Date().toISOString().split('T')[0]);
       setInvoicePaymentStatus(target.status === 'DRAFT' ? 'DRAFT' : 'UNPAID');
       setSelectedTemplateId(target.letterhead_template_id || '');
+      setSelectedLetterheadId(target.letterhead_background_id || '');
       setCreatorName(target.created_by_device_name || '');
       setTopMarginMm(target.top_margin_mm !== undefined && target.top_margin_mm !== null ? Number(target.top_margin_mm) : 55);
       setBottomMarginMm(target.bottom_margin_mm !== undefined && target.bottom_margin_mm !== null ? Number(target.bottom_margin_mm) : 32);
@@ -951,9 +972,15 @@ export const InvoicesView: React.FC<Props> = ({
     }
   };
 
-  const handlePrintPdf = (invoiceId: string, mode: 'DIGITAL_LETTERHEAD' | 'PREPRINTED_STATIONERY' = 'DIGITAL_LETTERHEAD') => {
-    const templateId = activePrintTemplateId || selectedTemplateId || templates[0]?.id || '';
-    const url = api.getInvoicePdfUrl(companyId, invoiceId, mode, templateId || undefined);
+  const handlePrintPdf = (
+    invoiceId: string,
+    mode: 'DIGITAL_LETTERHEAD' | 'PREPRINTED_STATIONERY' = 'DIGITAL_LETTERHEAD',
+    templateOverride?: string,
+    letterheadOverride?: string
+  ) => {
+    const templateId = templateOverride !== undefined ? templateOverride : (activePrintTemplateId || selectedTemplateId || templates[0]?.id || '');
+    const letterheadId = letterheadOverride !== undefined ? letterheadOverride : activeLetterheadId;
+    const url = api.getInvoicePdfUrl(companyId, invoiceId, mode, templateId || undefined, letterheadId);
     window.open(url, '_blank');
   };
 
@@ -966,6 +993,7 @@ export const InvoicesView: React.FC<Props> = ({
     setDcNumber('');
     setDcDate('');
     setAgentName('');
+    setSelectedLetterheadId('');
     setInvoicePaymentStatus('UNPAID');
     setPaymentMethod('BANK_TRANSFER');
     setPaymentDate(new Date().toISOString().split('T')[0]);
@@ -1347,6 +1375,7 @@ export const InvoicesView: React.FC<Props> = ({
                         onClick={() => {
                           setViewingInvoice(inv);
                           setActivePrintTemplateId(inv.letterhead_template_id || (templates[0]?.id || ''));
+                          setActiveLetterheadId(inv.letterhead_background_id || '');
                         }}
                         className="font-semibold text-slate-800 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                         title="Click to view full invoice details"
@@ -1541,7 +1570,12 @@ export const InvoicesView: React.FC<Props> = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            handlePrintPdf(inv.id, 'DIGITAL_LETTERHEAD');
+                            handlePrintPdf(
+                              inv.id,
+                              'DIGITAL_LETTERHEAD',
+                              inv.letterhead_template_id || templates[0]?.id || '',
+                              inv.letterhead_background_id || ''
+                            );
                           }}
                           className="inline-flex items-center space-x-1 px-2.5 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold transition-colors shadow-xs"
                           title="Open Invoice PDF immediately (Browser / PDF viewer)"
@@ -1555,6 +1589,7 @@ export const InvoicesView: React.FC<Props> = ({
                           onClick={() => {
                             setViewingInvoice(inv);
                             setActivePrintTemplateId(inv.letterhead_template_id || (templates[0]?.id || ''));
+                            setActiveLetterheadId(inv.letterhead_background_id || '');
                           }}
                           className="p-1 text-slate-500 hover:text-brand-600"
                           title="View / Print Invoice"
@@ -1766,13 +1801,22 @@ export const InvoicesView: React.FC<Props> = ({
                   <FileText className="w-4 h-4 text-brand-600" />
                   <span>Print Template</span>
                 </div>
-                <div className="flex items-center space-x-3">
-                  <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex-1 min-w-[200px]">
                     <SearchableSelect
                       options={printTemplateOptions}
                       value={activePrintTemplateId}
                       onChange={(val) => setActivePrintTemplateId(val)}
                       placeholder="Select print template..."
+                      size="sm"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-[200px]">
+                    <SearchableSelect
+                      options={letterheadOptions}
+                      value={activeLetterheadId}
+                      onChange={(val) => setActiveLetterheadId(val)}
+                      placeholder="Letterhead (Optional)..."
                       size="sm"
                     />
                   </div>
@@ -1926,13 +1970,6 @@ export const InvoicesView: React.FC<Props> = ({
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
                     <label className="font-semibold text-slate-700 dark:text-slate-300">Customer *</label>
-                    <button
-                      type="button"
-                      onClick={() => setIsQuickAddCustomerOpen(true)}
-                      className="text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-semibold cursor-pointer"
-                    >
-                      <span>+ New Customer</span>
-                    </button>
                   </div>
                   <SearchableSelect
                     options={customerOptions}
@@ -2052,7 +2089,7 @@ export const InvoicesView: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Print Template Selector */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
@@ -2077,6 +2114,22 @@ export const InvoicesView: React.FC<Props> = ({
                       }
                     }}
                     placeholder="Select print template..."
+                  />
+                </div>
+
+                {/* Letterhead Selector (for Softcopy / Digital PDF) */}
+                <div>
+                  <div className="flex items-center justify-between h-6 mb-1.5">
+                    <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
+                      <FileText className="w-3.5 h-3.5 text-purple-600" />
+                      <span>Letterhead (Print On)</span>
+                    </label>
+                  </div>
+                  <SearchableSelect
+                    options={letterheadOptions}
+                    value={selectedLetterheadId}
+                    onChange={(val) => setSelectedLetterheadId(val)}
+                    placeholder="Select letterhead..."
                   />
                 </div>
 

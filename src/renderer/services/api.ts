@@ -466,12 +466,14 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ creator_name: creatorName }),
     }),
-  getInvoicePdfUrl: (companyId: string, id: string, mode = 'DIGITAL_LETTERHEAD', templateId?: string) =>
-    `${getBaseUrl()}/companies/${companyId}/invoices/${id}/pdf?mode=${mode}${templateId ? `&template_id=${encodeURIComponent(templateId)}` : ''}`,
+  getInvoicePdfUrl: (companyId: string, id: string, mode = 'DIGITAL_LETTERHEAD', templateId?: string, letterheadId?: string) =>
+    `${getBaseUrl()}/companies/${companyId}/invoices/${id}/pdf?mode=${mode}${templateId ? `&template_id=${encodeURIComponent(templateId)}` : ''}${letterheadId !== undefined ? `&letterhead_id=${encodeURIComponent(letterheadId)}` : ''}`,
 
   // Quotations
   getQuotations: (companyId: string, search?: string) =>
     request<Quotation[]>(`/companies/${companyId}/quotations${search ? `?search=${encodeURIComponent(search)}` : ''}`),
+  getQuotation: (companyId: string, id: string) =>
+    request<Quotation>(`/companies/${companyId}/quotations/${id}`),
   createQuotation: (companyId: string, data: any) =>
     request<Quotation>(`/companies/${companyId}/quotations`, { method: 'POST', body: JSON.stringify(data) }),
   updateQuotation: (companyId: string, id: string, data: any) =>
@@ -489,10 +491,11 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ creator_name: creatorName }),
     }),
-  getQuotationPdfUrl: (companyId: string, id: string, options?: { mode?: string; templateId?: string; overlay?: boolean; top_margin_mm?: number; bottom_margin_mm?: number }) => {
+  getQuotationPdfUrl: (companyId: string, id: string, options?: { mode?: string; templateId?: string; letterheadId?: string; overlay?: boolean; top_margin_mm?: number; bottom_margin_mm?: number }) => {
     const params = new URLSearchParams();
     if (options?.mode) params.append('mode', options.mode);
     if (options?.templateId) params.append('template_id', options.templateId);
+    if (options?.letterheadId !== undefined) params.append('letterhead_id', options.letterheadId);
     if (options?.overlay) params.append('overlay', 'true');
     if (options?.top_margin_mm !== undefined) params.append('top_margin_mm', options.top_margin_mm.toString());
     if (options?.bottom_margin_mm !== undefined) params.append('bottom_margin_mm', options.bottom_margin_mm.toString());

@@ -354,6 +354,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       table.string('cancelled_at').nullable();
       table.text('cancellation_reason').nullable();
       table.string('letterhead_template_id').nullable();
+      table.string('letterhead_background_id').nullable();
       table.text('notes').nullable();
       table.text('terms_conditions').nullable();
       table.string('created_at').notNullable();
@@ -445,6 +446,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       table.string('converted_invoice_id').nullable();
       table.string('converted_at').nullable();
       table.string('letterhead_template_id').nullable();
+      table.string('letterhead_background_id').nullable();
       table.string('salutation').defaultTo('Dear Sir,');
       table.text('opening_text').defaultTo('With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following.');
       table.text('closing_text').defaultTo('Thanking you and assuring of our best services and attention at all times.');
@@ -1102,6 +1104,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       { name: 'print_letterhead_overlay', type: 'boolean', defaultVal: false },
       { name: 'is_gst', type: 'boolean', defaultVal: true },
       { name: 'letterhead_template_id', type: 'string' },
+      { name: 'letterhead_background_id', type: 'string' },
     ];
 
     for (const c of qCols) {
@@ -1159,6 +1162,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       { name: 'left_margin_mm', type: 'float', defaultVal: 15.0 },
       { name: 'right_margin_mm', type: 'float', defaultVal: 15.0 },
       { name: 'print_letterhead_overlay', type: 'boolean', defaultVal: false },
+      { name: 'letterhead_background_id', type: 'string' },
       { name: 'sign_off_company', type: 'string', defaultVal: 'For VARUN SYSTEMS.' },
     ];
 
