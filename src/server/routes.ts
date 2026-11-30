@@ -1485,12 +1485,17 @@ export function createApiRouter(db: Knex): Router {
       const archiveRes = await documentArchiveService.archiveInvoice(companyId, invoice.id);
       const savedHostPath = archiveRes.savedPath;
       broadcastDataChange('invoices', 'create', invoice);
+      const storageLocation = savedHostPath
+        ? isHost
+          ? 'Saved on: Host'
+          : `Saved on: Host & ${creatorName || meta.staffName || meta.deviceName || 'Staff PC'}`
+        : '';
       activityService.recordActivity({
         companyId,
         entityType: 'INVOICE',
         entityId: invoice.id,
         action: 'CREATE',
-        details: `Created invoice ${invoice.invoice_number} for customer "${invoice.customer_name}" (Total: ₹ ${Number(invoice.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })})` + (savedHostPath ? ` • Archived on Host: ${savedHostPath}` : ''),
+        details: `Created invoice ${invoice.invoice_number} for customer "${invoice.customer_name}" (Total: ₹ ${Number(invoice.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })})` + (storageLocation ? ` • ${storageLocation}` : ''),
         staffName: creatorName || meta.staffName || meta.deviceName,
         deviceName: meta.deviceName,
         deviceId: meta.deviceId,
@@ -1782,12 +1787,17 @@ export function createApiRouter(db: Knex): Router {
       const archiveRes = await documentArchiveService.archiveQuotation(companyId, q.id);
       const savedHostPath = archiveRes.savedPath;
       broadcastDataChange('quotations', 'create', q);
+      const storageLocation = savedHostPath
+        ? isHost
+          ? 'Saved on: Host'
+          : `Saved on: Host & ${creatorName || meta.staffName || meta.deviceName || 'Staff PC'}`
+        : '';
       activityService.recordActivity({
         companyId,
         entityType: 'QUOTATION',
         entityId: q.id,
         action: 'CREATE',
-        details: `Created quotation ${q.quotation_number} for customer "${q.customer_name}" (Total: ₹ ${Number(q.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })})` + (savedHostPath ? ` • Archived on Host: ${savedHostPath}` : ''),
+        details: `Created quotation ${q.quotation_number} for customer "${q.customer_name}" (Total: ₹ ${Number(q.grand_total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })})` + (storageLocation ? ` • ${storageLocation}` : ''),
         staffName: creatorName || meta.staffName || meta.deviceName,
         deviceName: meta.deviceName,
         deviceId: meta.deviceId,

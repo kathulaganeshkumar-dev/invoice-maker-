@@ -1,6 +1,6 @@
 // src/renderer/components/CompanyBranchModal.tsx - Modern Company & Branch Selector
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Company, Branch } from '../../shared/types';
+import { Company, Branch, LetterheadTemplate } from '../../shared/types';
 import { INDIAN_STATES } from '../../shared/constants';
 import { api } from '../services/api';
 import { SearchableSelect } from './SearchableSelect';
@@ -33,6 +33,21 @@ export const CompanyBranchModal: React.FC<Props> = ({
   const [editingBranchId, setEditingBranchId] = useState<string | null>(null);
   const [branchFormData, setBranchFormData] = useState<Partial<Branch>>({});
   const [showBranchesList, setShowBranchesList] = useState<boolean>(false);
+  const [templates, setTemplates] = useState<LetterheadTemplate[]>([]);
+
+  const invoiceFormatOptions = useMemo(() => {
+    return templates.filter((t) => !t.applies_to || t.applies_to === 'INVOICE' || t.applies_to === 'BOTH');
+  }, [templates]);
+
+  const quotationFormatOptions = useMemo(() => {
+    return templates.filter((t) => !t.applies_to || t.applies_to === 'QUOTATION' || t.applies_to === 'BOTH');
+  }, [templates]);
+
+  const letterheadOptions = useMemo(() => {
+    return templates.filter(
+      (t) => t.applies_to === 'LETTERHEAD' || t.applies_to === 'SLH' || t.id === 'builtin-varun-shree-letterhead'
+    );
+  }, [templates]);
 
   const stateOptions = useMemo(() => {
     return INDIAN_STATES.map((s) => ({
@@ -248,8 +263,12 @@ export const CompanyBranchModal: React.FC<Props> = ({
     setLoading(true);
     setError('');
     try {
-      const comps = await api.getCompanies();
+      const [comps, tpls] = await Promise.all([
+        api.getCompanies(),
+        api.getLetterheads(preferredCompanyId || currentCompanyId || 'default').catch(() => []),
+      ]);
       setCompanies(comps);
+      setTemplates(tpls);
 
       const active =
         (preferredCompanyId && comps.find((c) => c.id === preferredCompanyId)) ||
@@ -345,6 +364,9 @@ export const CompanyBranchModal: React.FC<Props> = ({
         msme: editingCompany.msme ? editingCompany.msme.toUpperCase().trim() : undefined,
         email: editingCompany.email ? editingCompany.email.trim() : '',
         financial_year: editingCompany.financial_year ? editingCompany.financial_year.trim() : undefined,
+        default_invoice_template_id: editingCompany.default_invoice_template_id || '',
+        default_quotation_template_id: editingCompany.default_quotation_template_id || '',
+        default_letterhead_id: editingCompany.default_letterhead_id || '',
       };
       let savedId = editingCompany.id;
       if (editingCompany.id) {
@@ -548,8 +570,7 @@ export const CompanyBranchModal: React.FC<Props> = ({
                 return (
                 <div className="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <GitBranch className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                    <div className="flex items-center">
                       <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">Operating Branch:</span>
                     </div>
                     <div className="flex items-center space-x-2">
@@ -1158,6 +1179,74 @@ export const CompanyBranchModal: React.FC<Props> = ({
                     placeholder="e.g. Main Branch, MG Road"
                     className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
                   />
+                </div>
+
+                {/* Default Print Formats & Letterhead */}
+                <div className="col-span-2 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                  <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    Default Print Formats &amp; Letterhead
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Invoice Format
+                      </label>
+                      <select
+                        value={editingCompany.default_invoice_template_id || ''}
+                        onChange={(e) =>
+                          setEditingCompany({ ...editingCompany, default_invoice_template_id: e.target.value })
+                        }
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                      >
+                        <option value="">System Default</option>
+                        {invoiceFormatOptions.map((tpl) => (
+                          <option key={tpl.id} value={tpl.id}>
+                            {tpl.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Quotation Format
+                      </label>
+                      <select
+                        value={editingCompany.default_quotation_template_id || ''}
+                        onChange={(e) =>
+                          setEditingCompany({ ...editingCompany, default_quotation_template_id: e.target.value })
+                        }
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                      >
+                        <option value="">System Default</option>
+                        {quotationFormatOptions.map((tpl) => (
+                          <option key={tpl.id} value={tpl.id}>
+                            {tpl.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                        Letterhead (Print On)
+                      </label>
+                      <select
+                        value={editingCompany.default_letterhead_id || ''}
+                        onChange={(e) =>
+                          setEditingCompany({ ...editingCompany, default_letterhead_id: e.target.value })
+                        }
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-2.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                      >
+                        <option value="">None (Plain Paper)</option>
+                        {letterheadOptions.map((tpl) => (
+                          <option key={tpl.id} value={tpl.id}>
+                            {tpl.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Optional manual selection for Default Company */}

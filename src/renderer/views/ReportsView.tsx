@@ -162,15 +162,6 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
     };
   }, [companyId, returnType, startDate, endDate]);
 
-  // Excel / JSON Export URLs
-  const excelExportUrl = useMemo(() => {
-    return api.getGstr1ExcelUrl(companyId, startDate || undefined, endDate || undefined);
-  }, [companyId, startDate, endDate]);
-
-  const jsonExportUrl = useMemo(() => {
-    return api.getGstr1JsonUrl(companyId, startDate || undefined, endDate || undefined);
-  }, [companyId, startDate, endDate]);
-
   const handlePrint = () => {
     window.print();
   };
@@ -182,13 +173,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
       {/* Top Banner: Tally Prime Style Header */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-              Tally Prime Compliant
-            </span>
-            <span className="text-xs text-slate-400 font-medium">Offline GST Returns Engine</span>
-          </div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight mt-1 text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
             GST Returns &amp; Tax Intelligence
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-3">
@@ -202,26 +187,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           </p>
         </div>
 
-        {/* Global Export & Action Controls */}
+        {/* Action Controls */}
         <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
-          <a
-            href={excelExportUrl}
-            download
-            className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm text-slate-700 dark:text-slate-300"
-            title="Export official multi-sheet Excel file (b2b, b2cl, b2cs, hsn, docs)"
-          >
-            Export to Excel
-          </a>
-
-          <a
-            href={jsonExportUrl}
-            download
-            className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm text-slate-700 dark:text-slate-300"
-            title="Download JSON schema ready for upload on GST Portal (gst.gov.in)"
-          >
-            Portal JSON
-          </a>
-
           <button
             onClick={handlePrint}
             className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm text-slate-700 dark:text-slate-300"
@@ -371,43 +338,43 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {/* Tax Liability Quick Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Taxable Value</div>
-              <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1 font-mono">
+              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider truncate">Total Taxable Value</div>
+              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.taxableValue || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider">Integrated Tax (IGST)</div>
-              <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1 font-mono">
+              <div className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider truncate">Integrated Tax (IGST)</div>
+              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.integratedTax || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Central Tax (CGST)</div>
-              <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1 font-mono">
+              <div className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider truncate">Central Tax (CGST)</div>
+              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.centralTax || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">State / UT Tax (SGST)</div>
-              <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1 font-mono">
+              <div className="text-[10px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider truncate">State / UT Tax (SGST)</div>
+              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.stateTax || '0.00')}
               </div>
             </div>
 
             <div className="bg-brand-50/70 dark:bg-brand-950/40 p-3.5 rounded-xl border border-brand-200 dark:border-brand-800 shadow-sm">
-              <div className="text-[10px] font-bold text-brand-700 dark:text-brand-300 uppercase tracking-wider">Total Output Tax</div>
-              <div className="text-base sm:text-lg font-black text-brand-950 dark:text-brand-100 mt-1 font-mono">
+              <div className="text-[10px] font-bold text-brand-700 dark:text-brand-300 uppercase tracking-wider truncate">Total Output Tax</div>
+              <div className="text-sm xl:text-base font-black text-brand-950 dark:text-brand-100 mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.totalTax || '0.00')}
               </div>
             </div>
 
             <div className="bg-emerald-50/70 dark:bg-emerald-950/40 p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800 shadow-sm">
-              <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Total Invoice Value</div>
-              <div className="text-base sm:text-lg font-black text-emerald-950 dark:text-emerald-100 mt-1 font-mono">
+              <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider truncate">Total Invoice Value</div>
+              <div className="text-sm xl:text-base font-black text-emerald-950 dark:text-emerald-100 mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.totalInvoiceValue || '0.00')}
               </div>
             </div>

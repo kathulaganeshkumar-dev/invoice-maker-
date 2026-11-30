@@ -2372,6 +2372,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 </div>
 
                 {/* Section A: Host Server Central Archive Folders */}
+                {/* Section A: Host PC Central Archive Folders (Host / Standalone Only) */}
+                {lanRole !== 'LAN_CLIENT' && (
                 <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
                   <div className="flex items-center space-x-2">
                     <Server className="w-4 h-4 text-brand-600" />
@@ -2477,8 +2479,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     </div>
                   </div>
                 </div>
+                )}
 
-                {/* Section B: This Computer / Workstation Local Save Folders (Staff Personal Copy) */}
+                {/* Section B: This Computer / Workstation Local Save Folders (Staff Personal Copy Only) */}
+                {lanRole === 'LAN_CLIENT' && (
                 <div className="p-4 bg-sky-50/60 dark:bg-sky-950/30 rounded-xl border border-sky-200 dark:border-sky-800 space-y-3">
                   <div className="flex items-center space-x-2">
                     <Monitor className="w-4 h-4 text-sky-600" />
@@ -2538,7 +2542,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     </div>
                   </div>
                 </div>
+                )}
 
+                {lanRole !== 'LAN_CLIENT' && (
+                  <>
                   <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-3.5 bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
                     <div className="flex items-center justify-between">
                       <label className="font-bold text-slate-800 dark:text-slate-200 text-xs">
@@ -2672,6 +2679,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       className="w-full border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </div>
+                  </>
+                )}
                 </div>
               )}
 

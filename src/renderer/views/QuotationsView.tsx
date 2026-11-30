@@ -183,7 +183,7 @@ export const QuotationsView: React.FC<Props> = ({
 
   const letterheadOptions = useMemo(() => {
     const letterheadsOnly = templates.filter(
-      (tpl) => tpl.applies_to === 'LETTERHEAD' || tpl.id === 'builtin-varun-shree-letterhead'
+      (tpl) => tpl.applies_to === 'LETTERHEAD' || tpl.applies_to === 'SLH' || tpl.id === 'builtin-varun-shree-letterhead'
     );
     return [
       { value: '', label: 'None (Plain / Pre-printed)', sublabel: 'No background letterhead' },
@@ -299,10 +299,21 @@ export const QuotationsView: React.FC<Props> = ({
       const availableQuotationTpls = tList.filter(
         (t) => !t.applies_to || t.applies_to === 'QUOTATION' || t.applies_to === 'BOTH'
       );
-      const defTemplate = availableQuotationTpls.find((t) => t.is_default) || availableQuotationTpls[0] || tList[0];
+      const companyPreferredTpl = comp?.default_quotation_template_id
+        ? availableQuotationTpls.find((t) => t.id === comp.default_quotation_template_id)
+        : undefined;
+      const defTemplate =
+        companyPreferredTpl ||
+        availableQuotationTpls.find((t) => t.is_default) ||
+        availableQuotationTpls[0] ||
+        tList[0];
       if (defTemplate) {
         setSelectedTemplateId(defTemplate.id);
         setActivePrintTemplateId(defTemplate.id);
+      }
+      if (comp?.default_letterhead_id) {
+        setSelectedLetterheadId(comp.default_letterhead_id);
+        setActiveLetterheadId(comp.default_letterhead_id);
       }
       setCompanyInfo(comp);
       const loadedTerms =
@@ -806,7 +817,7 @@ export const QuotationsView: React.FC<Props> = ({
     setCustomerGstinInput('');
     setItems([{ item_name: '', description: '', hsn_or_sac: '', quantity: '1', units: '01', rate: '', gst_rate: '18.00', unit: 'NOS' }]);
     setNotes('');
-    setSelectedLetterheadId('');
+    setSelectedLetterheadId(companyInfo?.default_letterhead_id || '');
     setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_TERMS);
     setCustomRoundOff('0.00');
     setAutoSaveNewItems(true);
@@ -1359,9 +1370,8 @@ export const QuotationsView: React.FC<Props> = ({
               {/* Template Switcher & Print Toolbar */}
               <div className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[300px]">
-                  <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1.5 shrink-0">
-                    <FileText className="w-4 h-4 text-brand-600" />
-                    <span>Template:</span>
+                  <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                    Template:
                   </span>
                   <div className="flex-1 min-w-[180px] max-w-xs">
                     <SearchableSelect
@@ -1387,19 +1397,17 @@ export const QuotationsView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handlePrintPdf(viewingQuotation.id, 'DIGITAL_LETTERHEAD')}
-                    className="inline-flex items-center space-x-1.5 px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all"
+                    className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all"
                   >
-                    <Printer className="w-3.5 h-3.5" />
                     <span>Print / Download PDF</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handleSaveLocalCopy(viewingQuotation.id, viewingQuotation.quotation_number)}
-                    className="inline-flex items-center space-x-1.5 px-4 py-1.5 border border-brand-300 dark:border-brand-700 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-brand-900 dark:text-brand-200 rounded-lg text-xs font-semibold shadow-xs cursor-pointer transition-all"
+                    className="inline-flex items-center px-4 py-1.5 border border-brand-300 dark:border-brand-700 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-brand-900 dark:text-brand-200 rounded-lg text-xs font-semibold shadow-xs cursor-pointer transition-all"
                     title="Save an extra PDF copy to this computer's local folder"
                   >
-                    <Download className="w-3.5 h-3.5" />
                     <span>Save to This PC</span>
                   </button>
                 </div>
@@ -1870,14 +1878,22 @@ export const QuotationsView: React.FC<Props> = ({
                             <input
                               type="text"
                               placeholder="01"
-                              value={item.units || item.quantity || '01'}
+                              value={item.units ?? item.quantity ?? ''}
                               onChange={(e) => {
                                 const val = e.target.value;
                                 const copy = [...items];
                                 copy[idx].units = val;
                                 const num = parseFloat(val);
-                                copy[idx].quantity = !isNaN(num) && num > 0 ? String(num) : '1';
+                                copy[idx].quantity = val.trim() === '' ? '' : (!isNaN(num) && num > 0 ? String(num) : '1');
                                 setItems(copy);
+                              }}
+                              onBlur={() => {
+                                if (!String(item.units ?? '').trim()) {
+                                  const copy = [...items];
+                                  copy[idx].units = '01';
+                                  copy[idx].quantity = '1';
+                                  setItems(copy);
+                                }
                               }}
                               className="w-full border border-slate-200 dark:border-slate-600 rounded px-1.5 py-1 text-center text-xs font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
                             />

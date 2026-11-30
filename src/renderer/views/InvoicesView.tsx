@@ -287,7 +287,7 @@ export const InvoicesView: React.FC<Props> = ({
 
   const letterheadOptions = useMemo(() => {
     const letterheadsOnly = templates.filter(
-      (tpl) => tpl.applies_to === 'LETTERHEAD' || tpl.id === 'builtin-varun-shree-letterhead'
+      (tpl) => tpl.applies_to === 'LETTERHEAD' || tpl.applies_to === 'SLH' || tpl.id === 'builtin-varun-shree-letterhead'
     );
     return [
       { value: '', label: 'None (Plain / Pre-printed)', sublabel: 'No background letterhead' },
@@ -426,7 +426,11 @@ export const InvoicesView: React.FC<Props> = ({
       const availableInvoiceTpls = tList.filter(
         (t) => !t.applies_to || t.applies_to === 'INVOICE' || t.applies_to === 'BOTH'
       );
+      const companyPreferredTpl = comp?.default_invoice_template_id
+        ? availableInvoiceTpls.find((t) => t.id === comp.default_invoice_template_id)
+        : undefined;
       const varunInvoiceTpl =
+        companyPreferredTpl ||
         availableInvoiceTpls.find((t) => t.id === 'builtin-varun-invoice-normal-gst') ||
         availableInvoiceTpls.find((t) => t.name.toLowerCase().includes('normal gst')) ||
         availableInvoiceTpls.find((t) => t.id === 'builtin-varun-invoice-gst') ||
@@ -437,6 +441,10 @@ export const InvoicesView: React.FC<Props> = ({
       if (defTemplate) {
         setSelectedTemplateId(defTemplate.id);
         setActivePrintTemplateId(defTemplate.id);
+      }
+      if (comp?.default_letterhead_id) {
+        setSelectedLetterheadId(comp.default_letterhead_id);
+        setActiveLetterheadId(comp.default_letterhead_id);
       }
       const isVarunShree = isVarunShreeTemplateId(defTemplate?.id);
       const loadedTerms = isVarunShree
@@ -1771,18 +1779,6 @@ export const InvoicesView: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* Terms & Conditions */}
-              {(viewingInvoice.terms_conditions || (viewingInvoice as any).terms_and_conditions) && (
-                <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
-                  <div className="font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Terms &amp; Conditions:
-                  </div>
-                  <div className="whitespace-pre-line text-slate-600 dark:text-slate-400 font-mono text-[11px] leading-relaxed">
-                    {viewingInvoice.terms_conditions || (viewingInvoice as any).terms_and_conditions}
-                  </div>
-                </div>
-              )}
-
               {/* Invoice Notes */}
               {viewingInvoice.notes && (
                 <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 text-xs">
@@ -1797,8 +1793,7 @@ export const InvoicesView: React.FC<Props> = ({
 
               {/* Template Selection for Printing */}
               <div className="p-4 bg-brand-50/50 dark:bg-slate-900 rounded-xl border border-brand-100 dark:border-slate-700 space-y-2">
-                <div className="font-bold text-slate-800 dark:text-slate-200 flex items-center space-x-1.5">
-                  <FileText className="w-4 h-4 text-brand-600" />
+                <div className="font-bold text-slate-800 dark:text-slate-200">
                   <span>Print Template</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -1824,20 +1819,18 @@ export const InvoicesView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handlePrintPdf(viewingInvoice.id, 'DIGITAL_LETTERHEAD')}
-                    className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
+                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
                     title="Print with digital header and branding"
                   >
-                    <Printer className="w-3.5 h-3.5" />
                     <span>Print (Digital PDF)</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => handlePrintPdf(viewingInvoice.id, 'PREPRINTED_STATIONERY')}
-                    className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
+                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
                     title="Print on physical preprinted letterhead with 55mm top & 32mm bottom clearances"
                   >
-                    <FileText className="w-3.5 h-3.5 text-amber-600" />
                     <span>Preprinted Letterhead</span>
                   </button>
 
@@ -1849,10 +1842,9 @@ export const InvoicesView: React.FC<Props> = ({
                         setViewingInvoice(null);
                         handleEditInvoice(toEdit);
                       }}
-                      className="inline-flex items-center space-x-1 px-3 py-1.5 border border-brand-300 dark:border-brand-700 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-brand-900 dark:text-brand-200 rounded text-xs font-semibold shadow-xs cursor-pointer"
+                      className="inline-flex items-center px-3 py-1.5 border border-brand-300 dark:border-brand-700 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-brand-900 dark:text-brand-200 rounded text-xs font-semibold shadow-xs cursor-pointer"
                       title="Edit this invoice (Updates database & archives)"
                     >
-                      <Pencil className="w-3.5 h-3.5 text-brand-600" />
                       <span>Edit Invoice</span>
                     </button>
                   )}

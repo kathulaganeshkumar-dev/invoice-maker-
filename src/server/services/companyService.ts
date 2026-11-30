@@ -94,6 +94,9 @@ export class CompanyService {
         upi_id: data.upi_id || undefined,
         default_invoice_terms: (data.default_invoice_terms && data.default_invoice_terms.trim()) || DEFAULT_VARUN_INVOICE_TERMS,
         default_quotation_terms: (data.default_quotation_terms && data.default_quotation_terms.trim()) || DEFAULT_VARUN_QUOTATION_TERMS,
+        default_invoice_template_id: data.default_invoice_template_id || undefined,
+        default_quotation_template_id: data.default_quotation_template_id || undefined,
+        default_letterhead_id: data.default_letterhead_id || undefined,
         is_default: Boolean(data.is_default),
         is_archived: false,
         created_at: now,
@@ -249,6 +252,9 @@ export class CompanyService {
       'upi_id',
       'default_invoice_terms',
       'default_quotation_terms',
+      'default_invoice_template_id',
+      'default_quotation_template_id',
+      'default_letterhead_id',
       'is_default',
     ]);
     const updateData: Record<string, any> = { updated_at: now };

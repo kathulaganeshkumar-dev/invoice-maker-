@@ -163,6 +163,132 @@ export function getSystemQuotationTemplates(): LetterheadTemplate[] {
       updated_at: '2026-01-01T00:00:00.000Z',
     },
     {
+      id: 'builtin-om-sai-solutions-letterhead',
+      company_id: '',
+      name: 'Om Sai Solutions — Letterhead',
+      file_path: getSystemTemplatePath('OM_SAI_SOLUTIONS_LETTERHEAD.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'LETTERHEAD',
+      layout_config: getDefaultLayoutConfig('builtin-om-sai-solutions-letterhead'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-onestar-technology-letterhead',
+      company_id: '',
+      name: 'Onestar Technology — Letterhead',
+      file_path: getSystemTemplatePath('ONESTAR_TECHNOLOGY_LETTERHEAD.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'LETTERHEAD',
+      layout_config: getDefaultLayoutConfig('builtin-onestar-technology-letterhead'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-sri-sai-power-solutions-letterhead',
+      company_id: '',
+      name: 'Sri Sai Power Solutions — Letterhead',
+      file_path: getSystemTemplatePath('SRI_SAI_POWER_SOLUTIONS_LETTERHEAD.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'LETTERHEAD',
+      layout_config: getDefaultLayoutConfig('builtin-sri-sai-power-solutions-letterhead'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-ravulas-systems-letterhead-pdf',
+      company_id: '',
+      name: 'Ravulas Systems — Letterhead (PDF)',
+      file_path: getSystemTemplatePath('RAVULAS_SYSTEMS_LETTERHEAD_PDF.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'LETTERHEAD',
+      layout_config: getDefaultLayoutConfig('builtin-ravulas-systems-letterhead-pdf'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-routehat-technology-letterhead',
+      company_id: '',
+      name: 'RouteHat Technology — Letterhead',
+      file_path: getSystemTemplatePath('ROUTEHAT_TECHNOLOGY_LETTERHEAD.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'LETTERHEAD',
+      layout_config: getDefaultLayoutConfig('builtin-routehat-technology-letterhead'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-sri-sai-power-solutions-stamp',
+      company_id: '',
+      name: 'Sri Sai Power Solutions — Stamp & Signature',
+      file_path: getSystemTemplatePath('SRI_SAI_POWER_SOLUTIONS_STAMP_SIGNATURE.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'STAMP',
+      layout_config: getDefaultLayoutConfig('builtin-sri-sai-power-solutions-stamp'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-varun-systems-letterhead-pdf',
+      company_id: '',
+      name: 'Varun Systems — Letterhead (PDF)',
+      file_path: getSystemTemplatePath('VARUN_SYSTEMS_LETTERHEAD_PDF.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'LETTERHEAD',
+      layout_config: getDefaultLayoutConfig('builtin-varun-systems-letterhead-pdf'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-varun-systems-ap-letterhead',
+      company_id: '',
+      name: 'Varun Systems (Vijayawada) — Letterhead',
+      file_path: getSystemTemplatePath('VARUN_SYSTEMS_AP_LETTERHEAD.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'LETTERHEAD',
+      layout_config: getDefaultLayoutConfig('builtin-varun-systems-ap-letterhead'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-shree-sowjanya-infra-letterhead',
+      company_id: '',
+      name: 'Shree Sowjanya Infra Projects — Letterhead',
+      file_path: getSystemTemplatePath('SHREE_SOWJANYA_INFRA_PROJECTS_LETTERHEAD.jpg'),
+      file_type: 'JPG',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'LETTERHEAD',
+      layout_config: getDefaultLayoutConfig('builtin-shree-sowjanya-infra-letterhead'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
       id: 'builtin-varun-gst',
       company_id: '',
       name: 'Varun Systems — GST Quotation Format',
@@ -219,16 +345,21 @@ export class LetterheadService {
       if (await this.db.schema.hasTable('letterhead_template_overrides')) {
         const overrides = await this.db('letterhead_template_overrides').where({ company_id: companyId });
         const overrideMap = new Map<string, any>(overrides.map((o: any) => [o.template_id, o]));
-        all = all.map((tpl) => {
-          const ov = overrideMap.get(tpl.id);
-          if (!ov) return tpl;
-          return {
-            ...tpl,
-            name: ov.name && ov.name.trim() ? ov.name.trim() : tpl.name,
-            applies_to: ov.applies_to ? ov.applies_to : tpl.applies_to,
-            is_default: ov.is_default !== null && ov.is_default !== undefined ? Boolean(ov.is_default) : tpl.is_default,
-          };
-        });
+        all = all
+          .filter((tpl) => {
+            const ov = overrideMap.get(tpl.id);
+            return !ov || (ov.is_active !== 0 && ov.is_active !== false);
+          })
+          .map((tpl) => {
+            const ov = overrideMap.get(tpl.id);
+            if (!ov) return tpl;
+            return {
+              ...tpl,
+              name: ov.name && ov.name.trim() ? ov.name.trim() : tpl.name,
+              applies_to: ov.applies_to ? ov.applies_to : tpl.applies_to,
+              is_default: ov.is_default !== null && ov.is_default !== undefined ? Boolean(ov.is_default) : tpl.is_default,
+            };
+          });
       }
     } catch (ovErr) {
       console.warn('[LetterheadService] Failed to load template overrides:', ovErr);
@@ -364,7 +495,28 @@ export class LetterheadService {
   }
 
   async deleteTemplate(companyId: string, templateId: string): Promise<void> {
-    if (templateId.startsWith('builtin-')) return;
+    if (templateId.startsWith('builtin-')) {
+      if (await this.db.schema.hasTable('letterhead_template_overrides')) {
+        const now = new Date().toISOString();
+        const existingOv = await this.db('letterhead_template_overrides')
+          .where({ company_id: companyId, template_id: templateId })
+          .first();
+        if (existingOv) {
+          await this.db('letterhead_template_overrides')
+            .where({ company_id: companyId, template_id: templateId })
+            .update({ is_active: false, is_default: false, updated_at: now });
+        } else {
+          await this.db('letterhead_template_overrides').insert({
+            company_id: companyId,
+            template_id: templateId,
+            is_active: false,
+            is_default: false,
+            updated_at: now,
+          });
+        }
+      }
+      return;
+    }
     const existing = await this.getTemplateById(companyId, templateId);
     await this.db('letterhead_templates').where({ company_id: companyId, id: templateId }).delete();
 

@@ -58,6 +58,9 @@ export interface Company {
   iso?: string;
   msme?: string;
   financial_year?: string;
+  default_invoice_template_id?: string;
+  default_quotation_template_id?: string;
+  default_letterhead_id?: string;
   state: string;
   state_code: string;
   pin_code: string;
@@ -91,6 +94,9 @@ export interface Branch {
   iso?: string;
   msme?: string;
   financial_year?: string;
+  default_invoice_template_id?: string;
+  default_quotation_template_id?: string;
+  default_letterhead_id?: string;
   state: string;
   state_code: string;
   bank_name?: string;
@@ -792,7 +798,7 @@ export interface LayoutConfiguration {
   is_igst?: boolean;
 }
 
-export type TemplateAppliesTo = 'INVOICE' | 'QUOTATION' | 'BOTH' | 'LETTERHEAD';
+export type TemplateAppliesTo = 'INVOICE' | 'QUOTATION' | 'BOTH' | 'LETTERHEAD' | 'SLH' | 'STAMP';
 
 export interface LetterheadTemplate {
   id: string;

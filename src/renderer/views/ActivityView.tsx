@@ -199,15 +199,9 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
       {/* Top Banner / Header */}
       <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
         <div>
-          <div className="flex items-center space-x-2">
-            <h1 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Software Activity &amp; Audit Trail
-            </h1>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-              <Shield className="w-3 h-3 mr-1 text-amber-600" />
-              Owner Exclusive
-            </span>
-          </div>
+          <h1 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Software Activity &amp; Audit Trail
+          </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Real-time audit log of all staff operations, document creations, and transactions across every workstation.
           </p>
@@ -218,20 +212,15 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Invoices Created Today */}
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Invoices Created Today
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950 flex items-center justify-center text-emerald-600">
-              <FileText className="w-4 h-4" />
-            </div>
+          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            Invoices Created Today
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
               {summary ? summary.invoices_today_count : 0}
             </span>
-            <span className="text-xs font-bold font-mono text-emerald-600 dark:text-emerald-400">
-              ₹ {summary ? formatIndianCurrency(summary.invoices_today_total) : '0.00'}
+            <span className="text-xs font-bold font-mono text-slate-700 dark:text-slate-300">
+              {summary ? formatIndianCurrency(summary.invoices_today_total) : '₹ 0.00'}
             </span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400">Total sales billed today</div>
@@ -239,20 +228,15 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
 
         {/* Card 2: Quotations Prepared Today */}
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Quotations Prepared
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-950 flex items-center justify-center text-sky-600">
-              <FileSpreadsheet className="w-4 h-4" />
-            </div>
+          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            Quotations Prepared
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
               {summary ? summary.quotations_today_count : 0}
             </span>
-            <span className="text-xs font-bold font-mono text-sky-600 dark:text-sky-400">
-              ₹ {summary ? formatIndianCurrency(summary.quotations_today_total) : '0.00'}
+            <span className="text-xs font-bold font-mono text-slate-700 dark:text-slate-300">
+              {summary ? formatIndianCurrency(summary.quotations_today_total) : '₹ 0.00'}
             </span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400">Price estimates issued today</div>
@@ -260,20 +244,15 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
 
         {/* Card 3: Payments Recorded Today */}
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Payments Recorded
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-purple-50 dark:bg-purple-950 flex items-center justify-center text-purple-600">
-              <CreditCard className="w-4 h-4" />
-            </div>
+          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            Payments Recorded
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
               {summary ? summary.payments_today_count : 0}
             </span>
-            <span className="text-xs font-bold font-mono text-purple-600 dark:text-purple-400">
-              ₹ {summary ? formatIndianCurrency(summary.payments_today_total) : '0.00'}
+            <span className="text-xs font-bold font-mono text-slate-700 dark:text-slate-300">
+              {summary ? formatIndianCurrency(summary.payments_today_total) : '₹ 0.00'}
             </span>
           </div>
           <div className="mt-1 text-[11px] text-slate-400">Total cash / bank receipts</div>
@@ -281,13 +260,8 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
 
         {/* Card 4: Active Staff Members */}
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Staff Active Today
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-950 flex items-center justify-center text-brand-600">
-              <Users className="w-4 h-4" />
-            </div>
+          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            Staff Active Today
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
@@ -322,9 +296,8 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
 
           {/* Staff Member Filter */}
           <div className="flex items-center space-x-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center space-x-1">
-              <User className="w-3.5 h-3.5 text-sky-600" />
-              <span>Staff:</span>
+            <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+              Staff:
             </label>
             <select
               value={selectedStaff}
@@ -342,9 +315,8 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
 
           {/* Module Filter */}
           <div className="flex items-center space-x-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-400 flex items-center space-x-1">
-              <Layers className="w-3.5 h-3.5 text-brand-600" />
-              <span>Module:</span>
+            <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+              Module:
             </label>
             <select
               value={selectedModule}
@@ -384,9 +356,8 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
 
         {/* Custom Date Range Row */}
         <div className="flex items-center space-x-3 text-xs text-slate-500 pt-1 border-t border-slate-100 dark:border-slate-800">
-          <span className="font-semibold text-slate-600 dark:text-slate-400 flex items-center space-x-1">
-            <Calendar className="w-3.5 h-3.5 text-brand-600" />
-            <span>Custom Dates:</span>
+          <span className="font-semibold text-slate-600 dark:text-slate-400">
+            Custom Dates:
           </span>
           <input
             type="date"
@@ -459,11 +430,9 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
                   >
                     {/* Timestamp */}
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <div className="font-bold text-slate-900 dark:text-slate-100 flex items-center space-x-1.5">
-                        <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>{item.date}</span>
-                        <span className="text-slate-400 font-normal">at</span>
-                        <span className="font-mono text-[11px] text-brand-600 dark:text-brand-400">{item.time}</span>
+                      <div className="font-semibold text-slate-900 dark:text-slate-100">
+                        {item.date} <span className="text-slate-400 font-normal">at</span>{' '}
+                        <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">{item.time}</span>
                       </div>
                       <div className="text-[10px] text-slate-400 mt-0.5">
                         {getRelativeTime(item.timestamp)}
@@ -471,34 +440,17 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
                     </td>
 
                     {/* Staff Member */}
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                          item.staff_name === 'Admin / Owner'
-                            ? 'bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                            : 'bg-sky-50 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800'
-                        }`}
-                      >
-                        <User className="w-3 h-3 mr-1 opacity-70" />
-                        <span>{item.staff_name}</span>
-                      </span>
+                    <td className="py-3 px-4 whitespace-nowrap font-semibold text-slate-800 dark:text-slate-200">
+                      {item.staff_name}
                     </td>
 
                     {/* Module & Action */}
                     <td className="py-3 px-4 whitespace-nowrap">
                       <div className="flex items-center space-x-1.5">
-                        <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-extrabold border ${getModuleBadge(
-                            item.module
-                          )}`}
-                        >
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
                           {item.module}
                         </span>
-                        <span
-                          className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${getActionBadge(
-                            item.action
-                          )}`}
-                        >
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-50 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                           {item.action}
                         </span>
                       </div>
@@ -518,7 +470,7 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
                     <td className="py-3 px-4 text-right whitespace-nowrap font-mono font-bold">
                       {item.amount !== undefined && item.amount !== null && item.amount !== '' ? (
                         <span className="text-slate-900 dark:text-white">
-                          ₹ {formatIndianCurrency(item.amount)}
+                          {formatIndianCurrency(item.amount)}
                         </span>
                       ) : (
                         <span className="text-slate-300 dark:text-slate-600">—</span>
@@ -527,7 +479,14 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
 
                     {/* Details */}
                     <td className="py-3 px-4 text-slate-600 dark:text-slate-300 text-[11px] max-w-[340px]">
-                      <div className="leading-snug">{item.details}</div>
+                      <div className="leading-snug">
+                        {(item.details || '').replace(
+                          /\s*•\s*Archived on Host:\s*.+$/i,
+                          item.staff_name && item.staff_name !== 'Admin / Owner'
+                            ? ` • Saved on: Host & ${item.staff_name}`
+                            : ' • Saved on: Host'
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

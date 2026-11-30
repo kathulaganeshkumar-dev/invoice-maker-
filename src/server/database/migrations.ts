@@ -51,6 +51,9 @@ export async function runMigrations(db: Knex): Promise<void> {
       table.string('upi_id').nullable();
       table.text('default_invoice_terms').nullable();
       table.text('default_quotation_terms').nullable();
+      table.string('default_invoice_template_id').nullable();
+      table.string('default_quotation_template_id').nullable();
+      table.string('default_letterhead_id').nullable();
       table.boolean('is_default').defaultTo(false);
       table.boolean('is_archived').defaultTo(false);
       table.string('created_at').notNullable();
@@ -813,6 +816,9 @@ export async function runMigrations(db: Knex): Promise<void> {
     'iso',
     'msme',
     'financial_year',
+    'default_invoice_template_id',
+    'default_quotation_template_id',
+    'default_letterhead_id',
   ];
   for (const col of companyExtraCols) {
     const exists = await db.schema.hasColumn('companies', col);

@@ -97,6 +97,8 @@ export const ImportExportView: React.FC<Props> = ({ companyId }) => {
   const [feedback, setFeedback] = useState<ImportFeedback | null>(null);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [excelSavePath, setExcelSavePath] = useState<string>('');
+  const [gstStartDate, setGstStartDate] = useState<string>('');
+  const [gstEndDate, setGstEndDate] = useState<string>('');
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   useEffect(() => {
@@ -352,6 +354,53 @@ export const ImportExportView: React.FC<Props> = ({ companyId }) => {
               );
             })}
           </div>
+        </div>
+      </div>
+
+      {/* GST Returns Export (Excel & Portal JSON) */}
+      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center space-x-2">
+            <FileDown className="w-4 h-4 text-brand-600" />
+            <span>GST Returns Export (GSTR-1 Excel &amp; Portal JSON)</span>
+          </h2>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Export official multi-sheet GSTR-1 Excel (b2b, b2cl, b2cs, hsn, docs) or GST Portal-ready JSON. Leave dates blank for all periods.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+          <input
+            type="date"
+            value={gstStartDate}
+            onChange={(e) => setGstStartDate(e.target.value)}
+            className="border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+            title="Start Date (Optional)"
+          />
+          <span className="text-slate-400 text-[11px]">to</span>
+          <input
+            type="date"
+            value={gstEndDate}
+            onChange={(e) => setGstEndDate(e.target.value)}
+            className="border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
+            title="End Date (Optional)"
+          />
+          <a
+            href={api.getGstr1ExcelUrl(companyId, gstStartDate || undefined, gstEndDate || undefined)}
+            download
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs text-slate-700 dark:text-slate-200"
+            title="Export official multi-sheet Excel file (b2b, b2cl, b2cs, hsn, docs)"
+          >
+            Export to Excel
+          </a>
+          <a
+            href={api.getGstr1JsonUrl(companyId, gstStartDate || undefined, gstEndDate || undefined)}
+            download
+            className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-xs text-slate-700 dark:text-slate-200"
+            title="Download JSON schema ready for upload on GST Portal (gst.gov.in)"
+          >
+            Portal JSON
+          </a>
         </div>
       </div>
     </div>

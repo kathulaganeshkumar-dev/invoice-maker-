@@ -590,13 +590,12 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
               <th className="py-3 px-4">Payment Reminder</th>
               <th className="py-3 px-4 text-right">Outstanding Payable</th>
               <th className="py-3 px-4">Address</th>
-              <th className="py-3 px-4 text-center">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-slate-400">
+                <td colSpan={7} className="py-8 text-center text-slate-400">
                   No suppliers found. Click "+ Add Supplier" to record your vendors.
                 </td>
               </tr>
@@ -667,27 +666,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                   </td>
                   <td className="py-3 px-4 text-slate-600 dark:text-slate-400 max-w-xs whitespace-nowrap truncate" title={s.address}>
                     <span className="truncate">{s.address || '-'}</span>
-                  </td>
-                  <td className="py-3 px-4 text-center whitespace-nowrap">
-                    <div className="flex items-center justify-center space-x-1" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenView(s)}
-                        className="inline-flex items-center space-x-1 px-2.5 py-1 text-[11px] font-medium text-brand-700 dark:text-brand-300 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/50 dark:hover:bg-brand-900/60 border border-brand-200 dark:border-brand-800 rounded-md transition-colors cursor-pointer"
-                        title="View Pending Purchases, Old Purchases, Paid Receipts & History"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>View</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(s)}
-                        className="p-1 text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors cursor-pointer"
-                        title="Edit Supplier Profile & Settings"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
                   </td>
                 </tr>
                 );
@@ -773,10 +751,9 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(viewingSupplier)}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                    className="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                     title="Edit Supplier Profile & Bank Details"
                   >
-                    <Pencil className="w-3.5 h-3.5 text-amber-500" />
                     <span>Edit Supplier</span>
                   </button>
                   <button
@@ -794,7 +771,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Pending Payable</span>
-                    <ShoppingBag className="w-3.5 h-3.5 text-rose-500" />
                   </div>
                   <div className={`text-base font-extrabold ${Number(viewingSupplierDocs.totalOutstanding) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                     {formatIndianCurrency(viewingSupplierDocs.totalOutstanding)}
@@ -807,7 +783,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Old Purchases Settled</span>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                   </div>
                   <div className="text-base font-extrabold text-slate-900 dark:text-white">
                     {viewingSupplierDocs.oldBills.length}
@@ -820,7 +795,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Paid Receipts</span>
-                    <Receipt className="w-3.5 h-3.5 text-blue-500" />
                   </div>
                   <div className="text-base font-extrabold text-slate-900 dark:text-white">
                     {viewingSupplierDocs.allPayments.length}
@@ -833,7 +807,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Total Purchases</span>
-                    <CreditCard className="w-3.5 h-3.5 text-slate-400" />
                   </div>
                   <div className="text-base font-extrabold text-slate-900 dark:text-white">
                     {formatIndianCurrency(viewingSupplierDocs.totalPurchased)}
@@ -855,7 +828,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" />
                   <span>Pending Purchases</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     supplierActiveTab === 'PENDING'
@@ -875,7 +847,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Old Purchases</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     supplierActiveTab === 'OLD'
@@ -895,7 +866,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <Receipt className="w-3.5 h-3.5" />
                   <span>Paid Receipts</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     supplierActiveTab === 'RECEIPTS'
@@ -915,7 +885,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <History className="w-3.5 h-3.5" />
                   <span>Purchase History</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     supplierActiveTab === 'HISTORY'
@@ -935,7 +904,6 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <Building2 className="w-3.5 h-3.5" />
                   <span>Supplier Info & Bank</span>
                 </button>
               </div>
@@ -1321,8 +1289,7 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                       {/* Bank Account Details */}
                       <div className="p-4 bg-slate-50/70 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
                         <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-                          <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2">
-                            <Building className="w-4 h-4 text-brand-600" />
+                          <div className="font-bold text-slate-800 dark:text-slate-100">
                             <span>Primary Settlement Bank Account</span>
                           </div>
                         </div>
@@ -1372,8 +1339,7 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
 
                       {/* Address & Tax Details */}
                       <div className="p-4 bg-slate-50/70 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-                        <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2 border-b border-slate-200 dark:border-slate-700 pb-2">
-                          <MapPin className="w-4 h-4 text-brand-600" />
+                        <div className="font-bold text-slate-800 dark:text-slate-100 border-b border-slate-200 dark:border-slate-700 pb-2">
                           <span>Address &amp; GST Details</span>
                         </div>
 
@@ -1401,9 +1367,8 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                             </div>
                           </div>
                           <div className="flex justify-between pt-1">
-                            <span className="text-slate-500 flex items-center space-x-1">
-                              <Clock className="w-3.5 h-3.5 text-brand-600" />
-                              <span>Payment Reminder Terms:</span>
+                            <span className="text-slate-500">
+                              Payment Reminder Terms:
                             </span>
                             <span className="font-semibold text-slate-800 dark:text-slate-100">
                               {viewingSupplier.payment_terms_days ? `${viewingSupplier.payment_terms_days} days` : 'Immediate / No terms'}
@@ -1433,9 +1398,8 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(viewingSupplier)}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs cursor-pointer"
+                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs cursor-pointer"
                   >
-                    <Pencil className="w-3.5 h-3.5 text-amber-500" />
                     <span>Edit Supplier</span>
                   </button>
                   <button

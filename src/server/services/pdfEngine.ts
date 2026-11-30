@@ -1298,9 +1298,20 @@ export class PdfEngine {
     };
 
     const MM_TO_PT = 2.83464567;
-    // Configurable clearances (default top 48mm, bottom 30mm for preprinted letterhead)
-    const topMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 48.0;
-    const bottomMarginMm = invoice.bottom_margin_mm !== undefined ? Number(invoice.bottom_margin_mm) : 30.0;
+    const activeBgTemplateForMargins =
+      options.mode !== 'PREPRINTED_STATIONERY'
+        ? options.letterheadTemplate ||
+          (options.template?.id === 'builtin-varun-shree-letterhead' ? options.template : undefined) ||
+          ((invoice.print_letterhead_overlay || (options as any).showOverlay) ? options.template : undefined)
+        : undefined;
+    const hasBgOverlayForMargins = Boolean(
+      activeBgTemplateForMargins?.file_path && fs.existsSync(activeBgTemplateForMargins.file_path)
+    );
+    // Configurable clearances (defaults: Top 48mm, Bottom 30mm; when letterhead background is active, ensure 42mm top & 48mm bottom)
+    const rawTopMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 48.0;
+    const rawBottomMarginMm = invoice.bottom_margin_mm !== undefined ? Number(invoice.bottom_margin_mm) : 30.0;
+    const topMarginMm = hasBgOverlayForMargins ? Math.max(rawTopMarginMm, 42.0) : rawTopMarginMm;
+    const bottomMarginMm = hasBgOverlayForMargins ? Math.max(rawBottomMarginMm, 48.0) : rawBottomMarginMm;
     const leftMarginMm = invoice.left_margin_mm !== undefined ? Number(invoice.left_margin_mm) : 15.0;
     const rightMarginMm = invoice.right_margin_mm !== undefined ? Number(invoice.right_margin_mm) : 15.0;
 
@@ -2169,7 +2180,8 @@ export class PdfEngine {
 
     const pageWidthPt = 612;
     const pageHeightPt = hasBgOverlay ? 841.89 : 792;
-    const yOffset = hasBgOverlay ? 28 : 0;
+    const yScale = hasBgOverlay ? 0.90 : 1;
+    const yOffset = hasBgOverlay ? 46 : 0;
 
     const companyName = (options.company?.legal_name || options.company?.name || 'VARUN SHREE INFOTECH PVT LTD.').trim();
     const companyGstin = (options.company?.gstin || options.branch?.gstin || '36AAKCV1634J1Z3').trim();
@@ -2259,7 +2271,7 @@ export class PdfEngine {
 
     let page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
     const { width, height } = page.getSize();
-    const toPdfY = (topY: number) => height - (topY + yOffset);
+    const toPdfY = (topY: number) => height - (topY * yScale + yOffset);
 
     // Optional Digital Letterhead Overlay
     if (hasBgOverlay && activeBgTemplate) {
@@ -2277,7 +2289,7 @@ export class PdfEngine {
     const tableWidth = rightX - leftX; // 585 pt
 
     // Dividers adapt based on whether document is Inter-State (IGST) or Intra-State (Normal GST with CGST+SGST)
-    const metaDividers = isInterState ? [281.81, 344.35, 452.38] : [204.89, 314.33, 453.70];
+    const metaDividers = isInterState ? [245.0, 344.35, 452.38] : [204.89, 314.33, 453.70];
     const receiverDividers = isInterState ? [281.81, 452.38] : [314.33, 453.70];
     const bottomDividers = isInterState ? [281.81, 389.11] : [204.89, 376.39];
 
@@ -2299,7 +2311,7 @@ export class PdfEngine {
           x: copyBoxX,
           y: toPdfY(copyBoxTopY + copyBoxH),
           width: copyBoxW,
-          height: copyBoxH,
+          height: copyBoxH * yScale,
           borderColor: rgb(0, 0, 0),
           borderWidth: 0.75,
         });
@@ -2321,7 +2333,7 @@ export class PdfEngine {
         x: leftX,
         y: toPdfY(titleBoxTopY + titleBoxH),
         width: tableWidth,
-        height: titleBoxH,
+        height: titleBoxH * yScale,
         borderColor: rgb(0, 0, 0),
         borderWidth: 0.75,
       });
@@ -2361,7 +2373,7 @@ export class PdfEngine {
         x: leftX,
         y: toPdfY(metaTopY + metaBoxH),
         width: tableWidth,
-        height: metaBoxH,
+        height: metaBoxH * yScale,
         borderColor: rgb(0, 0, 0),
         borderWidth: 0.75,
       });
@@ -2466,7 +2478,7 @@ export class PdfEngine {
         x: leftX,
         y: toPdfY(receiverTopY + receiverTotalH),
         width: tableWidth,
-        height: receiverTotalH,
+        height: receiverTotalH * yScale,
         borderColor: rgb(0, 0, 0),
         borderWidth: 0.75,
       });
@@ -2585,7 +2597,7 @@ export class PdfEngine {
         x: leftX,
         y: toPdfY(tableHeaderTopY + headerH),
         width: tableWidth,
-        height: headerH,
+        height: headerH * yScale,
         borderColor: rgb(0, 0, 0),
         borderWidth: 0.75,
       });
@@ -2725,12 +2737,21 @@ export class PdfEngine {
         color: rgb(0, 0, 0),
       });
 
-      // Col 5: Taxable Amount
-      const taxText = 'Taxable Amount';
-      const taxW = fontBold.widthOfTextAtSize(taxText, 8.5);
-      page.drawText(taxText, {
-        x: colDividers[5] + (colDividers[6] - colDividers[5] - taxW) / 2,
-        y: toPdfY(tableHeaderTopY + 17),
+      // Col 5: Taxable Amount (2-line centered header so it never touches borders)
+      const taxLine1 = 'Taxable';
+      const taxLine2 = 'Amount';
+      const taxW1 = fontBold.widthOfTextAtSize(taxLine1, 8.5);
+      const taxW2 = fontBold.widthOfTextAtSize(taxLine2, 8.5);
+      page.drawText(taxLine1, {
+        x: colDividers[5] + (colDividers[6] - colDividers[5] - taxW1) / 2,
+        y: toPdfY(tableHeaderTopY + 11.5),
+        size: 8.5,
+        font: fontBold,
+        color: rgb(0, 0, 0),
+      });
+      page.drawText(taxLine2, {
+        x: colDividers[5] + (colDividers[6] - colDividers[5] - taxW2) / 2,
+        y: toPdfY(tableHeaderTopY + 22.5),
         size: 8.5,
         font: fontBold,
         color: rgb(0, 0, 0),
@@ -3208,7 +3229,7 @@ export class PdfEngine {
       x: leftX,
       y: toPdfY(summaryTopY + summaryH),
       width: tableWidth,
-      height: summaryH,
+      height: summaryH * yScale,
       borderColor: rgb(0, 0, 0),
       borderWidth: 0.75,
     });
@@ -3308,7 +3329,7 @@ export class PdfEngine {
       x: leftX,
       y: toPdfY(bottomBoxTopY + bottomBoxH),
       width: tableWidth,
-      height: bottomBoxH,
+      height: bottomBoxH * yScale,
       borderColor: rgb(0, 0, 0),
       borderWidth: 0.75,
     });
@@ -3470,7 +3491,7 @@ export class PdfEngine {
       x: outerLeft,
       y: toPdfY(outerBottomY),
       width: outerRight - outerLeft,
-      height: outerBottomY - outerTopY,
+      height: (outerBottomY - outerTopY) * yScale,
       borderColor: rgb(0, 0, 0),
       borderWidth: 0.96,
     });
@@ -3560,7 +3581,7 @@ export class PdfEngine {
     const rawTopMarginMm = quotation.top_margin_mm !== undefined ? Number(quotation.top_margin_mm) : 55.0;
     const rawBottomMarginMm = quotation.bottom_margin_mm !== undefined ? Number(quotation.bottom_margin_mm) : 32.0;
     const topMarginMm = hasBgOverlay ? Math.max(rawTopMarginMm, 42.0) : rawTopMarginMm;
-    const bottomMarginMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 38.0) : rawBottomMarginMm;
+    const bottomMarginMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 48.0) : rawBottomMarginMm;
     const leftMarginMm = quotation.left_margin_mm !== undefined ? Number(quotation.left_margin_mm) : 15.0;
     const rightMarginMm = quotation.right_margin_mm !== undefined ? Number(quotation.right_margin_mm) : 15.0;
 

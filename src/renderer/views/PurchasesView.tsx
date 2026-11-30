@@ -814,9 +814,8 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
               setWhForm(null);
               setIsWarehouseManagerOpen(true);
             }}
-            className="inline-flex items-center space-x-1.5 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold shadow-sm transition-all"
+            className="inline-flex items-center px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold shadow-sm transition-all"
           >
-            <WarehouseIcon className="w-4 h-4 text-brand-600" />
             <span>Warehouses ({warehouses.length})</span>
           </button>
 
@@ -857,6 +856,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
               <th className="py-3 px-4">Bill #</th>
               <th className="py-3 px-4">Date</th>
               <th className="py-3 px-4">Supplier</th>
+              <th className="py-3 px-4 text-right">Total (Before GST)</th>
               <th className="py-3 px-4 text-right">Total (After GST)</th>
               <th className="py-3 px-4 text-right">Discount</th>
               <th className="py-3 px-4 text-right">Grand Total</th>
@@ -868,7 +868,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-8 text-center text-slate-400">
+                <td colSpan={10} className="py-8 text-center text-slate-400">
                   No purchase bills recorded. Click "+ New Purchase Bill" to log vendor purchases.
                 </td>
               </tr>
@@ -896,6 +896,9 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                   </td>
                   <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">
                     {b.supplier_name}
+                  </td>
+                  <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-200">
+                    {formatIndianCurrency(new Decimal(b.subtotal || 0).toFixed(2))}
                   </td>
                   <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-200">
                     <div>{formatIndianCurrency(totalAfterGst.toFixed(2))}</div>
@@ -1121,6 +1124,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                       <th className="p-2 w-20">Inward Qty</th>
                       <th className="p-2 w-24">Unit</th>
                       <th className="p-2 w-28">Purchase Rate (₹)</th>
+                      <th className="p-2 w-28">Amount (₹)</th>
                       <th className="p-2 w-48">Selling Price (₹)</th>
                       <th className="p-2 w-24">GST %</th>
                       <th className="p-2 text-center w-9"></th>
@@ -1189,9 +1193,49 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                             onChange={(e) => {
                               const copy = [...items];
                               copy[idx].rate = e.target.value;
+                              copy[idx].amount_override = undefined;
                               setItems(copy);
                             }}
                             className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                          />
+                        </td>
+                        <td className="p-2 align-middle">
+                          <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            placeholder="0.00"
+                            value={
+                              item.amount_override !== undefined
+                                ? item.amount_override
+                                : (() => {
+                                    try {
+                                      const q = new Decimal(item.quantity || 0);
+                                      const r = new Decimal(item.rate || 0);
+                                      const amt = q.mul(r);
+                                      return amt.gt(0) ? amt.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2) : '';
+                                    } catch {
+                                      return '';
+                                    }
+                                  })()
+                            }
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              const copy = [...items];
+                              copy[idx].amount_override = val;
+                              try {
+                                const amt = new Decimal(val || 0);
+                                const q = new Decimal(copy[idx].quantity || 0);
+                                if (q.gt(0) && amt.gte(0)) {
+                                  copy[idx].rate = amt.div(q).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString();
+                                }
+                              } catch {
+                                // ignore invalid partial input
+                              }
+                              setItems(copy);
+                            }}
+                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                            title="Enter total line amount before GST (auto-calculates Purchase Rate)"
                           />
                         </td>
                         <td className="p-2 align-middle">
@@ -1779,8 +1823,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden text-xs">
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
-                <WarehouseIcon className="w-4 h-4 text-brand-600" />
+              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
                 <span>Manage Receiving Warehouses</span>
               </h3>
               <button

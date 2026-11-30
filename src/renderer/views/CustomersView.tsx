@@ -547,13 +547,12 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
               <th className="py-3 px-4">Payment Reminder</th>
               <th className="py-3 px-4 text-right">Current Balance</th>
               <th className="py-3 px-4">City</th>
-              <th className="py-3 px-4 text-center">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                <td colSpan={8} className="py-12 text-center text-slate-400 dark:text-slate-500">
                   No customers found. Click &quot;+ Add Customer&quot; to create your first client.
                 </td>
               </tr>
@@ -669,27 +668,6 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   <td className="py-3 px-4 text-slate-700 dark:text-slate-300 font-medium">
                     {c.city || '-'}
                   </td>
-                  <td className="py-3 px-4 text-center whitespace-nowrap">
-                    <div className="flex items-center justify-center space-x-1" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenView(c)}
-                        className="inline-flex items-center space-x-1 px-2 py-1 text-[11px] font-medium text-brand-700 dark:text-brand-300 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/50 dark:hover:bg-brand-900/60 border border-brand-200 dark:border-brand-800 rounded-md transition-colors"
-                        title="View Quotations, Invoices & Overview"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>View</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(c)}
-                        className="p-1 text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors"
-                        title="Edit Customer"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </td>
                 </tr>
                 );
               })
@@ -775,10 +753,9 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(viewingCustomer)}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                    className="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                     title="Edit Customer Profile & Settings"
                   >
-                    <Pencil className="w-3.5 h-3.5 text-amber-500" />
                     <span>Edit Customer</span>
                   </button>
                   <button
@@ -796,12 +773,11 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Active Invoices</span>
-                    <Receipt className="w-3.5 h-3.5 text-amber-500" />
                   </div>
                   <div className="text-base font-extrabold text-slate-900 dark:text-white">
                     {viewingCustomerDocs.activeInvoices.length}
                   </div>
-                  <div className="text-[11px] font-semibold mt-0.5 text-rose-600 dark:text-rose-400">
+                  <div className="text-[11px] font-semibold mt-0.5 text-slate-600 dark:text-slate-300">
                     Due: {formatIndianCurrency(viewingCustomerDocs.totalOutstanding)}
                   </div>
                 </div>
@@ -809,7 +785,6 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Quotations</span>
-                    <FileText className="w-3.5 h-3.5 text-indigo-500" />
                   </div>
                   <div className="text-base font-extrabold text-slate-900 dark:text-white">
                     {viewingCustomerDocs.customerQuotations.length}
@@ -822,12 +797,11 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Completed Invoices</span>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                   </div>
                   <div className="text-base font-extrabold text-slate-900 dark:text-white">
                     {viewingCustomerDocs.completedInvoices.length}
                   </div>
-                  <div className="text-[11px] font-semibold mt-0.5 text-emerald-600 dark:text-emerald-400">
+                  <div className="text-[11px] font-semibold mt-0.5 text-slate-600 dark:text-slate-300">
                     Settled: {formatIndianCurrency(viewingCustomerDocs.totalCompleted)}
                   </div>
                 </div>
@@ -835,9 +809,8 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Current Balance</span>
-                    <CreditCard className="w-3.5 h-3.5 text-slate-400" />
                   </div>
-                  <div className={`text-base font-extrabold ${Number(viewingCustomer.current_balance || 0) > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                  <div className="text-base font-extrabold text-slate-900 dark:text-white">
                     {formatIndianCurrency(viewingCustomer.current_balance)}
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -857,7 +830,6 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <Receipt className="w-3.5 h-3.5" />
                   <span>Invoices</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'INVOICES'
@@ -877,7 +849,6 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <FileText className="w-3.5 h-3.5" />
                   <span>Quotations</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'QUOTATIONS'
@@ -897,7 +868,6 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Completed Invoices</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'COMPLETED'
@@ -917,7 +887,6 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
-                  <Building2 className="w-3.5 h-3.5" />
                   <span>Customer Info & Bank</span>
                 </button>
               </div>
@@ -932,7 +901,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         Active & Unpaid Invoices ({viewingCustomerDocs.activeInvoices.length})
                       </div>
                       <div className="text-slate-500 dark:text-slate-400 text-[11px]">
-                        Pending Balance: <span className="font-bold text-rose-600 dark:text-rose-400">{formatIndianCurrency(viewingCustomerDocs.totalOutstanding)}</span>
+                        Pending Balance: <span className="font-bold text-slate-800 dark:text-slate-200">{formatIndianCurrency(viewingCustomerDocs.totalOutstanding)}</span>
                       </div>
                     </div>
 
@@ -997,10 +966,10 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                                   <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
                                     {formatIndianCurrency(inv.grand_total)}
                                   </td>
-                                  <td className="py-2.5 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400">
+                                  <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300">
                                     {formatIndianCurrency(inv.paid_amount || '0')}
                                   </td>
-                                  <td className="py-2.5 px-3 text-right font-mono font-extrabold text-rose-600 dark:text-rose-400">
+                                  <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
                                     {formatIndianCurrency(inv.balance_amount)}
                                   </td>
                                 </tr>
@@ -1086,7 +1055,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         Completed & Settled Invoices ({viewingCustomerDocs.completedInvoices.length})
                       </div>
                       <div className="text-slate-500 dark:text-slate-400 text-[11px]">
-                        Total Settled: <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatIndianCurrency(viewingCustomerDocs.totalCompleted)}</span>
+                        Total Settled: <span className="font-bold text-slate-800 dark:text-slate-200">{formatIndianCurrency(viewingCustomerDocs.totalCompleted)}</span>
                       </div>
                     </div>
 
@@ -1127,7 +1096,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                                 <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
                                   {formatIndianCurrency(inv.grand_total)}
                                 </td>
-                                <td className="py-2.5 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                                <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
                                   {formatIndianCurrency(inv.paid_amount || inv.grand_total)}
                                 </td>
                                 <td className="py-2.5 px-3 text-right font-mono text-slate-400">
@@ -1148,8 +1117,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Address & Identity */}
                       <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
-                        <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5 text-xs">
-                          <MapPin className="w-4 h-4 text-brand-500" />
+                        <div className="font-bold text-slate-800 dark:text-slate-100 text-xs">
                           <span>Address & Contact Information</span>
                         </div>
                         <div className="space-y-2 text-xs">
@@ -1176,8 +1144,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
 
                       {/* Tax & Registration */}
                       <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
-                        <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5 text-xs">
-                          <Building className="w-4 h-4 text-brand-500" />
+                        <div className="font-bold text-slate-800 dark:text-slate-100 text-xs">
                           <span>Tax & Payment Terms</span>
                         </div>
                         <div className="grid grid-cols-2 gap-3 text-xs">
@@ -1212,10 +1179,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                     {/* Bank Accounts */}
                     <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
                       <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center justify-between text-xs">
-                        <div className="flex items-center space-x-1.5">
-                          <Building2 className="w-4 h-4 text-brand-500" />
-                          <span>Bank Account Details</span>
-                        </div>
+                        <span>Bank Account Details</span>
                       </div>
 
                       {/* Primary Bank Account */}
@@ -1267,9 +1231,8 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(viewingCustomer)}
-                        className="inline-flex items-center space-x-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
                         <span>Edit Full Customer Details</span>
                       </button>
                     </div>
@@ -1286,9 +1249,8 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(viewingCustomer)}
-                    className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer flex items-center space-x-1.5"
+                    className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                   >
-                    <Pencil className="w-3.5 h-3.5" />
                     <span>Edit Customer</span>
                   </button>
                   <button
