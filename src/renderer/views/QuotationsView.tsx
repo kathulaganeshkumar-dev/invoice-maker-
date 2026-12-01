@@ -28,11 +28,9 @@ import {
   Users,
   Shield,
   User,
-  Edit2,
   Check,
   Eye,
   Download,
-  Pencil,
 } from 'lucide-react';
 
 interface Props {
@@ -983,10 +981,10 @@ export const QuotationsView: React.FC<Props> = ({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
             Commercial Quotations &amp; Estimates
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-black mt-1">
             Create professional price estimates, revisions, print with uploaded templates, and 1-click convert to Sales Invoices.
           </p>
         </div>
@@ -994,7 +992,7 @@ export const QuotationsView: React.FC<Props> = ({
         <button
           type="button"
           onClick={() => setIsCreateModalOpen(true)}
-          className="inline-flex items-center space-x-1.5 px-3.5 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
+          className="inline-flex items-center space-x-1.5 px-3.5 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
         >
           <span>New Quotation</span>
         </button>
@@ -1003,21 +1001,21 @@ export const QuotationsView: React.FC<Props> = ({
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
         <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
-          <div className="text-slate-500 dark:text-slate-400 font-medium">Total Quotations</div>
-          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
+          <div className="text-black dark:text-slate-400 font-medium">Total Quotations</div>
+          <div className="text-lg font-extrabold text-black dark:text-slate-100 mt-0.5">
             {quotations.length}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-black mt-0.5">
             Rs. {formatIndianCurrency(quotationStats.revenue)}
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
-          <div className="text-slate-500 dark:text-slate-400 font-medium">Accepted / Converted</div>
-          <div className="text-lg font-extrabold text-slate-800 dark:text-slate-100 mt-0.5">
+          <div className="text-black dark:text-slate-400 font-medium">Accepted / Converted</div>
+          <div className="text-lg font-extrabold text-black dark:text-slate-100 mt-0.5">
             {quotationStats.acceptedCount}
           </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">Converted to Invoices</div>
+          <div className="text-[11px] text-black mt-0.5">Converted to Invoices</div>
         </div>
 
         {/* Staff Created Quotations Card */}
@@ -1025,23 +1023,23 @@ export const QuotationsView: React.FC<Props> = ({
           onClick={() => setFilterAuthor((prev) => (prev === 'STAFF' ? 'ALL' : 'STAFF'))}
           className={`p-3.5 rounded-xl border cursor-pointer transition-all shadow-sm ${
             filterAuthor === 'STAFF'
-              ? 'bg-sky-100 dark:bg-sky-950/60 border-sky-400 dark:border-sky-600'
+              ? 'bg-slate-100 dark:bg-sky-950/60 border-slate-400 dark:border-sky-600'
               : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
           }`}
           title="Click to filter quotations created by staff"
         >
           <div className="flex items-center justify-between">
-            <span className="text-slate-700 dark:text-slate-300 font-bold flex items-center space-x-1">
+            <span className="text-black dark:text-slate-300 font-bold flex items-center space-x-1">
               <span>Created by Staff</span>
             </span>
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-50 text-black dark:bg-brand-950/60 dark:text-brand-300 border border-slate-200 dark:border-brand-800">
               {staffQuotations.length} Quotes
             </span>
           </div>
-          <div className="text-lg font-extrabold text-slate-900 dark:text-slate-100 mt-0.5">
+          <div className="text-lg font-extrabold text-black dark:text-slate-100 mt-0.5">
             Rs. {formatIndianCurrency(staffTotalAmount)}
           </div>
-          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+          <div className="text-[10px] text-black dark:text-slate-400 truncate mt-0.5">
             {staffContributors.length > 0 ? staffContributors.join(', ') : 'No staff quotes yet'}
           </div>
         </div>
@@ -1052,10 +1050,10 @@ export const QuotationsView: React.FC<Props> = ({
         <div className="bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-sm">
           <div className="flex items-center space-x-2.5">
             <div>
-              <span className="font-bold text-slate-900 dark:text-slate-100">
+              <span className="font-bold text-black dark:text-slate-100">
                 Staff Activity: {staffQuotations.length} quotation{staffQuotations.length > 1 ? 's' : ''} created by office staff ({staffContributors.join(', ') || 'Staff Workstations'})
               </span>
-              <span className="text-slate-600 dark:text-slate-300 ml-2">
+              <span className="text-black dark:text-slate-300 ml-2">
                 Total value: Rs. {formatIndianCurrency(staffTotalAmount)}. Synced live over office LAN.
               </span>
             </div>
@@ -1066,8 +1064,8 @@ export const QuotationsView: React.FC<Props> = ({
             onClick={() => setFilterAuthor((prev) => (prev === 'STAFF' ? 'ALL' : 'STAFF'))}
             className={`px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-sm ${
               filterAuthor === 'STAFF'
-                ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
+                : 'bg-white dark:bg-slate-800 text-black dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
             {filterAuthor === 'STAFF' ? 'Showing Staff Quotes (Show All)' : `View Only Staff Quotes (${staffQuotations.length})`}
@@ -1083,8 +1081,8 @@ export const QuotationsView: React.FC<Props> = ({
             onClick={() => setFilterAuthor('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               filterAuthor === 'ALL'
-                ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
+                : 'bg-white dark:bg-slate-800 text-black dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
             All Quotes ({quotations.length})
@@ -1094,8 +1092,8 @@ export const QuotationsView: React.FC<Props> = ({
             onClick={() => setFilterAuthor('STAFF')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center ${
               filterAuthor === 'STAFF'
-                ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
+                : 'bg-white dark:bg-slate-800 text-black dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
             <span>Staff ({staffQuotations.length})</span>
@@ -1105,8 +1103,8 @@ export const QuotationsView: React.FC<Props> = ({
             onClick={() => setFilterAuthor('HOST')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center ${
               filterAuthor === 'HOST'
-                ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
-                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
+                : 'bg-white dark:bg-slate-800 text-black dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
             <span>Host / MD ({hostQuotations.length})</span>
@@ -1114,7 +1112,7 @@ export const QuotationsView: React.FC<Props> = ({
         </div>
 
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-black absolute left-3 top-2.5" />
           <input
             type="text"
             placeholder="Search quotation #, customer..."
@@ -1128,7 +1126,7 @@ export const QuotationsView: React.FC<Props> = ({
       {/* Quotations Table */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-black dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
             <tr>
               <th className="py-3 px-4 whitespace-nowrap">Quote # (Click to View)</th>
               <th className="py-3 px-4 whitespace-nowrap">Date</th>
@@ -1143,7 +1141,7 @@ export const QuotationsView: React.FC<Props> = ({
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-slate-400">
+                <td colSpan={8} className="py-8 text-center text-black">
                   No quotations found matching current filter.
                 </td>
               </tr>
@@ -1161,19 +1159,19 @@ export const QuotationsView: React.FC<Props> = ({
                         e.stopPropagation();
                         handleOpenQuotation(q);
                       }}
-                      className="font-semibold text-slate-800 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 cursor-pointer"
+                      className="font-semibold text-black dark:text-slate-200 hover:text-black dark:hover:text-brand-400 cursor-pointer"
                       title="Click to view full quotation"
                     >
                       {q.quotation_number}
                     </button>
                   </td>
-                  <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                  <td className="py-3 px-4 text-black dark:text-slate-400">
                     {isoToDisplayDate(q.quotation_date) || q.quotation_date}
                   </td>
-                  <td className="py-3 px-4 text-slate-500">
+                  <td className="py-3 px-4 text-black">
                     {isoToDisplayDate(q.valid_until_date) || q.valid_until_date}
                   </td>
-                  <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">
+                  <td className="py-3 px-4 font-semibold text-black dark:text-slate-100">
                     {q.customer_name}
                   </td>
                   <td className="py-3 px-4">
@@ -1184,7 +1182,7 @@ export const QuotationsView: React.FC<Props> = ({
                           list="staff-creators-list"
                           value={editingCreatorValue}
                           onChange={(e) => setEditingCreatorValue(e.target.value)}
-                          className="w-28 text-xs px-2 py-0.5 border border-brand-500 rounded bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
+                          className="w-28 text-xs px-2 py-0.5 border border-brand-500 rounded bg-white dark:bg-slate-700 text-black dark:text-white"
                           autoFocus
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') handleSaveCreator(q.id);
@@ -1194,7 +1192,7 @@ export const QuotationsView: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => handleSaveCreator(q.id)}
-                          className="p-1 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950 rounded cursor-pointer"
+                          className="p-1 text-black hover:text-black hover:bg-slate-100 dark:hover:bg-emerald-950 rounded cursor-pointer"
                           title="Save creator"
                         >
                           <Check className="w-3.5 h-3.5" />
@@ -1202,7 +1200,7 @@ export const QuotationsView: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => setEditingCreatorQuotationId(null)}
-                          className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 rounded cursor-pointer"
+                          className="p-1 text-black hover:text-black hover:bg-slate-100 dark:hover:bg-slate-700 rounded cursor-pointer"
                           title="Cancel"
                         >
                           <X className="w-3.5 h-3.5" />
@@ -1211,14 +1209,13 @@ export const QuotationsView: React.FC<Props> = ({
                     ) : (
                       <div className="flex items-center space-x-1.5">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                          className={`inline-flex items-center text-[11px] font-semibold ${
                             getCreatorDisplay(q) === 'Admin / Owner'
-                              ? 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
-                              : 'bg-sky-50 text-sky-800 dark:bg-sky-950/80 dark:text-sky-300 border-sky-200 dark:border-sky-800'
+                              ? 'text-black dark:text-slate-300'
+                              : 'text-black dark:text-sky-300'
                           }`}
                           title={isOwnerOrHost ? `Created by: ${getCreatorDisplay(q)} (Click pencil to edit)` : `Created by: ${getCreatorDisplay(q)}`}
                         >
-                          <User className="w-3 h-3 mr-1 opacity-70" />
                           <span>{getCreatorDisplay(q)}</span>
                         </span>
                         {isOwnerOrHost && (
@@ -1229,28 +1226,28 @@ export const QuotationsView: React.FC<Props> = ({
                               setEditingCreatorQuotationId(q.id);
                               setEditingCreatorValue(getCreatorDisplay(q));
                             }}
-                            className="p-1 text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                            className="px-1.5 py-0.5 text-[10px] font-semibold text-black hover:text-black dark:hover:text-brand-400 transition-colors rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                             title="Change creator name (Host / Owner only)"
                           >
-                            <Edit2 className="w-3 h-3" />
+                            <span>Edit</span>
                           </button>
                         )}
                       </div>
                     )}
                   </td>
-                  <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
+                  <td className="py-3 px-4 text-right font-bold text-black dark:text-white">
                     {formatIndianCurrency(q.grand_total)}
                   </td>
                   <td className="py-3 px-4 text-center">
                     <span
                       className={`font-bold text-xs ${
                         q.status === 'ACCEPTED'
-                          ? 'text-emerald-700 dark:text-emerald-400'
+                          ? 'text-black dark:text-emerald-400'
                           : q.status === 'CONVERTED'
-                          ? 'text-slate-800 dark:text-slate-200'
+                          ? 'text-black dark:text-slate-200'
                           : q.status === 'REJECTED'
-                          ? 'text-rose-700 dark:text-rose-400'
-                          : 'text-slate-600 dark:text-slate-400'
+                          ? 'text-black dark:text-rose-400'
+                          : 'text-black dark:text-slate-400'
                       }`}
                     >
                       {q.status}
@@ -1261,10 +1258,9 @@ export const QuotationsView: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => handleOpenQuotation(q)}
-                        className="inline-flex items-center space-x-1 px-2 py-1 border border-brand-200 dark:border-brand-800 bg-brand-50 dark:bg-brand-950/40 hover:bg-brand-100 dark:hover:bg-brand-900/60 text-brand-700 dark:text-brand-300 rounded text-xs font-semibold transition-colors shadow-xs"
+                        className="inline-flex items-center space-x-1 px-2 py-1 border border-slate-200 dark:border-brand-800 bg-slate-50 dark:bg-brand-950/40 hover:bg-slate-100 dark:hover:bg-brand-900/60 text-black dark:text-brand-300 rounded text-xs font-semibold transition-colors shadow-xs"
                         title="Open Quotation Details"
                       >
-                        <Eye className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
                         <span>Open</span>
                       </button>
 
@@ -1279,20 +1275,19 @@ export const QuotationsView: React.FC<Props> = ({
                             q.letterhead_background_id || ''
                           );
                         }}
-                        className="inline-flex items-center space-x-1 px-2 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold transition-colors shadow-xs"
+                        className="inline-flex items-center space-x-1 px-2 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-xs font-semibold transition-colors shadow-xs"
                         title="Open Quotation PDF immediately"
                       >
-                        <FileText className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
                         <span>PDF</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleOpenQuotation(q)}
-                        className="p-1 text-slate-500 hover:text-brand-600"
+                        className="p-1 text-black hover:text-black"
                         title="View / Print Quotation"
                       >
-                        <Printer className="w-4 h-4" />
+                        <span className="text-xs font-semibold">Print</span>
                       </button>
 
                       {q.status !== 'CONVERTED' && isOwnerOrHost && (
@@ -1302,10 +1297,9 @@ export const QuotationsView: React.FC<Props> = ({
                             e.stopPropagation();
                             handleEditQuotation(q);
                           }}
-                          className="inline-flex items-center space-x-1 px-2.5 py-1 border border-brand-300 dark:border-brand-700 bg-brand-50/70 dark:bg-brand-950/40 hover:bg-brand-100 dark:hover:bg-brand-900/60 text-brand-700 dark:text-brand-300 rounded text-xs font-semibold transition-colors shadow-xs cursor-pointer"
+                          className="inline-flex items-center px-2.5 py-1 border border-slate-300 dark:border-brand-700 bg-slate-50 dark:bg-brand-950/40 hover:bg-slate-100 dark:hover:bg-brand-900/60 text-black dark:text-brand-300 rounded text-xs font-semibold transition-colors shadow-xs cursor-pointer"
                           title="Edit this quotation (Updates database & archives)"
                         >
-                          <Pencil className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
                           <span>Edit</span>
                         </button>
                       )}
@@ -1314,10 +1308,9 @@ export const QuotationsView: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => handleConvertToInvoice(q.id)}
-                          className="inline-flex items-center space-x-1 px-2 py-0.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-[11px] font-semibold shadow-xs"
+                          className="inline-flex items-center space-x-1 px-2 py-0.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-[11px] font-semibold shadow-xs"
                           title="Convert quotation to Sales Invoice"
                         >
-                          <ArrowRightCircle className="w-3.5 h-3.5" />
                           <span>Convert</span>
                         </button>
                       )}
@@ -1326,10 +1319,10 @@ export const QuotationsView: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => handleDeleteQuotation(q.id)}
-                          className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                          className="p-1 text-black hover:text-black transition-colors"
                           title="Delete Quotation (Host / Owner only)"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <span className="text-xs font-semibold">Delete</span>
                         </button>
                       )}
                     </div>
@@ -1351,17 +1344,17 @@ export const QuotationsView: React.FC<Props> = ({
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
               <div>
-                <h2 className="font-extrabold text-base text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+                <h2 className="font-extrabold text-base text-black dark:text-slate-100 flex items-center space-x-2">
                     <span>Quotation: {viewingQuotation.quotation_number}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300">
-                      {viewingQuotation.status}
+                    <span className="text-xs font-bold text-black dark:text-brand-300">
+                      ({viewingQuotation.status})
                     </span>
                   </h2>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-black">
                     Issued: {isoToDisplayDate(viewingQuotation.quotation_date) || viewingQuotation.quotation_date} | Valid Until: {isoToDisplayDate(viewingQuotation.valid_until_date) || viewingQuotation.valid_until_date}
                   </div>
                 </div>
-              <button onClick={() => setViewingQuotation(null)} className="text-slate-400 hover:text-slate-600 p-1">
+              <button onClick={() => setViewingQuotation(null)} className="text-black hover:text-black p-1">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1371,7 +1364,7 @@ export const QuotationsView: React.FC<Props> = ({
               {/* Template Switcher & Print Toolbar */}
               <div className="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[300px]">
-                  <span className="font-bold text-slate-700 dark:text-slate-300 shrink-0">
+                  <span className="font-bold text-black dark:text-slate-300 shrink-0">
                     Template:
                   </span>
                   <div className="flex-1 min-w-[180px] max-w-xs">
@@ -1398,7 +1391,7 @@ export const QuotationsView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handlePrintPdf(viewingQuotation.id, 'DIGITAL_LETTERHEAD')}
-                    className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all"
+                    className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all"
                   >
                     <span>Print / Download PDF</span>
                   </button>
@@ -1406,7 +1399,7 @@ export const QuotationsView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handleSaveLocalCopy(viewingQuotation.id, viewingQuotation.quotation_number)}
-                    className="inline-flex items-center px-4 py-1.5 border border-brand-300 dark:border-brand-700 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-brand-900 dark:text-brand-200 rounded-lg text-xs font-semibold shadow-xs cursor-pointer transition-all"
+                    className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-brand-700 bg-slate-50 hover:bg-slate-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-black dark:text-brand-200 rounded-lg text-xs font-semibold shadow-xs cursor-pointer transition-all"
                     title="Save an extra PDF copy to this computer's local folder"
                   >
                     <span>Save to This PC</span>
@@ -1415,7 +1408,7 @@ export const QuotationsView: React.FC<Props> = ({
               </div>
 
               {/* Exact Varun Systems Document Preview */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-md rounded-xl p-8 max-w-3xl mx-auto space-y-4 text-slate-900 dark:text-slate-100 font-serif">
+              <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-md rounded-xl p-8 max-w-3xl mx-auto space-y-4 text-black dark:text-slate-100 font-serif">
                 {/* Centered Document Title */}
                 <div className="text-center">
                   <h1 className="text-lg font-bold tracking-wider underline inline-block">QUOTATION</h1>
@@ -1425,15 +1418,15 @@ export const QuotationsView: React.FC<Props> = ({
                 <div className="flex justify-between items-start text-xs pt-2">
                   <div className="space-y-0.5 max-w-[60%]">
                     <div className="font-bold">To,</div>
-                    <div className="font-bold text-sm text-slate-950 dark:text-slate-50">{viewingQuotation.customer_name}</div>
+                    <div className="font-bold text-sm text-black dark:text-slate-50">{viewingQuotation.customer_name}</div>
                     {viewingQuotation.billing_address && (
-                      <div className="text-slate-600 dark:text-slate-400 whitespace-pre-line leading-relaxed">{viewingQuotation.billing_address}</div>
+                      <div className="text-black dark:text-slate-400 whitespace-pre-line leading-relaxed">{viewingQuotation.billing_address}</div>
                     )}
                     {viewingQuotation.customer_gstin && (
                       <div className="font-bold pt-0.5">GST Number: <span className="font-mono">{viewingQuotation.customer_gstin}</span></div>
                     )}
                     {viewingQuotation.place_of_supply_state && (
-                      <div className="text-slate-600 dark:text-slate-400">State: {viewingQuotation.place_of_supply_state} ({viewingQuotation.place_of_supply_code})</div>
+                      <div className="text-black dark:text-slate-400">State: {viewingQuotation.place_of_supply_state} ({viewingQuotation.place_of_supply_code})</div>
                     )}
                   </div>
 
@@ -1441,16 +1434,16 @@ export const QuotationsView: React.FC<Props> = ({
                     <div><strong>Quotation No:</strong> <span className="font-mono font-bold">{viewingQuotation.quotation_number}</span></div>
                     <div><strong>Date:</strong> <span>{isoToDisplayDate(viewingQuotation.quotation_date) || viewingQuotation.quotation_date}</span></div>
                     {viewingQuotation.valid_until_date && (
-                      <div className="text-slate-500 text-[11px]">Valid Until: {isoToDisplayDate(viewingQuotation.valid_until_date) || viewingQuotation.valid_until_date}</div>
+                      <div className="text-black text-[11px]">Valid Until: {isoToDisplayDate(viewingQuotation.valid_until_date) || viewingQuotation.valid_until_date}</div>
                     )}
-                    <div><strong>Prepared By:</strong> <span className="font-semibold text-brand-600 dark:text-brand-400">{getCreatorDisplay(viewingQuotation)}</span></div>
+                    <div><strong>Prepared By:</strong> <span className="font-semibold text-black dark:text-brand-400">{getCreatorDisplay(viewingQuotation)}</span></div>
                   </div>
                 </div>
 
                 {/* Salutation & Opening Paragraph */}
                 <div className="space-y-1 pt-2 text-xs">
                   <div className="font-bold">Dear Sir,</div>
-                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <p className="text-black dark:text-slate-300 leading-relaxed">
                     With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following.
                   </p>
                 </div>
@@ -1480,8 +1473,8 @@ export const QuotationsView: React.FC<Props> = ({
                           <tr key={idx}>
                             <td className="py-2 px-1.5 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{idx + 1}</td>
                             <td className="py-2 px-3 border-r border-slate-800 dark:border-slate-300 text-left">
-                              <div className="font-bold text-slate-900 dark:text-slate-100">{it.item_name}</div>
-                              {it.description && <div className="text-[11px] text-slate-500 italic mt-0.5">{it.description}</div>}
+                              <div className="font-bold text-black dark:text-slate-100">{it.item_name}</div>
+                              {it.description && <div className="text-[11px] text-black italic mt-0.5">{it.description}</div>}
                             </td>
                             <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{it.quantity} {it.unit || 'NOS'}</td>
                             <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.rate)}</td>
@@ -1502,7 +1495,7 @@ export const QuotationsView: React.FC<Props> = ({
                         {/* Grand Total Row */}
                         <tr className="border-t-2 border-slate-800 dark:border-slate-300 bg-slate-100 dark:bg-slate-800 font-extrabold text-sm">
                           <td colSpan={4} className="py-2 px-3 border-r border-slate-800 dark:border-slate-300 text-right">Grand Total</td>
-                          <td className="py-2 px-2 text-right font-mono text-brand-600 dark:text-brand-400">{formatIndianCurrency(viewingGrandTotal)}</td>
+                          <td className="py-2 px-2 text-right font-mono text-black dark:text-brand-400">{formatIndianCurrency(viewingGrandTotal)}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -1528,8 +1521,8 @@ export const QuotationsView: React.FC<Props> = ({
                           <tr key={idx}>
                             <td className="py-2 px-1.5 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{idx + 1}</td>
                             <td className="py-2 px-2.5 border-r border-slate-800 dark:border-slate-300 text-left">
-                              <div className="font-bold text-slate-900 dark:text-slate-100">{it.item_name}</div>
-                              {it.description && <div className="text-[11px] text-slate-500 italic mt-0.5">{it.description}</div>}
+                              <div className="font-bold text-black dark:text-slate-100">{it.item_name}</div>
+                              {it.description && <div className="text-[11px] text-black italic mt-0.5">{it.description}</div>}
                             </td>
                             <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{it.quantity} {it.unit || 'NOS'}</td>
                             <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.rate)}</td>
@@ -1553,7 +1546,7 @@ export const QuotationsView: React.FC<Props> = ({
                         {/* Grand Total Row */}
                         <tr className="border-t-2 border-slate-800 dark:border-slate-300 bg-slate-100 dark:bg-slate-800 font-extrabold text-sm">
                           <td colSpan={7} className="py-2 px-3 border-r border-slate-800 dark:border-slate-300 text-right">Grand Total</td>
-                          <td className="py-2 px-2.5 text-right font-mono text-brand-600 dark:text-brand-400">{formatIndianCurrency(viewingGrandTotal)}</td>
+                          <td className="py-2 px-2.5 text-right font-mono text-black dark:text-brand-400">{formatIndianCurrency(viewingGrandTotal)}</td>
                         </tr>
                       </tbody>
                     </table>
@@ -1562,31 +1555,31 @@ export const QuotationsView: React.FC<Props> = ({
 
                 {/* Amount in Words */}
                 {viewingQuotation.amount_in_words && (
-                  <div className="text-[11px] text-slate-600 dark:text-slate-400 italic">
+                  <div className="text-[11px] text-black dark:text-slate-400 italic">
                     Amount Chargeable (in words): <strong>{viewingQuotation.amount_in_words}</strong>
                   </div>
                 )}
 
                 {/* Terms & Conditions */}
                 <div className="pt-2 text-xs space-y-1.5">
-                  <div className="font-bold underline text-slate-900 dark:text-slate-100">
+                  <div className="font-bold underline text-black dark:text-slate-100">
                     Terms &amp; Conditions:
                   </div>
-                  <div className="pl-3 space-y-1 text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed font-sans">
+                  <div className="pl-3 space-y-1 text-black dark:text-slate-300 whitespace-pre-line leading-relaxed font-sans">
                     {viewingQuotation.terms_and_conditions || viewingQuotation.terms_conditions || 'No warranty for burn / Physical Damage.'}
                   </div>
                   {viewingQuotation.notes && (
-                    <div className="pt-1 text-[11px] text-slate-500 italic">
+                    <div className="pt-1 text-[11px] text-black italic">
                       Notes: {viewingQuotation.notes}
                     </div>
                   )}
-                  <div className="text-slate-600 dark:text-slate-400 pt-2 font-medium">
+                  <div className="text-black dark:text-slate-400 pt-2 font-medium">
                     {viewingQuotation.closing_text || 'Thanking you and assuring of our best services and attention at all times.'}
                   </div>
                 </div>
 
                 {/* Bank Details & PAN Series */}
-                <div className="pt-3 text-xs space-y-1 text-slate-800 dark:text-slate-200 font-sans">
+                <div className="pt-3 text-xs space-y-1 text-black dark:text-slate-200 font-sans">
                   <div className="grid grid-cols-[120px_1fr] max-w-sm">
                     <span className="font-bold">PAN Number :</span>
                     <span className="font-mono">{companyInfo?.pan || (companyInfo?.gstin && companyInfo.gstin.length >= 12 ? companyInfo.gstin.slice(2, 12) : '') || ''}</span>
@@ -1611,10 +1604,10 @@ export const QuotationsView: React.FC<Props> = ({
 
                 {/* Sign-off */}
                 <div className="flex justify-end pt-4 pb-2 text-xs">
-                  <div className="text-right space-y-8 min-w-[200px]">
+                  <div className="text-left space-y-8 min-w-[200px]">
                     <div>Yours truly,</div>
                     <div>
-                      <div className="font-extrabold text-sm text-slate-900 dark:text-slate-100 tracking-wide">
+                      <div className="font-extrabold text-sm text-black dark:text-slate-100 tracking-wide">
                         {(() => {
                           const lh = templates.find((t) => t.id === viewingQuotation.letterhead_background_id);
                           const lhName = lh?.name
@@ -1634,7 +1627,7 @@ export const QuotationsView: React.FC<Props> = ({
                           return compName ? `For ${compName.toUpperCase()}.` : '';
                         })()}
                       </div>
-                      <div className="text-[10px] text-slate-400 font-sans">[ Authorized Signatory ]</div>
+                      <div className="text-[10px] text-black font-sans">[ Authorized Signatory ]</div>
                     </div>
                   </div>
                 </div>
@@ -1648,10 +1641,9 @@ export const QuotationsView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handleDeleteQuotation(viewingQuotation.id)}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 border border-rose-300 text-rose-600 hover:bg-rose-50 rounded text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 border border-slate-300 text-black hover:bg-slate-100 rounded text-xs font-bold transition-colors cursor-pointer"
                     title="Delete Quotation (Host / Owner only)"
                   >
-                    <Trash2 className="w-4 h-4" />
                     <span>Delete Quotation</span>
                   </button>
                 )}
@@ -1666,10 +1658,9 @@ export const QuotationsView: React.FC<Props> = ({
                       setViewingQuotation(null);
                       handleEditQuotation(toEdit);
                     }}
-                    className="inline-flex items-center space-x-1.5 px-4 py-1.5 border border-brand-300 dark:border-brand-700 bg-brand-50 hover:bg-brand-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-brand-900 dark:text-brand-200 rounded text-xs font-semibold shadow-xs cursor-pointer transition-all"
+                    className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-brand-700 bg-slate-50 hover:bg-slate-100 dark:bg-brand-950/60 dark:hover:bg-brand-900 text-black dark:text-brand-200 rounded text-xs font-semibold shadow-xs cursor-pointer transition-all"
                     title="Edit this quotation details"
                   >
-                    <Pencil className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
                     <span>Edit Quotation</span>
                   </button>
                 )}
@@ -1678,9 +1669,8 @@ export const QuotationsView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handleConvertToInvoice(viewingQuotation.id)}
-                    className="inline-flex items-center space-x-1 px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
+                    className="inline-flex items-center space-x-1 px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
                   >
-                    <ArrowRightCircle className="w-4 h-4" />
                     <span>Convert to Invoice Draft</span>
                   </button>
                 )}
@@ -1688,7 +1678,7 @@ export const QuotationsView: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setViewingQuotation(null)}
-                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 rounded text-xs font-semibold hover:bg-slate-100"
+                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 text-black dark:text-slate-300 rounded text-xs font-semibold hover:bg-slate-100"
                 >
                   Close
                 </button>
@@ -1705,14 +1695,14 @@ export const QuotationsView: React.FC<Props> = ({
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-              <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+              <h2 className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
                 <span>
                   {editingQuotation
                     ? `Edit Commercial Quotation: ${editingQuotation.quotation_number}`
                     : 'Create Commercial Quotation'}
                 </span>
               </h2>
-              <button onClick={closeCreateModal} className="text-slate-400 hover:text-slate-600 cursor-pointer" title="Close window (Esc)">
+              <button onClick={closeCreateModal} className="text-black hover:text-black cursor-pointer" title="Close window (Esc)">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1721,7 +1711,7 @@ export const QuotationsView: React.FC<Props> = ({
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Customer *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Customer *</label>
                   </div>
                   <SearchableSelect
                     options={customerOptions}
@@ -1739,23 +1729,23 @@ export const QuotationsView: React.FC<Props> = ({
 
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Quote Date</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Quote Date</label>
                   </div>
                   <DateInput
                     value={quoteDate}
                     onChange={(val) => setQuoteDate(val)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Valid Until Date</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Valid Until Date</label>
                   </div>
                   <DateInput
                     value={validUntil}
                     onChange={(val) => setValidUntil(val)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
               </div>
@@ -1764,7 +1754,7 @@ export const QuotationsView: React.FC<Props> = ({
                 {/* Print Template Selection for new quotation */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="font-semibold text-black dark:text-slate-300">
                       <span>Print Template</span>
                     </label>
                   </div>
@@ -1779,7 +1769,7 @@ export const QuotationsView: React.FC<Props> = ({
                 {/* Letterhead Selection (Print On) */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="font-semibold text-black dark:text-slate-300">
                       <span>Letterhead (Print On)</span>
                     </label>
                   </div>
@@ -1794,10 +1784,10 @@ export const QuotationsView: React.FC<Props> = ({
                 {/* Created By (Staff / Owner) */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="font-semibold text-black dark:text-slate-300">
                       <span>Created By (Staff / Owner)</span>
                       {!isOwnerOrHost && (
-                        <span className="text-[10px] text-slate-400 font-normal ml-1">
+                        <span className="text-[10px] text-black font-normal ml-1">
                           (Locked to your profile)
                         </span>
                       )}
@@ -1813,8 +1803,8 @@ export const QuotationsView: React.FC<Props> = ({
                     placeholder="e.g. Veer, Sandhya, Admin / Owner"
                     className={`w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-semibold outline-none ${
                       isOwnerOrHost
-                        ? 'bg-white dark:bg-slate-700 font-semibold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-slate-900 dark:text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed'
+                        ? 'bg-white dark:bg-slate-700 font-semibold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-black dark:text-white'
+                        : 'bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-400 cursor-not-allowed'
                     }`}
                   />
                   {isOwnerOrHost && (
@@ -1830,7 +1820,7 @@ export const QuotationsView: React.FC<Props> = ({
               {/* 8-Column GST Quotation Table */}
               <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-visible">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 font-semibold uppercase text-[10px]">
+                  <thead className="bg-slate-100 dark:bg-slate-900 text-black dark:text-slate-400 font-semibold uppercase text-[10px]">
                     <tr>
                       <th className="p-2 w-10 text-center">#</th>
                       <th className="p-2">Description of Goods</th>
@@ -1854,7 +1844,7 @@ export const QuotationsView: React.FC<Props> = ({
 
                       return (
                         <tr key={idx}>
-                          <td className="p-2 text-center font-mono font-bold text-slate-400 text-xs align-top pt-3">
+                          <td className="p-2 text-center font-mono font-bold text-black text-xs align-top pt-3">
                             {idx + 1}
                           </td>
                           <td className="p-2 align-top">
@@ -1910,7 +1900,7 @@ export const QuotationsView: React.FC<Props> = ({
                                   setItems(copy);
                                 }
                               }}
-                              className="w-full border border-slate-200 dark:border-slate-600 rounded px-1.5 py-1 text-center text-xs font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                              className="w-full border border-slate-200 dark:border-slate-600 rounded px-1.5 py-1 text-center text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                             />
                           </td>
                           <td className="p-2 align-top pt-2.5">
@@ -1946,10 +1936,10 @@ export const QuotationsView: React.FC<Props> = ({
                                     }}
                                     className={`w-full border rounded px-2 py-1 text-xs text-right font-mono ${
                                       isBelowMin
-                                        ? 'border-rose-400 bg-rose-50/50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300'
+                                        ? 'border-slate-400 bg-slate-50 dark:bg-rose-950/30 text-black dark:text-rose-300'
                                         : isAboveMax
-                                          ? 'border-amber-400 bg-amber-50/50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300'
-                                          : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100'
+                                          ? 'border-slate-400 bg-slate-50 dark:bg-amber-950/30 text-black dark:text-amber-300'
+                                          : 'border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-black dark:text-slate-100'
                                     }`}
                                   />
                                   {(item.min_selling_price || item.max_selling_price) && (
@@ -1964,8 +1954,8 @@ export const QuotationsView: React.FC<Props> = ({
                                           }}
                                           className={`px-1 py-0.5 rounded border transition-colors ${
                                             isBelowMin
-                                              ? 'bg-rose-100 text-rose-700 border-rose-300 font-bold'
-                                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-brand-50 hover:text-brand-700'
+                                              ? 'bg-slate-100 text-black border-slate-300 font-bold'
+                                              : 'bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 hover:text-black'
                                           }`}
                                           title="Click to apply Minimum Selling Price"
                                         >
@@ -1982,8 +1972,8 @@ export const QuotationsView: React.FC<Props> = ({
                                           }}
                                           className={`px-1 py-0.5 rounded border transition-colors ${
                                             isAboveMax
-                                              ? 'bg-amber-100 text-amber-800 border-amber-300 font-bold'
-                                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-brand-50 hover:text-brand-700'
+                                              ? 'bg-slate-100 text-black border-slate-300 font-bold'
+                                              : 'bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 hover:text-black'
                                           }`}
                                           title="Click to apply Maximum Selling Price"
                                         >
@@ -1996,7 +1986,7 @@ export const QuotationsView: React.FC<Props> = ({
                               );
                             })()}
                           </td>
-                          <td className="p-2 text-right font-mono text-xs text-slate-700 dark:text-slate-300 align-top pt-3">
+                          <td className="p-2 text-right font-mono text-xs text-black dark:text-slate-300 align-top pt-3">
                             {formatIndianCurrency(lineCalc.taxableValue)}
                           </td>
                           <td className="p-2 align-top pt-2.5">
@@ -2016,10 +2006,10 @@ export const QuotationsView: React.FC<Props> = ({
                               ))}
                             </select>
                           </td>
-                          <td className="p-2 text-right font-mono text-xs text-slate-700 dark:text-slate-300 align-top pt-3">
+                          <td className="p-2 text-right font-mono text-xs text-black dark:text-slate-300 align-top pt-3">
                             {formatIndianCurrency(lineCalc.totalTax)}
                           </td>
-                          <td className="p-2 text-right font-mono font-bold text-xs text-slate-800 dark:text-slate-200 align-top pt-3">
+                          <td className="p-2 text-right font-mono font-bold text-xs text-black dark:text-slate-200 align-top pt-3">
                             {formatIndianCurrency(lineCalc.lineTotal)}
                           </td>
                           <td className="p-2 text-center align-top pt-2.5">
@@ -2029,19 +2019,19 @@ export const QuotationsView: React.FC<Props> = ({
                                   type="button"
                                   disabled={savingToCatalogIdx === idx}
                                   onClick={() => handleSaveCustomItemToCatalog(idx)}
-                                  className="text-brand-600 hover:text-brand-800 dark:text-brand-400 p-1 rounded hover:bg-brand-50 dark:hover:bg-brand-900/30 transition-colors"
+                                  className="text-black hover:text-black dark:text-brand-400 p-1 rounded hover:bg-slate-100 dark:hover:bg-brand-900/30 transition-colors"
                                   title="Save item to Products Catalog"
                                 >
-                                  <BookmarkPlus className="w-4 h-4" />
+                                  <span className="text-[10px] font-semibold">Save</span>
                                 </button>
                               )}
                               <button
                                 type="button"
                                 onClick={() => handleRemoveItem(idx)}
-                                className="text-slate-400 hover:text-rose-600 p-1 rounded hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-colors"
+                                className="text-black hover:text-black p-1 rounded hover:bg-slate-100 dark:hover:bg-rose-900/30 transition-colors"
                                 title="Remove Row"
                               >
-                                <Trash2 className="w-4 h-4" />
+                                <span className="text-xs font-semibold">Delete</span>
                               </button>
                             </div>
                           </td>
@@ -2058,87 +2048,87 @@ export const QuotationsView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handleAddItem(false)}
-                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-300 rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer"
                     title="Add new item row (Shortcut: Ctrl +)"
                   >
                     <span>Add Item Row</span>
-                    <kbd className="ml-1 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400">
+                    <kbd className="ml-1 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-black dark:text-slate-400">
                       Ctrl +
                     </kbd>
                   </button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-50 dark:bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
-                  <span className="text-slate-500">Taxable: <strong className="text-slate-800 dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalTaxableValue)}</strong></span>
-                  <span className="text-slate-500">GST: <strong className="text-slate-800 dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalTax)}</strong></span>
-                  <span className="text-slate-700 dark:text-slate-200">TOTAL: <strong className="text-slate-900 dark:text-slate-100 font-bold font-mono">{formatIndianCurrency(previewDocTotals.totalProductsAmount)}</strong></span>
+                  <span className="text-black">Taxable: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalTaxableValue)}</strong></span>
+                  <span className="text-black">GST: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalTax)}</strong></span>
+                  <span className="text-black dark:text-slate-200">TOTAL: <strong className="text-black dark:text-slate-100 font-bold font-mono">{formatIndianCurrency(previewDocTotals.totalProductsAmount)}</strong></span>
                   
                   {/* Custom Round Off */}
                   <div className="flex items-center space-x-1.5 bg-white dark:bg-slate-800 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 shadow-sm">
-                    <span className="text-slate-600 dark:text-slate-300 font-semibold text-[11px] whitespace-nowrap">
+                    <span className="text-black dark:text-slate-300 font-semibold text-[11px] whitespace-nowrap">
                       Round Off:
                     </span>
                     <div className="flex items-center">
-                      <span className="text-slate-400 text-[11px] mr-1 font-mono">₹</span>
+                      <span className="text-black text-[11px] mr-1 font-mono">₹</span>
                       <input
                         type="text"
                         value={customRoundOff}
                         onChange={(e) => setCustomRoundOff(e.target.value)}
                         placeholder="0.00"
-                        className="w-16 h-6 px-1.5 text-right font-mono text-xs border border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-brand-500 font-semibold"
+                        className="w-16 h-6 px-1.5 text-right font-mono text-xs border border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-brand-500 font-semibold"
                         title="Enter custom round off amount (e.g. +15, -0.50, or 0. Defaults to 0.00)"
                       />
                     </div>
                   </div>
 
-                  <span className="text-slate-500">Grand Total: <strong className="text-brand-600 dark:text-brand-400 text-sm font-bold font-mono">{formatIndianCurrency(previewDocTotals.grandTotal)}</strong></span>
+                  <span className="text-black">Grand Total: <strong className="text-black dark:text-brand-400 text-sm font-bold font-mono">{formatIndianCurrency(previewDocTotals.grandTotal)}</strong></span>
                 </div>
               </div>
 
               {/* Physical Letterhead Clearance & Terms */}
               <div className="p-3.5 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold text-black dark:text-slate-300 mb-1">
                     Pre-Printed Letterhead Clearance (mm)
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <span className="text-[10px] text-slate-500">Top Header Margin (mm):</span>
+                      <span className="text-[10px] text-black">Top Header Margin (mm):</span>
                       <input
                         type="number"
                         min="0"
                         max="120"
                         value={topMarginMm}
                         onChange={(e) => setTopMarginMm(Number(e.target.value) || 55)}
-                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                       />
                     </div>
                     <div>
-                      <span className="text-[10px] text-slate-500">Bottom Footer Margin (mm):</span>
+                      <span className="text-[10px] text-black">Bottom Footer Margin (mm):</span>
                       <input
                         type="number"
                         min="0"
                         max="100"
                         value={bottomMarginMm}
                         onChange={(e) => setBottomMarginMm(Number(e.target.value) || 32)}
-                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                       />
                     </div>
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-1">
+                  <div className="text-[10px] text-black mt-1">
                     Default 55mm top / 32mm bottom leaves exact clearance for physical printed stationery.
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="block font-semibold text-black dark:text-slate-300">
                       Terms &amp; Conditions
                     </label>
                     <button
                       type="button"
                       onClick={() => setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_TERMS)}
-                      className="text-[11px] text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
+                      className="text-[11px] text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
                       title="Reset terms to Settings defaults"
                     >
                       Reset to Settings Default
@@ -2149,16 +2139,16 @@ export const QuotationsView: React.FC<Props> = ({
                     value={termsAndConditions}
                     onChange={(e) => setTermsAndConditions(e.target.value)}
                     placeholder="Enter quotation terms and conditions..."
-                    className="w-full border border-slate-300 dark:border-slate-600 rounded p-2 text-xs font-mono leading-relaxed bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                    className="w-full border border-slate-300 dark:border-slate-600 rounded p-2 text-xs font-mono leading-relaxed bg-white dark:bg-slate-800 text-black dark:text-slate-100"
                   />
-                  <p className="text-[10px] text-slate-500 mt-1">
+                  <p className="text-[10px] text-black mt-1">
                     Pre-filled from Settings. You can edit, add, or delete points for this quotation. All points print on the quotation.
                   </p>
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block font-semibold text-black dark:text-slate-300 mb-1">
                   Quotation Notes &amp; Scope of Work
                 </label>
                 <textarea
@@ -2166,7 +2156,7 @@ export const QuotationsView: React.FC<Props> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Payment within 30 days, delivery at site."
-                  className="w-full border border-slate-300 dark:border-slate-600 rounded p-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                  className="w-full border border-slate-300 dark:border-slate-600 rounded p-2 bg-white dark:bg-slate-800 text-black dark:text-slate-100"
                 />
               </div>
             </div>
@@ -2175,7 +2165,7 @@ export const QuotationsView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={closeCreateModal}
-                className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 rounded text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 rounded text-xs font-semibold text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                 title="Cancel and close window (Esc)"
               >
                 Cancel (Esc)
@@ -2183,7 +2173,7 @@ export const QuotationsView: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleCreateQuotation}
-                className="px-4 py-1.5 border border-brand-300 dark:border-brand-700 bg-brand-600 hover:bg-brand-700 text-white rounded text-xs font-semibold shadow-xs cursor-pointer transition-colors"
+                className="px-4 py-1.5 border border-slate-300 dark:border-brand-700 bg-brand-600 hover:bg-brand-700 text-white rounded text-xs font-semibold shadow-xs cursor-pointer transition-colors"
               >
                 {editingQuotation ? 'Update Quotation & Save Changes' : 'Create Quotation'}
               </button>

@@ -38,7 +38,6 @@ import {
   HardDrive,
   Download,
   Copy,
-  Pencil,
 } from 'lucide-react';
 
 interface Props {
@@ -1402,22 +1401,22 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
   return (
     <ModalPortal>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden text-slate-800 dark:text-slate-100">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden text-black dark:text-slate-100">
         {/* Title Bar */}
         <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/80">
           <div className="flex items-center space-x-2">
-            <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">Configuration & Preferences</h2>
+            <h2 className="text-base font-bold text-black dark:text-slate-100">Configuration & Preferences</h2>
             {company ? (
-              <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded font-semibold border border-slate-200 dark:border-slate-700">
-                {company.name}
+              <span className="text-xs text-black dark:text-slate-300 font-semibold">
+                — {company.name}
               </span>
             ) : (
-              <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-semibold border border-slate-200 dark:border-slate-700">
-                Global System Settings
+              <span className="text-xs text-black dark:text-slate-400 font-semibold">
+                — Global System Settings
               </span>
             )}
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md transition-colors">
+          <button onClick={onClose} className="text-black hover:text-black dark:hover:text-slate-200 p-1 rounded-md transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -1428,7 +1427,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           <div className="w-64 border-r border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/80 p-3 overflow-y-auto space-y-4 text-xs font-medium select-none">
             {/* Business Group */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
+              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
                 <span>Business</span>
               </div>
               <div className="space-y-0.5">
@@ -1440,7 +1439,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     key={item.id}
                     onClick={() => setActiveCategory(item.id)}
                     className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
-                      activeCategory === item.id ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      activeCategory === item.id ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {item.label}
@@ -1451,7 +1450,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Sales Documents Group */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
+              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
                 <span>Sales & Quotations</span>
               </div>
               <div className="space-y-0.5">
@@ -1464,7 +1463,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     key={item.id}
                     onClick={() => setActiveCategory(item.id)}
                     className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
-                      activeCategory === item.id ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      activeCategory === item.id ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {item.label}
@@ -1475,14 +1474,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Saving Paths by Category */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
+              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
                 <span>Saving Paths</span>
               </div>
               <div className="space-y-0.5">
                 <button
                   onClick={() => setActiveCategory('Category_Save_Paths')}
                   className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
-                    activeCategory === 'Category_Save_Paths' ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    activeCategory === 'Category_Save_Paths' ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   Local Folders by Category
@@ -1492,14 +1491,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Inventory Group */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
+              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
                 <span>Inventory & Stock</span>
               </div>
               <div className="space-y-0.5">
                 <button
                   onClick={() => setActiveCategory('Inventory_Rules')}
                   className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
-                    activeCategory === 'Inventory_Rules' ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    activeCategory === 'Inventory_Rules' ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   Valuation & Alerts
@@ -1509,14 +1508,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Deployment & LAN Group */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
+              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
                 <span>Deployment &amp; Network</span>
               </div>
               <div className="space-y-0.5">
                 <button
                   onClick={() => setActiveCategory('Deployment_Mode')}
                   className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
-                    activeCategory === 'Deployment_Mode' ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    activeCategory === 'Deployment_Mode' ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   Standalone / LAN Setup
@@ -1526,14 +1525,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* System Diagnostics & Logs */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
+              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
                 <span>Diagnostics &amp; Logs</span>
               </div>
               <div className="space-y-0.5">
                 <button
                   onClick={() => setActiveCategory('System_Diagnostics')}
                   className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
-                    activeCategory === 'System_Diagnostics' ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    activeCategory === 'System_Diagnostics' ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   System Diagnostics &amp; Logs
@@ -1543,7 +1542,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Danger Zone / Factory Reset Group */}
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div className="font-bold text-red-500 uppercase tracking-wider px-2 mb-1">
+              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
                 <span>Danger Zone</span>
               </div>
               <div className="space-y-0.5">
@@ -1551,8 +1550,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                   onClick={() => setActiveCategory('Factory_Reset')}
                   className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
                     activeCategory === 'Factory_Reset'
-                      ? 'bg-red-100 dark:bg-red-950/80 text-red-900 dark:text-red-300 font-bold'
-                      : 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30'
+                      ? 'bg-slate-100 dark:bg-red-950/80 text-black dark:text-red-300 font-bold'
+                      : 'text-black dark:text-red-400 hover:bg-slate-100 dark:hover:bg-red-950/30'
                   }`}
                 >
                   Factory Reset &amp; Wipe Data
@@ -1562,21 +1561,20 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           </div>
 
           {/* Right Main Settings Panel */}
-          <div className="flex-1 p-6 overflow-y-auto space-y-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+          <div className="flex-1 p-6 overflow-y-auto space-y-6 bg-white dark:bg-slate-900 text-black dark:text-slate-100">
             {loading ? (
               <div className="h-full flex flex-col items-center justify-center p-8 space-y-3">
-                <Loader2 className="w-8 h-8 text-brand-600 animate-spin" />
-                <span className="text-sm font-semibold text-slate-600">Loading Configuration & Preferences...</span>
+                <Loader2 className="w-8 h-8 text-black animate-spin" />
+                <span className="text-sm font-semibold text-black">Loading Configuration & Preferences...</span>
               </div>
             ) : error ? (
               <div className="h-full flex flex-col items-center justify-center p-8 space-y-3 text-center">
-                <AlertCircle className="w-8 h-8 text-rose-500" />
-                <span className="text-sm font-bold text-slate-800">Failed to load configuration</span>
-                <p className="text-xs text-slate-500 max-w-sm">{error}</p>
+                <span className="text-sm font-bold text-black">Failed to load configuration</span>
+                <p className="text-xs text-black max-w-sm">{error}</p>
                 <button
                   type="button"
                   onClick={loadAllSettings}
-                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs"
+                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs"
                 >
                   Retry
                 </button>
@@ -1585,9 +1583,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               activeCategory !== 'Factory_Reset' &&
               (!companySettings || !company) ? (
               <div className="h-full flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto">
-                <Building2 className="w-12 h-12 text-slate-400 mb-3" />
-                <h3 className="text-sm font-bold text-slate-800">No Business Profile Selected</h3>
-                <p className="text-xs text-slate-500 mt-1 mb-4">
+                <h3 className="text-sm font-bold text-black">No Business Profile Selected</h3>
+                <p className="text-xs text-black mt-1 mb-4">
                   Select or create a business profile to configure business-specific document rules, tax rates, numbering sequences, and logos.
                 </p>
                 {onOpenCompanyModal && (
@@ -1597,7 +1594,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       onClose();
                       onOpenCompanyModal();
                     }}
-                    className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors shadow-xs"
+                    className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold transition-colors shadow-xs"
                   >
                     Select or Create Business Profile
                   </button>
@@ -1609,10 +1606,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 {activeCategory === 'Business_Settings' && companySettings && (
               <>
                 <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-3 bg-white dark:bg-slate-800/60 shadow-sm">
-                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Document Behavior</h3>
+                  <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Document Behavior</h3>
                   <div className="grid grid-cols-2 gap-4 text-xs">
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Invoice overdue days (Grace Period):</label>
+                      <label className="block font-semibold text-black dark:text-slate-300 mb-1">Invoice overdue days (Grace Period):</label>
                       <input
                         type="number"
                         placeholder="e.g. 30"
@@ -1623,48 +1620,48 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                             (e.target.value === '' ? '' : Number(e.target.value)) as any
                           )
                         }
-                        className="w-32 border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                        className="w-32 border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2 pt-2 text-xs">
-                    <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                    <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={companySettings.print_invoice_after_save}
                         onChange={(e) => updateCompanySetting('print_invoice_after_save', e.target.checked)}
-                        className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                        className="w-4 h-4 rounded text-black border-slate-300"
                       />
                       <span>Print invoice immediately after finalization</span>
                     </label>
 
-                    <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                    <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={companySettings.show_postal_code_before_city}
                         onChange={(e) => updateCompanySetting('show_postal_code_before_city', e.target.checked)}
-                        className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                        className="w-4 h-4 rounded text-black border-slate-300"
                       />
                       <span>Show postal PIN code before city in addresses</span>
                     </label>
 
-                    <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                    <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={companySettings.include_additional_notes_in_search}
                         onChange={(e) => updateCompanySetting('include_additional_notes_in_search', e.target.checked)}
-                        className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                        className="w-4 h-4 rounded text-black border-slate-300"
                       />
                       <span>Include Additional Notes when searching invoices</span>
                     </label>
 
-                    <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                    <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={companySettings.sort_invoices_by_number}
                         onChange={(e) => updateCompanySetting('sort_invoices_by_number', e.target.checked)}
-                        className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                        className="w-4 h-4 rounded text-black border-slate-300"
                       />
                       <span>Sort invoices by document number column by default</span>
                     </label>
@@ -1672,13 +1669,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 </div>
 
                 <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-3 bg-white dark:bg-slate-800/60 shadow-sm">
-                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Printed Date Format</h3>
+                  <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">Printed Date Format</h3>
                   <div className="w-72 text-xs">
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Standard display date format:</label>
+                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">Standard display date format:</label>
                     <select
                       value={companySettings.printed_date_format}
                       onChange={(e) => updateCompanySetting('printed_date_format', e.target.value)}
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                     >
                       <option value="DD/MM/YYYY">DD/MM/YYYY (e.g. 09/11/2026)</option>
                       <option value="DD MMMM YYYY">DD MMMM YYYY (e.g. 09 November 2026)</option>
@@ -1692,68 +1689,68 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {/* 2. Currency & Numbering */}
             {activeCategory === 'Business_Currency' && companySettings && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
                   Currency & Numbering Formatting
                 </h3>
                 <div className="space-y-3 text-xs">
-                  <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={companySettings.show_amount_in_words}
                       onChange={(e) => updateCompanySetting('show_amount_in_words', e.target.checked)}
-                      className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                      className="w-4 h-4 rounded text-black border-slate-300"
                     />
                     <span>Print Amount in Words automatically on document footers</span>
                   </label>
 
-                  <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={companySettings.indian_number_style}
                       onChange={(e) => updateCompanySetting('indian_number_style', e.target.checked)}
-                      className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                      className="w-4 h-4 rounded text-black border-slate-300"
                     />
                     <span>Indian Numbering Grouping (Crores & Lakhs, e.g. 12,34,567.00)</span>
                   </label>
 
-                  <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={companySettings.zero_not_displayed}
                       onChange={(e) => updateCompanySetting('zero_not_displayed', e.target.checked)}
-                      className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                      className="w-4 h-4 rounded text-black border-slate-300"
                     />
                     <span>Suppress zeroes on printouts</span>
                   </label>
 
                   <div className="grid grid-cols-3 gap-4 pt-3">
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Currency Name:</label>
+                      <label className="block font-semibold text-black dark:text-slate-300 mb-1">Currency Name:</label>
                       <input
                         type="text"
                         value={companySettings.currency_name}
                         onChange={(e) => updateCompanySetting('currency_name', e.target.value)}
-                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                         placeholder="Rupees"
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Currency Symbol:</label>
+                      <label className="block font-semibold text-black dark:text-slate-300 mb-1">Currency Symbol:</label>
                       <input
                         type="text"
                         value={companySettings.currency_symbol}
                         onChange={(e) => updateCompanySetting('currency_symbol', e.target.value)}
-                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                         placeholder="₹"
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Fractional Decimal Name:</label>
+                      <label className="block font-semibold text-black dark:text-slate-300 mb-1">Fractional Decimal Name:</label>
                       <input
                         type="text"
                         value={companySettings.decimal_name}
                         onChange={(e) => updateCompanySetting('decimal_name', e.target.value)}
-                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                         placeholder="Paise"
                       />
                     </div>
@@ -1769,11 +1766,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               return (
                 <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-5 bg-white dark:bg-slate-800/60 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-                    <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+                    <h3 className="font-bold text-sm text-black dark:text-slate-100">
                       <span>Software Logo &amp; Desktop Application Icon</span>
                     </h3>
                     <div className="flex items-center gap-2">
-                      <label className="cursor-pointer inline-flex items-center px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors">
+                      <label className="cursor-pointer inline-flex items-center px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors">
                         <span>{iconSourceImg ? 'Choose Another Image' : 'Upload Image'}</span>
                         <input
                           type="file"
@@ -1789,7 +1786,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           type="button"
                           disabled={iconSaving}
                           onClick={handleResetSoftwareIcon}
-                          className="inline-flex items-center px-3 py-1.5 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+                          className="inline-flex items-center px-3 py-1.5 border border-slate-200 dark:border-rose-800 text-black dark:text-rose-400 hover:bg-slate-100 dark:hover:bg-rose-950/40 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
                         >
                           <span>Reset Default</span>
                         </button>
@@ -1801,7 +1798,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700">
                     {/* Left: Interactive Drag & Crop Calibrator */}
                     <div className="lg:col-span-5 flex flex-col items-center space-y-3">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-black dark:text-slate-400">
                         {iconSourceImg ? 'Drag Image to Position (256×256)' : 'Current Software Icon'}
                       </div>
 
@@ -1810,7 +1807,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         onPointerMove={handleIconCanvasPointerMove}
                         onPointerUp={handleIconCanvasPointerUp}
                         onPointerCancel={handleIconCanvasPointerUp}
-                        className={`w-40 h-40 rounded-2xl border-2 border-dashed border-brand-400 flex items-center justify-center overflow-hidden shadow-inner select-none relative ${
+                        className={`w-40 h-40 rounded-2xl border-2 border-dashed border-slate-400 flex items-center justify-center overflow-hidden shadow-inner select-none relative ${
                           iconSourceImg ? 'cursor-grab active:cursor-grabbing' : ''
                         }`}
                         style={{
@@ -1836,7 +1833,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       </div>
 
                       {iconNaturalDims && (
-                        <div className="text-[10px] text-slate-500 font-mono">
+                        <div className="text-[10px] text-black font-mono">
                           Source: {iconNaturalDims.width} × {iconNaturalDims.height} px → Output: 256 × 256 px (.ico)
                         </div>
                       )}
@@ -1859,7 +1856,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           <span className="mt-1.5 text-[9px] font-semibold text-center leading-tight text-white/95">
                             Enterprise Management
                           </span>
-                          <span className="text-[8px] text-sky-300 uppercase font-bold mt-0.5">Desktop</span>
+                          <span className="text-[8px] text-black uppercase font-bold mt-0.5">Desktop</span>
                         </div>
 
                         {/* Top Navbar Logo Preview */}
@@ -1876,18 +1873,18 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                 Σ
                               </div>
                             )}
-                            <span className="text-[11px] font-extrabold text-brand-900 dark:text-brand-300 leading-tight">
+                            <span className="text-[11px] font-extrabold text-black dark:text-brand-300 leading-tight">
                               Enterprise<br />Management
                             </span>
                           </div>
-                          <span className="text-[8px] text-slate-400 uppercase font-bold">Top Bar Match</span>
+                          <span className="text-[8px] text-black uppercase font-bold">Top Bar Match</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Right: Calibration Sliders & Apply Action */}
                     <div className="lg:col-span-7 space-y-3.5 text-xs">
-                      <div className="font-bold text-slate-800 dark:text-slate-100">Icon Calibrator (Eliminate Top/Bottom Empty Space)</div>
+                      <div className="font-bold text-black dark:text-slate-100">Icon Calibrator (Eliminate Top/Bottom Empty Space)</div>
 
                       {/* Fill vs Fit Toggle */}
                       <div className="grid grid-cols-2 gap-2">
@@ -1902,12 +1899,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           }}
                           className={`px-3 py-2 rounded-lg border text-left transition-all disabled:opacity-50 ${
                             iconFitMode === 'COVER'
-                              ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/60 text-brand-900 dark:text-brand-300 font-bold'
-                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
+                              ? 'border-slate-400 bg-slate-50 dark:bg-brand-950/60 text-black dark:text-brand-300 font-bold'
+                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-black dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                           }`}
                         >
                           <div>Fill Square (No Gaps)</div>
-                          <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400">Matches default Σ logo edge-to-edge</div>
+                          <div className="text-[10px] font-normal text-black dark:text-slate-400">Matches default Σ logo edge-to-edge</div>
                         </button>
                         <button
                           type="button"
@@ -1920,20 +1917,20 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           }}
                           className={`px-3 py-2 rounded-lg border text-left transition-all disabled:opacity-50 ${
                             iconFitMode === 'CONTAIN'
-                              ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/60 text-brand-900 dark:text-brand-300 font-bold'
-                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
+                              ? 'border-slate-400 bg-slate-50 dark:bg-brand-950/60 text-black dark:text-brand-300 font-bold'
+                              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-black dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
                           }`}
                         >
                           <div>Fit Full Image</div>
-                          <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400">Shows entire wide logo without cropping</div>
+                          <div className="text-[10px] font-normal text-black dark:text-slate-400">Shows entire wide logo without cropping</div>
                         </button>
                       </div>
 
                       {/* Zoom Slider */}
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <label className="font-semibold text-slate-700 dark:text-slate-300">Zoom Scale:</label>
-                          <span className="font-mono text-[11px] font-bold text-brand-700 dark:text-brand-400">{Math.round(iconZoom * 100)}%</span>
+                          <label className="font-semibold text-black dark:text-slate-300">Zoom Scale:</label>
+                          <span className="font-mono text-[11px] font-bold text-black dark:text-brand-400">{Math.round(iconZoom * 100)}%</span>
                         </div>
                         <input
                           type="range"
@@ -1951,8 +1948,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <label className="font-semibold text-slate-700 dark:text-slate-300">Move Left / Right:</label>
-                            <span className="font-mono text-[10px] text-slate-500">{iconOffsetX}px</span>
+                            <label className="font-semibold text-black dark:text-slate-300">Move Left / Right:</label>
+                            <span className="font-mono text-[10px] text-black">{iconOffsetX}px</span>
                           </div>
                           <input
                             type="range"
@@ -1967,8 +1964,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         </div>
                         <div className="space-y-1">
                           <div className="flex items-center justify-between">
-                            <label className="font-semibold text-slate-700 dark:text-slate-300">Move Up / Down:</label>
-                            <span className="font-mono text-[10px] text-slate-500">{iconOffsetY}px</span>
+                            <label className="font-semibold text-black dark:text-slate-300">Move Up / Down:</label>
+                            <span className="font-mono text-[10px] text-black">{iconOffsetY}px</span>
                           </div>
                           <input
                             type="range"
@@ -1985,19 +1982,19 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                       {/* Corner Style & Background Fill */}
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <label className="inline-flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                        <label className="inline-flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                           <input
                             type="checkbox"
                             disabled={!iconSourceImg}
                             checked={iconRounded}
                             onChange={(e) => setIconRounded(e.target.checked)}
-                            className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                            className="w-4 h-4 rounded text-black border-slate-300"
                           />
                           <span className="font-semibold">Rounded Square Corners (matches default logo)</span>
                         </label>
 
                         <div className="flex items-center space-x-1.5">
-                          <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">BG:</span>
+                          <span className="text-[11px] font-semibold text-black dark:text-slate-300">BG:</span>
                           {[
                             { label: 'None', val: 'transparent' },
                             { label: 'White', val: '#ffffff' },
@@ -2011,8 +2008,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               onClick={() => setIconBgColor(bg.val)}
                               className={`px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors disabled:opacity-40 ${
                                 iconBgColor === bg.val
-                                  ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/60 text-brand-800 dark:text-brand-300'
-                                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                  ? 'border-slate-400 bg-slate-50 dark:bg-brand-950/60 text-black dark:text-brand-300'
+                                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
                               }`}
                             >
                               {bg.label}
@@ -2027,7 +2024,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           type="button"
                           disabled={iconSaving || !iconSourceImg}
                           onClick={handleApplyCalibratedSoftwareIcon}
-                          className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
+                          className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
                         >
                           {iconSaving && (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2046,7 +2043,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               setIconRounded(true);
                               setIconBgColor('transparent');
                             }}
-                            className="px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold"
+                            className="px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-300 rounded-lg text-xs font-semibold"
                           >
                             Reset Calibration
                           </button>
@@ -2057,8 +2054,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         <div
                           className={`p-2.5 rounded-lg text-xs font-semibold border ${
                             iconStatus.type === 'success'
-                              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-                              : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
+                              ? 'bg-slate-50 dark:bg-emerald-950/40 border-slate-200 dark:border-emerald-800 text-black dark:text-emerald-300'
+                              : 'bg-slate-50 dark:bg-rose-950/40 border-slate-200 dark:border-rose-800 text-black dark:text-rose-300'
                           }`}
                         >
                           <span>{iconStatus.message}</span>
@@ -2068,9 +2065,9 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                   </div>
 
                   {/* Ideal Image Specifications Reference */}
-                  <div className="p-3.5 rounded-lg bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 text-[11px] text-sky-900 dark:text-sky-200 space-y-1">
-                    <div className="font-bold text-sky-950 dark:text-sky-100">Recommended Image Configuration (Exact Match for Default Logo)</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5 text-sky-800 dark:text-sky-300">
+                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-sky-950/30 border border-slate-200 dark:border-sky-800 text-[11px] text-black dark:text-sky-200 space-y-1">
+                    <div className="font-bold text-black dark:text-sky-100">Recommended Image Configuration (Exact Match for Default Logo)</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5 text-black dark:text-sky-300">
                       <div>• <strong>Dimensions:</strong> 256 × 256 px or 512 × 512 px (1:1 Square)</div>
                       <div>• <strong>File Format:</strong> PNG (transparent or solid) / JPG / WebP / SVG</div>
                       <div>• <strong>Framing:</strong> Crop tightly around your logo (no top/bottom blank margin)</div>
@@ -2084,18 +2081,18 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {/* 4. Invoice Rules & Terms */}
             {activeCategory === 'Sales_Invoice_Rules' && companySettings && company && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
                   <span>Invoice Rules, Notes & Terms</span>
                 </h3>
 
                 <div className="space-y-4 text-xs">
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300">Default Invoice Terms &amp; Conditions (Prints on every invoice):</label>
+                      <label className="block font-semibold text-black dark:text-slate-300">Default Invoice Terms &amp; Conditions (Prints on every invoice):</label>
                       <button
                         type="button"
                         onClick={() => updateCompanyField('default_invoice_terms', DEFAULT_VARUN_INVOICE_TERMS)}
-                        className="text-[11px] text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
+                        className="text-[11px] text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
                         title="Fill standard 6-point warranty & payment terms"
                       >
                         Reset to Standard Defaults
@@ -2110,31 +2107,31 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       }
                       onChange={(e) => updateCompanyField('default_invoice_terms', e.target.value)}
                       placeholder={DEFAULT_VARUN_INVOICE_TERMS}
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500 leading-relaxed"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500 leading-relaxed"
                     />
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-[11px] text-black dark:text-slate-400 mt-1">
                       All points entered here will automatically be pre-filled on every new invoice. You can add, edit, or renumber points anytime.
                     </p>
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Default Invoice Notes / Bank Remittance instructions:</label>
+                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">Default Invoice Notes / Bank Remittance instructions:</label>
                     <textarea
                       rows={3}
                       value={companySettings.default_invoice_notes || ''}
                       onChange={(e) => updateCompanySetting('default_invoice_notes', e.target.value)}
                       placeholder="Please remit payment via NEFT/RTGS to Bank Account # ... IFSC ... or UPI business@upi"
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </div>
 
                   <div className="pt-2">
-                    <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer">
+                    <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={Boolean(companySettings.default_tax_inclusive)}
                         onChange={(e) => updateCompanySetting('default_tax_inclusive', e.target.checked)}
-                        className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                        className="w-4 h-4 rounded text-black border-slate-300"
                       />
                       <span className="font-medium">Default new items to Tax-Inclusive pricing (MRP mode)</span>
                     </label>
@@ -2146,13 +2143,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {/* 5. Quotation Defaults */}
             {activeCategory === 'Sales_Quotation_Defaults' && companySettings && company && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
                   <span>Quotation Policies & Defaults</span>
                 </h3>
 
                 <div className="space-y-4 text-xs">
                   <div className="w-48">
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Default Quotation Validity (Days):</label>
+                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">Default Quotation Validity (Days):</label>
                     <input
                       type="number"
                       placeholder="30"
@@ -2163,17 +2160,17 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           (e.target.value === '' ? '' : Number(e.target.value)) as any
                         )
                       }
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300">Default Quotation Terms &amp; Conditions:</label>
+                      <label className="block font-semibold text-black dark:text-slate-300">Default Quotation Terms &amp; Conditions:</label>
                       <button
                         type="button"
                         onClick={() => updateCompanyField('default_quotation_terms', DEFAULT_VARUN_QUOTATION_TERMS)}
-                        className="text-[11px] text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
+                        className="text-[11px] text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
                         title="Fill standard 5-point quotation terms"
                       >
                         Reset to Standard Defaults
@@ -2188,21 +2185,21 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       }
                       onChange={(e) => updateCompanyField('default_quotation_terms', e.target.value)}
                       placeholder={DEFAULT_VARUN_QUOTATION_TERMS}
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500 leading-relaxed"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500 leading-relaxed"
                     />
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-[11px] text-black dark:text-slate-400 mt-1">
                       All points entered here will automatically be pre-filled on every new quotation. You can add, edit, or renumber points anytime. You can also edit them per quotation while preparing it.
                     </p>
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Default Quotation Notes / Scope of Supply:</label>
+                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">Default Quotation Notes / Scope of Supply:</label>
                     <textarea
                       rows={3}
                       value={companySettings.default_quotation_notes || ''}
                       onChange={(e) => updateCompanySetting('default_quotation_notes', e.target.value)}
                       placeholder="Thank you for your inquiry. Please find our best commercial quotation as detailed above."
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </div>
                 </div>
@@ -2213,19 +2210,19 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {activeCategory === 'Sales_Numbering_Sequences' && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+                  <h3 className="font-bold text-sm text-black dark:text-slate-100">
                     <span>Document Numbering Sequences</span>
                   </h3>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">Atomic anti-collision sequence tracking</span>
+                  <span className="text-[11px] text-black dark:text-slate-400">Atomic anti-collision sequence tracking</span>
                 </div>
 
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-black dark:text-slate-400">
                   Configure prefix formats, fiscal year integration, and starting sequence counters for every document type.
                 </p>
 
                 <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold uppercase text-[10px]">
+                    <thead className="bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-semibold uppercase text-[10px]">
                       <tr>
                         <th className="py-2.5 px-3">Document Type</th>
                         <th className="py-2.5 px-3">Prefix</th>
@@ -2240,7 +2237,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         const isEditing = editingSeqId === seq.id;
                         return (
                           <tr key={seq.id}>
-                            <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">
+                            <td className="py-2.5 px-3 font-semibold text-black dark:text-slate-200">
                               {seq.document_type.replace(/_/g, ' ')}
                             </td>
                             <td className="py-2.5 px-3 font-mono">
@@ -2249,7 +2246,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                   type="text"
                                   value={seqFormData.prefix ?? seq.prefix}
                                   onChange={(e) => setSeqFormData({ ...seqFormData, prefix: e.target.value })}
-                                  className="w-24 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                                  className="w-24 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                                 />
                               ) : (
                                 seq.prefix
@@ -2266,7 +2263,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                       current_number: (e.target.value === '' ? '' : Number(e.target.value)) as any,
                                     })
                                   }
-                                  className="w-20 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                                  className="w-20 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                                 />
                               ) : (
                                 seq.current_number
@@ -2283,13 +2280,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                       padding_length: (e.target.value === '' ? '' : Number(e.target.value)) as any,
                                     })
                                   }
-                                  className="w-16 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                                  className="w-16 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                                 />
                               ) : (
                                 `${seq.padding_length} digits`
                               )}
                             </td>
-                            <td className="py-2.5 px-3 font-mono text-slate-500 dark:text-slate-400">
+                            <td className="py-2.5 px-3 font-mono text-black dark:text-slate-400">
                               {seq.last_generated_number || '-'}
                             </td>
                             <td className="py-2.5 px-3 text-center">
@@ -2298,14 +2295,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                   <button
                                     type="button"
                                     onClick={() => handleUpdateSequence(seq.id)}
-                                    className="px-2 py-0.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded font-semibold text-[10px] shadow-xs"
+                                    className="px-2 py-0.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-black dark:text-slate-200 rounded font-semibold text-[10px] shadow-xs"
                                   >
                                     Save
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setEditingSeqId(null)}
-                                    className="px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded text-[10px]"
+                                    className="px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-300 rounded text-[10px]"
                                   >
                                     Cancel
                                   </button>
@@ -2321,7 +2318,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                       padding_length: seq.padding_length,
                                     });
                                   }}
-                                  className="text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold text-[11px]"
+                                  className="text-black dark:text-slate-300 hover:text-black dark:hover:text-white font-bold text-[11px]"
                                 >
                                   Edit
                                 </button>
@@ -2340,10 +2337,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {activeCategory === 'Category_Save_Paths' && companySettings && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-5 bg-white dark:bg-slate-800/60 shadow-sm">
                 <div>
-                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
                     <span>Host Server &amp; Workstation Document Save Paths</span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-xs text-black dark:text-slate-400 mt-1">
                     All invoices and quotations created from anywhere (Host, Staff PCs, or Remote Workers) are permanently archived on the Host PC. Staff computers can also configure an additional local save folder below to keep personal copies on their own machine.
                   </p>
                 </div>
@@ -2353,17 +2350,17 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 {lanRole !== 'LAN_CLIENT' && (
                 <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
                   <div>
-                    <span className="font-bold text-xs text-slate-800 dark:text-slate-200 uppercase tracking-wider">
+                    <span className="font-bold text-xs text-black dark:text-slate-200 uppercase tracking-wider">
                       Host PC Central Archive Folders (Primary Server Storage)
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-black dark:text-slate-400">
                     Documents generated by any workstation are automatically saved into these folders on the Host computer.
                   </p>
 
                   <div className="space-y-3 pt-1">
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 text-xs mb-1">
+                      <label className="block font-semibold text-black dark:text-slate-300 text-xs mb-1">
                         Invoices Save Folder Path (Host PC):
                       </label>
                       <div className="flex items-center space-x-2">
@@ -2372,12 +2369,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           placeholder="e.g. C:\BusinessDocs\Invoices"
                           value={companySettings.invoice_save_path || ''}
                           onChange={(e) => updateCompanySetting('invoice_save_path', e.target.value)}
-                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                         />
                         <button
                           type="button"
                           onClick={() => handlePickFolder((v) => updateCompanySetting('invoice_save_path', v), companySettings.invoice_save_path)}
-                          className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
+                          className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
                           <span>Browse...</span>
                         </button>
@@ -2385,7 +2382,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     </div>
 
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 text-xs mb-1">
+                      <label className="block font-semibold text-black dark:text-slate-300 text-xs mb-1">
                         Quotations Save Folder Path (Host PC):
                       </label>
                       <div className="flex items-center space-x-2">
@@ -2394,12 +2391,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           placeholder="e.g. C:\BusinessDocs\Quotations"
                           value={companySettings.quotation_save_path || ''}
                           onChange={(e) => updateCompanySetting('quotation_save_path', e.target.value)}
-                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                         />
                         <button
                           type="button"
                           onClick={() => handlePickFolder((v) => updateCompanySetting('quotation_save_path', v), companySettings.quotation_save_path)}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
+                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
                           <span>Browse...</span>
                         </button>
@@ -2407,7 +2404,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     </div>
 
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 text-xs mb-1">
+                      <label className="block font-semibold text-black dark:text-slate-300 text-xs mb-1">
                         Purchase Orders &amp; Bills Save Folder Path (Host PC):
                       </label>
                       <div className="flex items-center space-x-2">
@@ -2416,12 +2413,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           placeholder="e.g. C:\BusinessDocs\Purchases"
                           value={companySettings.purchase_save_path || ''}
                           onChange={(e) => updateCompanySetting('purchase_save_path', e.target.value)}
-                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                         />
                         <button
                           type="button"
                           onClick={() => handlePickFolder((v) => updateCompanySetting('purchase_save_path', v), companySettings.purchase_save_path)}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
+                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
                           <span>Browse...</span>
                         </button>
@@ -2429,7 +2426,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     </div>
 
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 text-xs mb-1">
+                      <label className="block font-semibold text-black dark:text-slate-300 text-xs mb-1">
                         Reports &amp; Financial Statements Save Folder Path (Host PC):
                       </label>
                       <div className="flex items-center space-x-2">
@@ -2438,12 +2435,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           placeholder="e.g. C:\BusinessDocs\Reports"
                           value={companySettings.report_save_path || ''}
                           onChange={(e) => updateCompanySetting('report_save_path', e.target.value)}
-                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                         />
                         <button
                           type="button"
                           onClick={() => handlePickFolder((v) => updateCompanySetting('report_save_path', v), companySettings.report_save_path)}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
+                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
                           <span>Browse...</span>
                         </button>
@@ -2455,19 +2452,19 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                 {/* Section B: This Computer / Workstation Local Save Folders (Staff Personal Copy Only) */}
                 {lanRole === 'LAN_CLIENT' && (
-                <div className="p-4 bg-sky-50/60 dark:bg-sky-950/30 rounded-xl border border-sky-200 dark:border-sky-800 space-y-3">
+                <div className="p-4 bg-slate-50 dark:bg-sky-950/30 rounded-xl border border-slate-200 dark:border-sky-800 space-y-3">
                   <div>
-                    <span className="font-bold text-xs text-sky-900 dark:text-sky-200 uppercase tracking-wider">
+                    <span className="font-bold text-xs text-black dark:text-sky-200 uppercase tracking-wider">
                       This Computer Local Save Folders (Staff / Workstation Personal Copy)
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  <p className="text-[11px] text-black dark:text-slate-400">
                     If staff members or operators on THIS computer want an additional local PDF copy saved to their own machine whenever creating an invoice or quotation, set personal folders below:
                   </p>
 
                   <div className="space-y-3 pt-1">
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 text-xs mb-1">
+                      <label className="block font-semibold text-black dark:text-slate-300 text-xs mb-1">
                         My Local Invoices Folder (This PC Only):
                       </label>
                       <div className="flex items-center space-x-2">
@@ -2476,12 +2473,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           placeholder="e.g. D:\StaffInvoices or C:\Users\Username\Documents\MyInvoices"
                           value={staffLocalInvoicePath}
                           onChange={(e) => saveStaffLocalInvoicePath(e.target.value)}
-                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-sky-500"
+                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-sky-500"
                         />
                         <button
                           type="button"
                           onClick={() => handlePickFolder(saveStaffLocalInvoicePath, staffLocalInvoicePath)}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-sky-300 dark:border-sky-700 rounded bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950 text-sky-900 dark:text-sky-200 text-xs font-semibold shadow-xs cursor-pointer"
+                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-sky-700 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-sky-950 text-black dark:text-sky-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
                           <span>Browse...</span>
                         </button>
@@ -2489,7 +2486,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     </div>
 
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300 text-xs mb-1">
+                      <label className="block font-semibold text-black dark:text-slate-300 text-xs mb-1">
                         My Local Quotations Folder (This PC Only):
                       </label>
                       <div className="flex items-center space-x-2">
@@ -2498,12 +2495,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           placeholder="e.g. D:\StaffQuotations or C:\Users\Username\Documents\MyQuotations"
                           value={staffLocalQuotationPath}
                           onChange={(e) => saveStaffLocalQuotationPath(e.target.value)}
-                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-sky-500"
+                          className="flex-1 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-sky-500"
                         />
                         <button
                           type="button"
                           onClick={() => handlePickFolder(saveStaffLocalQuotationPath, staffLocalQuotationPath)}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-sky-300 dark:border-sky-700 rounded bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950 text-sky-900 dark:text-sky-200 text-xs font-semibold shadow-xs cursor-pointer"
+                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-sky-700 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-sky-950 text-black dark:text-sky-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
                           <span>Browse...</span>
                         </button>
@@ -2517,10 +2514,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                   <>
                   <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-3.5 bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
                     <div className="flex items-center justify-between">
-                      <label className="font-bold text-slate-800 dark:text-slate-200 text-xs">
+                      <label className="font-bold text-black dark:text-slate-200 text-xs">
                         Automated Daily Backups &amp; Retention Policy:
                       </label>
-                      <label className="flex items-center space-x-1.5 text-xs font-semibold cursor-pointer text-slate-700 dark:text-slate-300">
+                      <label className="flex items-center space-x-1.5 text-xs font-semibold cursor-pointer text-black dark:text-slate-300">
                         <input
                           type="checkbox"
                           checked={companySettings.auto_backup_enabled ?? true}
@@ -2528,14 +2525,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                             updateCompanySetting('auto_backup_enabled', e.target.checked);
                             updateAppSetting('auto_backup_enabled', e.target.checked);
                           }}
-                          className="w-3.5 h-3.5 rounded text-brand-600 focus:ring-brand-500"
+                          className="w-3.5 h-3.5 rounded text-black focus:ring-brand-500"
                         />
                         <span>Enable Auto-Backup</span>
                       </label>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                      <label className="block text-[11px] font-semibold text-black dark:text-slate-400 mb-1">
                         Backup Destination Folder Path:
                       </label>
                       <input
@@ -2546,13 +2543,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           updateCompanySetting('backup_save_path', e.target.value);
                           updateAppSetting('backup_save_path', e.target.value);
                         }}
-                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                        className="w-full border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-semibold text-black dark:text-slate-400 mb-1">
                           Frequency:
                         </label>
                         <select
@@ -2562,14 +2559,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                             updateCompanySetting('auto_backup_frequency', val);
                             updateAppSetting('auto_backup_frequency', val);
                           }}
-                          className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-medium outline-none focus:ring-1 focus:ring-brand-500"
+                          className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 font-medium outline-none focus:ring-1 focus:ring-brand-500"
                         >
                           <option value="DAILY">Daily (Every 24 Hours)</option>
                           <option value="EVERY_N_DAYS">Every N Days</option>
                         </select>
                         {(companySettings.auto_backup_frequency === 'EVERY_N_DAYS') && (
                           <div className="mt-1.5 flex items-center space-x-1">
-                            <span className="text-[10px] text-slate-500">Every:</span>
+                            <span className="text-[10px] text-black">Every:</span>
                             <input
                               type="number"
                               min="1"
@@ -2580,15 +2577,15 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                 updateCompanySetting('auto_backup_interval_days', n);
                                 updateAppSetting('auto_backup_interval_days', n);
                               }}
-                              className="w-14 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs text-center font-mono font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                              className="w-14 border border-slate-300 dark:border-slate-600 rounded px-1.5 py-0.5 text-xs text-center font-mono font-bold bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                             />
-                            <span className="text-[10px] text-slate-500">days</span>
+                            <span className="text-[10px] text-black">days</span>
                           </div>
                         )}
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-semibold text-black dark:text-slate-400 mb-1">
                           Keep Backups For (Days):
                         </label>
                         <div className="flex items-center space-x-1.5">
@@ -2602,15 +2599,15 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               updateCompanySetting('auto_backup_retention_days', n);
                               updateAppSetting('auto_backup_retention_days', n);
                             }}
-                            className="w-20 border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs font-mono font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                            className="w-20 border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs font-mono font-bold bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                           />
-                          <span className="text-[11px] text-slate-600 dark:text-slate-400">Days</span>
+                          <span className="text-[11px] text-black dark:text-slate-400">Days</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 mt-0.5">Older files deleted</p>
+                        <p className="text-[10px] text-black mt-0.5">Older files deleted</p>
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                        <label className="block text-[11px] font-semibold text-black dark:text-slate-400 mb-1">
                           Max Backups to Retain:
                         </label>
                         <div className="flex items-center space-x-1.5">
@@ -2624,17 +2621,17 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               updateCompanySetting('auto_backup_max_count', n);
                               updateAppSetting('auto_backup_max_count', n);
                             }}
-                            className="w-20 border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs font-mono font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                            className="w-20 border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs font-mono font-bold bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                           />
-                          <span className="text-[11px] text-slate-600 dark:text-slate-400">Copies</span>
+                          <span className="text-[11px] text-black dark:text-slate-400">Copies</span>
                         </div>
-                        <p className="text-[10px] text-slate-400 mt-0.5">Max files in folder</p>
+                        <p className="text-[10px] text-black mt-0.5">Max files in folder</p>
                       </div>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">
                       Excel &amp; CSV Import &amp; Export Files Save Folder Path:
                     </label>
                     <input
@@ -2645,7 +2642,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         updateCompanySetting('excel_export_save_path', e.target.value);
                         updateAppSetting('excel_export_save_path', e.target.value);
                       }}
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </div>
                   </>
@@ -2656,28 +2653,28 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {/* 8. Inventory Rules */}
             {activeCategory === 'Inventory_Rules' && companySettings && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
                   Inventory Valuation & Control
                 </h3>
                 <div className="space-y-4 text-xs">
                   <div>
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Inventory Valuation Costing Method:</label>
+                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">Inventory Valuation Costing Method:</label>
                     <select
                       value={companySettings.inventory_valuation_method}
                       onChange={(e) => updateCompanySetting('inventory_valuation_method', e.target.value as any)}
-                      className="w-64 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                      className="w-64 border border-slate-300 dark:border-slate-600 rounded px-3 py-1.5 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                     >
                       <option value="FIFO">FIFO (First In First Out)</option>
                       <option value="WEIGHTED_AVERAGE">Weighted Average Costing</option>
                     </select>
                   </div>
 
-                  <label className="flex items-center space-x-2 text-slate-700 dark:text-slate-300 cursor-pointer pt-2">
+                  <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer pt-2">
                     <input
                       type="checkbox"
                       checked={companySettings.allow_negative_stock}
                       onChange={(e) => updateCompanySetting('allow_negative_stock', e.target.checked)}
-                      className="w-4 h-4 rounded text-brand-600 border-slate-300"
+                      className="w-4 h-4 rounded text-black border-slate-300"
                     />
                     <span>Allow negative stock balance (Disabled by default to prevent selling phantom inventory)</span>
                   </label>
@@ -2692,20 +2689,20 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-5 bg-white dark:bg-slate-800/60 shadow-sm space-y-4">
                   <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
                     <div>
-                      <h3 className="font-bold text-base text-slate-800 dark:text-slate-100">
+                      <h3 className="font-bold text-base text-black dark:text-slate-100">
                         <span>Software Operating Mode</span>
                       </h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs text-black dark:text-slate-400 mt-0.5">
                         Select how you want to use Enterprise Management in your office.
                       </p>
                     </div>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-bold border ${
                         lanRole === 'STANDALONE'
-                          ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300'
+                          ? 'bg-slate-50 dark:bg-blue-950/60 border-slate-200 dark:border-blue-800 text-black dark:text-blue-300'
                           : lanRole === 'LAN_HOST'
-                          ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
-                          : 'bg-brand-50 dark:bg-brand-950/60 border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300'
+                          ? 'bg-slate-50 dark:bg-emerald-950/60 border-slate-200 dark:border-emerald-800 text-black dark:text-emerald-300'
+                          : 'bg-slate-50 dark:bg-brand-950/60 border-slate-200 dark:border-brand-800 text-black dark:text-brand-300'
                       }`}
                     >
                       {lanRole === 'STANDALONE'
@@ -2721,13 +2718,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                       <div>
                         <div>
-                          <div className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center space-x-2">
+                          <div className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
                             <span>Connected to Office Host: {lanHostIp || 'Office LAN'}</span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                            <span className="text-xs text-black dark:text-slate-400 font-medium">
                               (Staff: {lanStaffName || 'Staff Member'})
                             </span>
                           </div>
-                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                          <p className="text-xs text-black dark:text-slate-300 mt-1">
                             Going home with your laptop or need offline access without the office network? Switch to Standalone Mode below.
                           </p>
                         </div>
@@ -2736,7 +2733,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         type="button"
                         disabled={lanSaving}
                         onClick={handleDisconnectToStandalone}
-                        className="inline-flex items-center space-x-2 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-all shrink-0 disabled:opacity-50"
+                        className="inline-flex items-center space-x-2 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-all shrink-0 disabled:opacity-50"
                       >
                         {lanSaving && <RefreshCw className="w-4 h-4 animate-spin" />}
                         <span>Disconnect &amp; Switch to Standalone Mode</span>
@@ -2753,13 +2750,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       }}
                       className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
                         lanRole === 'STANDALONE'
-                          ? 'border-brand-600 bg-brand-50/60 dark:bg-brand-950/40 shadow-sm'
+                          ? 'border-slate-400 bg-slate-50 dark:bg-brand-950/40 shadow-sm'
                           : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60'
                       }`}
                     >
                       <div>
-                        <div className="font-bold text-sm text-slate-800 dark:text-slate-100">1. Standalone Mode</div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        <div className="font-bold text-sm text-black dark:text-slate-100">1. Standalone Mode</div>
+                        <div className="text-xs text-black dark:text-slate-400 mt-1">
                           Single Computer mode. Zero network configuration, 100% offline data storage on this machine.
                         </div>
                       </div>
@@ -2772,13 +2769,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       }}
                       className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
                         lanRole === 'LAN_HOST' || lanRole === 'LAN_CLIENT'
-                          ? 'border-brand-600 bg-brand-50/60 dark:bg-brand-950/40 shadow-sm'
+                          ? 'border-slate-400 bg-slate-50 dark:bg-brand-950/40 shadow-sm'
                           : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60'
                       }`}
                     >
                       <div>
-                        <div className="font-bold text-sm text-slate-800 dark:text-slate-100">2. LAN Multi-User Mode</div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        <div className="font-bold text-sm text-black dark:text-slate-100">2. LAN Multi-User Mode</div>
+                        <div className="text-xs text-black dark:text-slate-400 mt-1">
                           Office Network mode. Connect staff computers directly to the Main PC with per-staff menu permissions.
                         </div>
                       </div>
@@ -2789,15 +2786,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     <div
                       className={`flex items-center space-x-2 text-xs font-semibold px-3.5 py-2.5 rounded-lg border ${
                         lanStatus.success
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
-                          : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                          ? 'bg-slate-50 dark:bg-emerald-950/40 text-black dark:text-emerald-300 border-slate-200 dark:border-emerald-800'
+                          : 'bg-slate-50 dark:bg-rose-950/40 text-black dark:text-rose-300 border-slate-200 dark:border-rose-800'
                       }`}
                     >
-                      {lanStatus.success ? (
-                        <CheckCircle className="w-4 h-4 shrink-0 text-emerald-600" />
-                      ) : (
-                        <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                      )}
                       <span>{lanStatus.message}</span>
                     </div>
                   )}
@@ -2807,11 +2799,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     <div className="p-5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
                       <div className="flex items-start justify-between">
                         <div>
-                          <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
-                            <CheckCircle className="w-4 h-4 text-emerald-600" />
+                          <h4 className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
                             <span>Standalone Mode is Active</span>
                           </h4>
-                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                          <p className="text-xs text-black dark:text-slate-300 mt-1">
                             The software runs completely offline on this computer. You can create invoices, manage quotations, inventory, and track payments without any network setup.
                           </p>
                         </div>
@@ -2819,12 +2810,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white dark:bg-slate-800 p-3.5 rounded-lg border border-slate-200 dark:border-slate-700">
                         <div>
-                          <span className="text-slate-400 font-medium block">Database Engine</span>
-                          <span className="font-bold text-slate-800 dark:text-slate-100">Local Embedded Database (Zero Setup)</span>
+                          <span className="text-black font-medium block">Database Engine</span>
+                          <span className="font-bold text-black dark:text-slate-100">Local Embedded Database (Zero Setup)</span>
                         </div>
                         <div>
-                          <span className="text-slate-400 font-medium block">Access Port</span>
-                          <span className="font-bold text-slate-800 dark:text-slate-100">Localhost 127.0.0.1 (Port 4200)</span>
+                          <span className="text-black font-medium block">Access Port</span>
+                          <span className="font-bold text-black dark:text-slate-100">Localhost 127.0.0.1 (Port 4200)</span>
                         </div>
                       </div>
 
@@ -2833,7 +2824,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           type="button"
                           disabled={lanSaving}
                           onClick={handleDisconnectToStandalone}
-                          className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
+                          className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
                         >
                           {lanSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                           <span>Continue with Standalone Mode</span>
@@ -2847,7 +2838,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     <div className="space-y-5 pt-2">
                       {/* Host vs Staff Sub-Option */}
                       <div className="flex items-center space-x-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-                        <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Choose Computer Role:</span>
+                        <span className="text-xs font-bold text-black dark:text-slate-300">Choose Computer Role:</span>
                         <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-bold">
                           <button
                             type="button"
@@ -2857,8 +2848,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                             }}
                             className={`px-4 py-1.5 rounded-md transition-all ${
                               lanRole === 'LAN_HOST'
-                                ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-brand-300 shadow-sm font-bold'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                                ? 'bg-white dark:bg-slate-700 text-black dark:text-brand-300 shadow-sm font-bold'
+                                : 'text-black dark:text-slate-400 hover:text-black dark:hover:text-slate-100'
                             }`}
                           >
                             <span>Central Server (Office Host)</span>
@@ -2871,8 +2862,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                             }}
                             className={`px-4 py-1.5 rounded-md transition-all ${
                               lanRole === 'LAN_CLIENT'
-                                ? 'bg-white dark:bg-slate-700 text-brand-700 dark:text-brand-300 shadow-sm font-bold'
-                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                                ? 'bg-white dark:bg-slate-700 text-black dark:text-brand-300 shadow-sm font-bold'
+                                : 'text-black dark:text-slate-400 hover:text-black dark:hover:text-slate-100'
                             }`}
                           >
                             <span>Worker PC (Owner / Staff)</span>
@@ -2884,31 +2875,30 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       {lanRole === 'LAN_HOST' && (
                         <div className="space-y-5">
                           {/* Host Network Configuration Card */}
-                          <div className="p-4 bg-emerald-50/50 dark:bg-emerald-950/20 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-3 text-xs">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/60 dark:border-emerald-800/60 pb-2">
+                          <div className="p-4 bg-slate-50 dark:bg-emerald-950/20 rounded-xl border border-slate-200 dark:border-emerald-800 space-y-3 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-emerald-800/60 pb-2">
                               <div>
-                                <h4 className="font-bold text-emerald-950 dark:text-emerald-200 flex items-center space-x-1.5">
-                                  <Server className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                                <h4 className="font-bold text-black dark:text-emerald-200 flex items-center space-x-1.5">
                                   <span>Main Office PC (Host) Network Info</span>
                                 </h4>
-                                <p className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 mt-0.5">
+                                <p className="text-[11px] text-black dark:text-emerald-300/80 mt-0.5">
                                   Office staff will enter this IP Address and Port on their Staff PCs to connect.
                                 </p>
                               </div>
                               <div className="flex items-center space-x-2">
-                                <span className="font-semibold text-emerald-900 dark:text-emerald-200">Host Port:</span>
+                                <span className="font-semibold text-black dark:text-emerald-200">Host Port:</span>
                                 <input
                                   type="number"
                                   value={lanPort}
                                   onChange={(e) => setLanPort(Number(e.target.value) || 4200)}
-                                  className="w-20 border border-emerald-300 dark:border-emerald-700 rounded px-2 py-1 font-mono text-xs bg-white dark:bg-slate-800 text-emerald-950 dark:text-emerald-200 font-bold"
+                                  className="w-20 border border-slate-300 dark:border-emerald-700 rounded px-2 py-1 font-mono text-xs bg-white dark:bg-slate-800 text-black dark:text-emerald-200 font-bold"
                                 />
                               </div>
                             </div>
 
                             {/* Detected IP Addresses */}
                             <div>
-                              <span className="font-semibold text-emerald-900 dark:text-emerald-200 block mb-1.5">
+                              <span className="font-semibold text-black dark:text-emerald-200 block mb-1.5">
                                 Tailscale Host IP Address (Unified IP for Office &amp; Remote Workers):
                               </span>
                               {lanLocalIps.length > 0 ? (
@@ -2924,21 +2914,21 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           key={ip}
                                           className={`inline-flex items-center space-x-2 px-3 py-1.5 bg-white dark:bg-slate-800 border rounded-lg font-mono font-bold shadow-sm ${
                                             isTailscale
-                                              ? 'border-brand-500 dark:border-brand-500 text-brand-900 dark:text-brand-200 ring-2 ring-brand-500/20'
-                                              : 'border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300'
+                                              ? 'border-brand-500 dark:border-brand-500 text-black dark:text-brand-200 ring-2 ring-brand-500/20'
+                                              : 'border-slate-300 dark:border-slate-600 text-black dark:text-slate-300'
                                           }`}
                                         >
                                           <span>{ip}</span>
-                                          <span className="text-slate-400 text-[11px] font-sans font-normal">Port {lanPort}</span>
+                                          <span className="text-black text-[11px] font-sans font-normal">Port {lanPort}</span>
                                           {isTailscale && (
-                                            <span className="px-1.5 py-0.5 text-[10px] font-sans font-semibold bg-brand-100 text-brand-800 dark:bg-brand-950/70 dark:text-brand-300 rounded">
+                                            <span className="px-1.5 py-0.5 text-[10px] font-sans font-semibold bg-slate-100 text-black dark:bg-brand-950/70 dark:text-brand-300 rounded">
                                               Tailscale Unified IP (Use for All PCs)
                                             </span>
                                           )}
                                           <button
                                             type="button"
                                             onClick={() => handleCopyLanIp(ip)}
-                                            className="px-2 py-0.5 text-[10px] font-sans font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded transition-colors shadow-xs"
+                                            className="px-2 py-0.5 text-[10px] font-sans font-semibold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded transition-colors shadow-xs"
                                           >
                                             {copiedIp === ip ? 'Copied!' : 'Copy IP'}
                                           </button>
@@ -2946,36 +2936,36 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                       );
                                     })}
                                   </div>
-                                  <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-normal">
-                                    <strong>Connection Guide:</strong> Both office staff and remote workers connect using this exact Tailscale IP (<code className="text-brand-700 dark:text-brand-300 font-bold">100.x.x.x</code>). Enter this IP and Port {lanPort} on worker PCs or open <code className="text-brand-700 dark:text-brand-300 font-bold">http://[Tailscale-IP]:{lanPort}</code> in any browser.
+                                  <p className="text-[11px] text-black dark:text-slate-400 leading-normal">
+                                    <strong>Connection Guide:</strong> Both office staff and remote workers connect using this exact Tailscale IP (<code className="text-black dark:text-brand-300 font-bold">100.x.x.x</code>). Enter this IP and Port {lanPort} on worker PCs or open <code className="text-black dark:text-brand-300 font-bold">http://[Tailscale-IP]:{lanPort}</code> in any browser.
                                   </p>
                                 </div>
                               ) : (
-                                <div className="text-slate-600 dark:text-slate-400">
+                                <div className="text-black dark:text-slate-400">
                                   Please ensure Tailscale is running on this computer to obtain your 100.x.x.x IP address.
                                 </div>
                               )}
                             </div>
 
                             {/* Background & Auto-start checkboxes */}
-                            <div className="pt-2 space-y-1.5 border-t border-emerald-200/70 dark:border-emerald-800/70">
-                              <label className="flex items-center space-x-2 text-emerald-950 dark:text-emerald-200 cursor-pointer">
+                            <div className="pt-2 space-y-1.5 border-t border-slate-200 dark:border-emerald-800/70">
+                              <label className="flex items-center space-x-2 text-black dark:text-emerald-200 cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={lanMinimizeToTray}
                                   onChange={(e) => setLanMinimizeToTray(e.target.checked)}
-                                  className="w-3.5 h-3.5 rounded text-emerald-600 border-emerald-300"
+                                  className="w-3.5 h-3.5 rounded text-black border-slate-300"
                                 />
                                 <span className="font-semibold">
                                   Run quietly in Windows System Tray when closing window (keeps staff PCs connected)
                                 </span>
                               </label>
-                              <label className="flex items-center space-x-2 text-emerald-950 dark:text-emerald-200 cursor-pointer">
+                              <label className="flex items-center space-x-2 text-black dark:text-emerald-200 cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={lanAutoStartOnBoot}
                                   onChange={(e) => setLanAutoStartOnBoot(e.target.checked)}
-                                  className="w-3.5 h-3.5 rounded text-emerald-600 border-emerald-300"
+                                  className="w-3.5 h-3.5 rounded text-black border-slate-300"
                                 />
                                 <span className="font-semibold">
                                   Start Office Host automatically in background when Windows boots
@@ -2989,7 +2979,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                 type="button"
                                 disabled={lanSaving}
                                 onClick={() => handleSaveLanDesktopConfig(false, 'LAN_HOST')}
-                                className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
+                                className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
                               >
                                 {lanSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                                 <span>Save Host Network Settings</span>
@@ -3001,7 +2991,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           <div className="p-5 bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
                             <div className="border-b border-slate-100 dark:border-slate-800 pb-2.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+                                <h4 className="font-bold text-sm text-black dark:text-slate-100">
                                   <span>Create Staff &amp; Owner Profiles (Simultaneous / Unrestricted)</span>
                                 </h4>
                                 <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-100 dark:bg-slate-900 text-xs font-semibold">
@@ -3010,8 +3000,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                     onClick={() => setStaffCreationMode('quick')}
                                     className={`px-3 py-1 rounded-md transition-all ${
                                       staffCreationMode === 'quick'
-                                        ? 'bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-xs'
-                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                                        ? 'bg-white dark:bg-slate-800 text-black dark:text-brand-400 shadow-xs'
+                                        : 'text-black dark:text-slate-400 hover:text-black dark:hover:text-slate-200'
                                     }`}
                                   >
                                     Quick Simultaneous Creator
@@ -3021,15 +3011,15 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                     onClick={() => setStaffCreationMode('multi_role')}
                                     className={`px-3 py-1 rounded-md transition-all ${
                                       staffCreationMode === 'multi_role'
-                                        ? 'bg-white dark:bg-slate-800 text-brand-600 dark:text-brand-400 shadow-xs'
-                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                                        ? 'bg-white dark:bg-slate-800 text-black dark:text-brand-400 shadow-xs'
+                                        : 'text-black dark:text-slate-400 hover:text-black dark:hover:text-slate-200'
                                     }`}
                                   >
                                     Multi-Role Batch Creator
                                   </button>
                                 </div>
                               </div>
-                              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                              <p className="text-xs text-black dark:text-slate-400 mt-1">
                                 Create any number of Owners, Managers, or Staff members simultaneously without restrictions. When staff or owners connect from their computers using their name, the server instantly applies their role and permissions.
                               </p>
                             </div>
@@ -3038,10 +3028,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               <div className="space-y-3.5">
                                 <div>
                                   <div className="flex items-center justify-between mb-1">
-                                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    <label className="block text-xs font-bold text-black dark:text-slate-300">
                                       {hostNewStaffIsAdmin ? 'Owner / Manager Name(s) *' : 'Worker / Staff Member Name(s) *'}
                                     </label>
-                                    <span className="text-[11px] text-slate-400">
+                                    <span className="text-[11px] text-black">
                                       Separate multiple names with commas or newlines (e.g. Owner 1, Owner 2, Owner 3, Owner 4)
                                     </span>
                                   </div>
@@ -3054,7 +3044,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                     }
                                     value={hostNewStaffName}
                                     onChange={(e) => setHostNewStaffName(e.target.value)}
-                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                   />
 
                                   {/* Simultaneous creation live indicator */}
@@ -3065,8 +3055,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                       .filter(Boolean);
                                     if (detected.length > 1) {
                                       return (
-                                        <div className="mt-2 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs flex flex-wrap items-center gap-2">
-                                          <span className="font-bold flex items-center space-x-1 text-amber-700 dark:text-amber-400">
+                                        <div className="mt-2 p-2.5 rounded-lg bg-slate-50 dark:bg-amber-950/40 border border-slate-300 dark:border-amber-700 text-black dark:text-amber-200 text-xs flex flex-wrap items-center gap-2">
+                                          <span className="font-bold flex items-center space-x-1 text-black dark:text-amber-400">
                                             <span>Simultaneous Creation:</span>
                                           </span>
                                           <span>
@@ -3076,7 +3066,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                             {detected.map((n, idx) => (
                                               <span
                                                 key={idx}
-                                                className="px-2 py-0.5 bg-amber-200/70 dark:bg-amber-900/60 font-mono font-bold rounded text-[11px]"
+                                                className="px-2 py-0.5 bg-slate-200 dark:bg-amber-900/60 font-mono font-bold rounded text-[11px]"
                                               >
                                                 {n}
                                               </span>
@@ -3091,7 +3081,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                                 <div>
                                   <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    <label className="text-xs font-bold text-black dark:text-slate-300">
                                       Role Preset &amp; Allowed Modules:
                                     </label>
                                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
@@ -3105,8 +3095,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2.5 py-1 rounded font-semibold transition-all border ${
                                           hostNewStaffIsAdmin
-                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-900 dark:border-white shadow-xs'
-                                            : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600'
+                                            ? 'bg-white dark:bg-slate-800 text-black dark:text-white border-slate-900 dark:border-white shadow-xs'
+                                            : 'bg-slate-100 dark:bg-slate-700 text-black dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600'
                                         }`}
                                       >
                                         Owner / Full Admin (All 15 Access)
@@ -3132,8 +3122,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 12
-                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
-                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
+                                            ? 'bg-white dark:bg-slate-800 text-black dark:text-white border border-slate-900 dark:border-white shadow-xs'
+                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300'
                                         }`}
                                       >
                                         Manager / Partner
@@ -3152,8 +3142,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 5
-                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
-                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
+                                            ? 'bg-white dark:bg-slate-800 text-black dark:text-white border border-slate-900 dark:border-white shadow-xs'
+                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300'
                                         }`}
                                       >
                                         Billing Staff
@@ -3176,8 +3166,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 9
-                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
-                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
+                                            ? 'bg-white dark:bg-slate-800 text-black dark:text-white border border-slate-900 dark:border-white shadow-xs'
+                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300'
                                         }`}
                                       >
                                         Accounts &amp; Inventory
@@ -3190,8 +3180,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 3
-                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
-                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
+                                            ? 'bg-white dark:bg-slate-800 text-black dark:text-white border border-slate-900 dark:border-white shadow-xs'
+                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300'
                                         }`}
                                       >
                                         Warehouse &amp; Stock
@@ -3208,8 +3198,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 3 && hostNewStaffMenus.includes('dashboard')
-                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
-                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
+                                            ? 'bg-white dark:bg-slate-800 text-black dark:text-white border border-slate-900 dark:border-white shadow-xs'
+                                            : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300'
                                         }`}
                                       >
                                         Audit Only
@@ -3222,7 +3212,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                             permMenuCatalog.length > 0 ? permMenuCatalog.map((m) => m.id) : []
                                           );
                                         }}
-                                        className="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 rounded font-semibold"
+                                        className="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300 rounded font-semibold"
                                       >
                                         Select All
                                       </button>
@@ -3232,7 +3222,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           setHostNewStaffIsAdmin(false);
                                           setHostNewStaffMenus([]);
                                         }}
-                                        className="px-2 py-0.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded font-semibold"
+                                        className="px-2 py-0.5 text-black dark:text-rose-400 hover:bg-slate-100 dark:hover:bg-rose-950/40 rounded font-semibold"
                                       >
                                         Clear
                                       </button>
@@ -3247,8 +3237,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           key={m.id}
                                           className={`flex items-center space-x-2 p-1.5 rounded border cursor-pointer transition-colors ${
                                             checked
-                                              ? 'bg-brand-50 dark:bg-brand-950/60 border-brand-200 dark:border-brand-800 text-brand-950 dark:text-brand-300 font-semibold'
-                                              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                                              ? 'bg-slate-50 dark:bg-brand-950/60 border-slate-200 dark:border-brand-800 text-black dark:text-brand-300 font-semibold'
+                                              : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-black dark:text-slate-400'
                                           }`}
                                         >
                                           <input
@@ -3260,7 +3250,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                                 prev.includes(m.id) ? prev.filter((x) => x !== m.id) : [...prev, m.id]
                                               )
                                             }
-                                            className="w-3.5 h-3.5 rounded text-brand-600"
+                                            className="w-3.5 h-3.5 rounded text-black"
                                           />
                                           <span className="truncate">{m.label}</span>
                                         </label>
@@ -3281,7 +3271,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         type="button"
                                         disabled={hostCreatingStaff || count === 0}
                                         onClick={handleInitiateCreateStaff}
-                                        className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
+                                        className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
                                       >
                                         {hostCreatingStaff && (
                                           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -3305,7 +3295,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                       key={row.id}
                                       className="flex flex-wrap items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 text-xs"
                                     >
-                                      <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-[11px] text-slate-700 dark:text-slate-300">
+                                      <span className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-[11px] text-black dark:text-slate-300">
                                         {idx + 1}
                                       </span>
                                       <input
@@ -3317,7 +3307,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           next[idx].name = e.target.value;
                                           setBatchStaffRows(next);
                                         }}
-                                        className="flex-1 min-w-[200px] border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-semibold focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="flex-1 min-w-[200px] border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 bg-white dark:bg-slate-800 text-black dark:text-slate-100 font-semibold focus:outline-none focus:ring-1 focus:ring-brand-500"
                                       />
                                       <select
                                         value={row.role}
@@ -3326,7 +3316,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           next[idx].role = e.target.value as any;
                                           setBatchStaffRows(next);
                                         }}
-                                        className="border border-slate-300 dark:border-slate-600 rounded px-2 py-1.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold focus:outline-none"
+                                        className="border border-slate-300 dark:border-slate-600 rounded px-2 py-1.5 bg-white dark:bg-slate-800 text-black dark:text-slate-200 font-semibold focus:outline-none"
                                       >
                                         <option value="OWNER">Owner / Full Admin (All 15 Access)</option>
                                         <option value="MANAGER">Manager / Partner (Operations + Reports)</option>
@@ -3341,10 +3331,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         onClick={() => {
                                           setBatchStaffRows(batchStaffRows.filter((_, i) => i !== idx));
                                         }}
-                                        className="p-1 text-slate-400 hover:text-rose-600 disabled:opacity-30 rounded"
+                                        className="p-1 text-black hover:text-black disabled:opacity-30 rounded"
                                         title="Remove row"
                                       >
-                                        <Trash2 className="w-4 h-4" />
+                                        <span className="text-xs font-semibold">Delete</span>
                                       </button>
                                     </div>
                                   ))}
@@ -3363,7 +3353,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         },
                                       ]);
                                     }}
-                                    className="px-3 py-1.5 border border-dashed border-slate-300 dark:border-slate-600 hover:border-brand-500 hover:text-brand-600 rounded-lg text-xs font-semibold flex items-center space-x-1 transition-colors"
+                                    className="px-3 py-1.5 border border-dashed border-slate-300 dark:border-slate-600 hover:border-brand-500 hover:text-black rounded-lg text-xs font-semibold flex items-center space-x-1 transition-colors"
                                   >
                                     <span>+ Add Another Staff / Owner Row</span>
                                   </button>
@@ -3375,7 +3365,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                       batchStaffRows.filter((r) => r.name.trim().length > 0).length === 0
                                     }
                                     onClick={handleCreateBatchStaff}
-                                    className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
+                                    className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
                                   >
                                     {hostCreatingStaff && (
                                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -3395,17 +3385,17 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           <div className="p-5 bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm">
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
                               <div>
-                                <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+                                <h4 className="font-bold text-sm text-black dark:text-slate-100">
                                   <span>Configured Office Staff Members ({permWorkstations.length})</span>
                                 </h4>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                <p className="text-xs text-black dark:text-slate-400 mt-0.5">
                                   Staff will automatically receive these permissions when they enter their name on their computer.
                                 </p>
                               </div>
                             </div>
 
                             {permWorkstations.length === 0 ? (
-                              <div className="p-6 text-center text-slate-400 text-xs border border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
+                              <div className="p-6 text-center text-black text-xs border border-dashed border-slate-200 dark:border-slate-700 rounded-lg">
                                 No staff members created yet. Use the form above to add your office staff members by name.
                               </div>
                             ) : (
@@ -3422,28 +3412,28 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           <div
                                             className={`w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs uppercase ${
                                               ws.is_admin
-                                                ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300'
-                                                : 'bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300'
+                                                ? 'bg-slate-100 dark:bg-amber-900/50 text-black dark:text-amber-300'
+                                                : 'bg-slate-100 dark:bg-brand-900/50 text-black dark:text-brand-300'
                                             }`}
                                           >
                                             {(ws.device_name || 'W').charAt(0)}
                                           </div>
                                           <div>
-                                            <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+                                            <div className="font-bold text-black dark:text-slate-100 flex items-center space-x-2">
                                               {editingNameId === ws.device_id ? (
                                                 <div className="flex items-center space-x-1" onClick={(e) => e.stopPropagation()}>
                                                   <input
                                                     type="text"
                                                     value={ws.device_name}
                                                     onChange={(e) => updateWorkstationName(ws.device_id, e.target.value)}
-                                                    className="px-2 py-0.5 text-xs font-bold border border-brand-500 rounded bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                                    className="px-2 py-0.5 text-xs font-bold border border-brand-500 rounded bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-brand-500"
                                                     placeholder="Staff Name"
                                                     autoFocus
                                                   />
                                                   <button
                                                     type="button"
                                                     onClick={() => setEditingNameId(null)}
-                                                    className="p-1 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded transition-colors"
+                                                    className="p-1 text-black hover:bg-slate-100 dark:hover:bg-emerald-950/40 rounded transition-colors"
                                                     title="Done"
                                                   >
                                                     <Check className="w-3.5 h-3.5" />
@@ -3458,24 +3448,24 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                                       setEditingNameId(ws.device_id);
                                                       if (expandedStaffId !== ws.device_id) setExpandedStaffId(ws.device_id);
                                                     }}
-                                                    className="p-1 text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors"
+                                                    className="px-1.5 py-0.5 text-[10px] font-semibold text-black hover:text-black dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition-colors"
                                                     title="Change Staff Name"
                                                   >
-                                                    <Pencil className="w-3 h-3" />
+                                                    <span>Edit</span>
                                                   </button>
                                                 </div>
                                               )}
                                               <span
-                                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                                className={`text-[10px] font-bold ${
                                                   ws.is_admin
-                                                    ? 'bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800'
-                                                    : 'bg-brand-100 dark:bg-brand-950/50 text-brand-800 dark:text-brand-300'
+                                                    ? 'text-black dark:text-amber-400'
+                                                    : 'text-black dark:text-brand-400'
                                                 }`}
                                               >
                                                 {ws.is_admin ? 'Owner / Full Admin' : 'Worker'}
                                               </span>
                                             </div>
-                                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                            <div className="text-[11px] text-black dark:text-slate-400">
                                               {ws.is_admin
                                                 ? 'All menus allowed (Full Permissions)'
                                                 : `${ws.allowed_menus?.length || 0} menus allowed (Dashboard & Reports ${
@@ -3489,7 +3479,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           <button
                                             type="button"
                                             onClick={() => setExpandedStaffId(isExpanded ? null : ws.device_id)}
-                                            className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded text-[11px] font-semibold flex items-center space-x-1"
+                                            className="px-2.5 py-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-300 rounded text-[11px] font-semibold flex items-center space-x-1"
                                           >
                                             <span>{isExpanded ? 'Hide Permissions' : 'Edit Permissions'}</span>
                                             {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -3497,10 +3487,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           <button
                                             type="button"
                                             onClick={() => handleInitiateDeleteWorkstation(ws)}
-                                            className="p-1 text-slate-400 hover:text-rose-600 rounded"
+                                            className="p-1 text-black hover:text-black rounded"
                                             title="Delete Staff Member"
                                           >
-                                            <Trash2 className="w-3.5 h-3.5" />
+                                            <span className="text-xs font-semibold">Delete</span>
                                           </button>
                                         </div>
                                       </div>
@@ -3511,7 +3501,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           {/* Direct Staff Name Edit Box */}
                                           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
                                             <div className="flex items-center space-x-2 flex-1 min-w-[240px]">
-                                              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                                              <label className="text-xs font-bold text-black dark:text-slate-300 whitespace-nowrap">
                                                 <span>Staff Member Name:</span>
                                               </label>
                                               <input
@@ -3519,10 +3509,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                                 value={ws.device_name}
                                                 onChange={(e) => updateWorkstationName(ws.device_id, e.target.value)}
                                                 placeholder="e.g. Ramesh, Priya, Veer"
-                                                className="w-full max-w-xs px-2.5 py-1 text-xs font-semibold border border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                                className="w-full max-w-xs px-2.5 py-1 text-xs font-semibold border border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 text-black dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                               />
                                             </div>
-                                            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                            <div className="text-[11px] text-black dark:text-slate-400">
                                               Staff will enter this name on their computer to connect.
                                             </div>
                                           </div>
@@ -3535,15 +3525,15 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                                   key={m.id}
                                                   className={`flex items-center space-x-1.5 p-1 rounded border cursor-pointer ${
                                                     checked
-                                                      ? 'bg-brand-50/70 dark:bg-brand-950/60 border-brand-200 dark:border-brand-800 text-brand-950 dark:text-brand-300 font-semibold'
-                                                      : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500'
+                                                      ? 'bg-slate-50 dark:bg-brand-950/60 border-slate-200 dark:border-brand-800 text-black dark:text-brand-300 font-semibold'
+                                                      : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700 text-black dark:text-slate-500'
                                                   }`}
                                                 >
                                                   <input
                                                     type="checkbox"
                                                     checked={checked}
                                                     onChange={() => toggleWorkstationMenu(ws.device_id, m.id)}
-                                                    className="w-3.5 h-3.5 rounded text-brand-600"
+                                                    className="w-3.5 h-3.5 rounded text-black"
                                                   />
                                                   <span className="text-[11px] truncate">{m.label}</span>
                                                 </label>
@@ -3556,7 +3546,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                               type="button"
                                               disabled={permSavingId === ws.device_id}
                                               onClick={() => handleInitiateSaveWorkstation(ws)}
-                                              className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded text-xs font-bold flex items-center space-x-1.5 shadow-sm disabled:opacity-50"
+                                              className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded text-xs font-bold flex items-center space-x-1.5 shadow-sm disabled:opacity-50"
                                             >
                                               {permSavingId === ws.device_id && (
                                                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -3574,20 +3564,20 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           </div>
 
                           {/* MD PIN Protection (Strict 4 Digits) */}
-                          <div className="p-4 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/80 rounded-xl space-y-2 text-xs">
-                            <div className="flex items-center justify-between font-bold text-amber-950 dark:text-amber-200">
+                          <div className="p-4 bg-slate-50 dark:bg-amber-950/20 border border-slate-200 dark:border-amber-800/80 rounded-xl space-y-2 text-xs">
+                            <div className="flex items-center justify-between font-bold text-black dark:text-amber-200">
                               <span>
                                 <span>MD / Admin PIN Protection (4 Digits)</span>
                               </span>
                               <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                  permHasCustomPin ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300' : 'bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300'
+                                className={`text-[10px] font-bold ${
+                                  permHasCustomPin ? 'text-black dark:text-emerald-400' : 'text-black dark:text-blue-400'
                                 }`}
                               >
                                 {permHasCustomPin ? 'PIN Active (Custom 4-Digit PIN)' : 'PIN Active (Default: 1234)'}
                               </span>
                             </div>
-                            <p className="text-[11px] text-amber-900/80 dark:text-amber-300/80">
+                            <p className="text-[11px] text-black dark:text-amber-300/80">
                               A 4-digit PIN is strictly required before saving or changing any staff menu permissions. Default PIN is 1234. Change your 4-digit PIN below to keep it secret.
                             </p>
                             <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -3598,7 +3588,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                   placeholder="Current PIN (4 digits)"
                                   value={permCurrentPin}
                                   onChange={(e) => setPermCurrentPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                                  className="border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-xs w-36 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-mono tracking-widest text-center"
+                                  className="border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-xs w-36 bg-white dark:bg-slate-700 text-black dark:text-slate-100 font-mono tracking-widest text-center"
                                 />
                               )}
                               <input
@@ -3607,13 +3597,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                 placeholder="New 4-digit PIN"
                                 value={permNewPin}
                                 onChange={(e) => setPermNewPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                                className="border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-xs w-36 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-mono tracking-widest text-center"
+                                className="border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-xs w-36 bg-white dark:bg-slate-700 text-black dark:text-slate-100 font-mono tracking-widest text-center"
                               />
                               <button
                                 type="button"
                                 disabled={permNewPin.length !== 4}
                                 onClick={handleUpdateAdminPin}
-                                className="px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold disabled:opacity-50 shadow-xs"
+                                className="px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-xs font-semibold disabled:opacity-50 shadow-xs"
                               >
                                 {permHasCustomPin ? 'Change PIN' : 'Set Custom PIN'}
                               </button>
@@ -3626,17 +3616,17 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       {lanRole === 'LAN_CLIENT' && (
                         <div className="p-5 bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm text-xs">
                           <div className="border-b border-slate-100 dark:border-slate-800 pb-2.5">
-                            <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+                            <h4 className="font-bold text-sm text-black dark:text-slate-100">
                               <span>Connect to Main Office PC</span>
                             </h4>
-                            <p className="text-slate-500 dark:text-slate-400 mt-0.5">
+                            <p className="text-black dark:text-slate-400 mt-0.5">
                               Enter the Main PC&apos;s Tailscale IP address (100.x.x.x) and your Staff Name. Both office and remote workers connect using this single IP to access the exact same data and unified layout.
                             </p>
                           </div>
 
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div className="sm:col-span-2">
-                              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                              <label className="block font-bold text-black dark:text-slate-300 mb-1">
                                 Main PC Tailscale IP Address *
                               </label>
                               <input
@@ -3644,24 +3634,24 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                 placeholder="e.g. 100.x.x.x (Tailscale IP)"
                                 value={lanHostIp}
                                 onChange={(e) => setLanHostIp(e.target.value)}
-                                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                               />
                             </div>
 
                             <div>
-                              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Port</label>
+                              <label className="block font-bold text-black dark:text-slate-300 mb-1">Port</label>
                               <input
                                 type="number"
                                 placeholder="4200"
                                 value={lanPort}
                                 onChange={(e) => setLanPort(Number(e.target.value) || 4200)}
-                                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 font-mono text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                               />
                             </div>
                           </div>
 
                           <div>
-                            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                            <label className="block font-bold text-black dark:text-slate-300 mb-1">
                               Your Staff Member Name *
                             </label>
                             <input
@@ -3669,9 +3659,9 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               placeholder="e.g. Ramesh, Priya, Billing Desk 1, Remote Worker 1"
                               value={lanStaffName}
                               onChange={(e) => setLanStaffName(e.target.value)}
-                              className="w-full sm:w-80 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                              className="w-full sm:w-80 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                             />
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                            <p className="text-[11px] text-black dark:text-slate-400 mt-1">
                               Enter your name. When connected, all invoices, quotations, customers, and reports will sync live with the Host PC in real-time.
                             </p>
                           </div>
@@ -3682,15 +3672,15 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                 type="button"
                                 onClick={handleTestLanHost}
                                 disabled={lanTesting || !lanHostIp.trim()}
-                                className="inline-flex items-center space-x-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold disabled:opacity-50 transition-colors"
+                                className="inline-flex items-center space-x-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold disabled:opacity-50 transition-colors"
                               >
                                 {lanTesting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                                 <span>Test Connection</span>
                               </button>
 
                               {lanConnectedUrl && (
-                                <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                  Active server: <code className="font-mono text-slate-700 dark:text-slate-300">{lanConnectedUrl}</code>
+                                <span className="text-[11px] text-black dark:text-slate-400">
+                                  Active server: <code className="font-mono text-black dark:text-slate-300">{lanConnectedUrl}</code>
                                 </span>
                               )}
                             </div>
@@ -3699,7 +3689,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               type="button"
                               disabled={lanSaving || !lanHostIp.trim() || !lanStaffName.trim()}
                               onClick={() => handleSaveLanDesktopConfig(true, 'LAN_CLIENT')}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm disabled:opacity-50 transition-colors"
+                              className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm disabled:opacity-50 transition-colors"
                             >
                               {lanSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                               <span>Save &amp; Connect to Main PC</span>
@@ -3719,44 +3709,44 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {activeCategory === 'System_Diagnostics' && (
               <div className="space-y-5">
                 <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
-                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                  <h3 className="text-sm font-bold text-black dark:text-slate-100">
                     <span>System Diagnostics, Health &amp; Rotating Local Logs</span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-black dark:text-slate-400 mt-0.5">
                     View local application telemetry and download diagnostic packages for technical support.
                   </p>
                 </div>
 
                 <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-5 bg-white dark:bg-slate-800/60 shadow-sm space-y-4">
-                  <div className="font-bold text-sm text-slate-800 dark:text-slate-100">Local Telemetry Overview:</div>
+                  <div className="font-bold text-sm text-black dark:text-slate-100">Local Telemetry Overview:</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-200 dark:border-slate-700">
                     <div>
-                      <span className="text-slate-400 font-medium block">Application Version</span>
-                      <span className="font-bold text-slate-800 dark:text-slate-100">Enterprise Management v2.0.0</span>
+                      <span className="text-black font-medium block">Application Version</span>
+                      <span className="font-bold text-black dark:text-slate-100">Enterprise Management v2.0.0</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-medium block">Database Persistence Engine</span>
-                      <span className="font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
+                      <span className="text-black font-medium block">Database Persistence Engine</span>
+                      <span className="font-bold text-black dark:text-slate-100 flex items-center space-x-1.5">
                         <span>{dbModeInfo?.type === 'postgres' ? 'PostgreSQL Local LAN' : 'SQLite WAL (Zero-Setup)'}</span>
-                        <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                        <span className="text-xs text-black dark:text-emerald-400 font-medium">
                           (Automatic)
                         </span>
                       </span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-medium block">Operating Mode</span>
-                      <span className="font-bold text-slate-800 dark:text-slate-100">{lanRole || 'STANDALONE'}</span>
+                      <span className="text-black font-medium block">Operating Mode</span>
+                      <span className="font-bold text-black dark:text-slate-100">{lanRole || 'STANDALONE'}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 font-medium block">Rotating Local Logs</span>
-                      <span className="font-bold text-slate-800 dark:text-slate-100">Active (Max 5 MB / 7-Day History)</span>
+                      <span className="text-black font-medium block">Rotating Local Logs</span>
+                      <span className="font-bold text-black dark:text-slate-100">Active (Max 5 MB / 7-Day History)</span>
                     </div>
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <div className="font-bold text-xs text-slate-800 dark:text-slate-100">Export Diagnostics Package</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="font-bold text-xs text-black dark:text-slate-100">Export Diagnostics Package</div>
+                      <div className="text-[11px] text-black dark:text-slate-400">
                         Generates a secure, sanitized ZIP containing system health data and recent application logs for customer support.
                       </div>
                     </div>
@@ -3764,7 +3754,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       type="button"
                       disabled={diagnosticsDownloading}
                       onClick={handleExportDiagnostics}
-                      className="inline-flex items-center space-x-2 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors shrink-0 disabled:opacity-50"
+                      className="inline-flex items-center space-x-2 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors shrink-0 disabled:opacity-50"
                     >
                       {diagnosticsDownloading && <RefreshCw className="w-4 h-4 animate-spin text-white dark:text-slate-900" />}
                       <span>{diagnosticsDownloading ? 'Exporting...' : 'Export Diagnostics (.zip)'}</span>
@@ -3775,19 +3765,19 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 {/* OFFLINE SOFTWARE UPDATER & MULTI-PC SYNCHRONIZATION */}
                 <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-5 bg-white dark:bg-slate-800/60 shadow-sm space-y-4">
                   <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                    <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+                    <h4 className="font-bold text-sm text-black dark:text-slate-100">
                       <span>Offline Software Updates &amp; Client Sync (Zero Reinstall)</span>
                     </h4>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs text-black dark:text-slate-400 mt-0.5">
                       Install updated features without uninstalling. Invoices, customers, stock, and network connections are 100% preserved.
                     </p>
                   </div>
 
                   {/* Data Safety Assurance Banner */}
-                  <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs text-emerald-900 dark:text-emerald-200">
+                  <div className="p-3 bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-800 rounded-lg text-xs text-black dark:text-emerald-200">
                     <div className="space-y-0.5">
                       <span className="font-bold">Permanent Data &amp; Network Protection:</span>
-                      <p className="text-[11px] text-emerald-800 dark:text-emerald-300 leading-relaxed">
+                      <p className="text-[11px] text-black dark:text-emerald-300 leading-relaxed">
                         Updating the software updates only application features and options. Your database (invoices, customers, numbering sequences) and office LAN settings will <strong>never</strong> be deleted or reset. A safety backup of your database is created automatically prior to applying any update.
                       </p>
                     </div>
@@ -3798,14 +3788,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     <div
                       className={`p-3 rounded-lg border text-xs ${
                         updateStatus.success
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
-                          : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-900 dark:text-red-200'
+                          ? 'bg-slate-50 dark:bg-emerald-950/40 border-slate-200 dark:border-emerald-800 text-black dark:text-emerald-200'
+                          : 'bg-slate-50 dark:bg-red-950/40 border-slate-200 dark:border-red-800 text-black dark:text-red-200'
                       }`}
                     >
                       <div>
                         <div className="font-bold">{updateStatus.message}</div>
                         {updateStatus.backupPath && (
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-mono">
+                          <div className="text-[10px] text-black dark:text-slate-400 mt-0.5 font-mono">
                             Safety Backup saved: {updateStatus.backupPath}
                           </div>
                         )}
@@ -3831,11 +3821,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     {/* Action 1: Install Update File */}
                     <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-slate-50 dark:bg-slate-900/40 flex flex-col justify-between space-y-3">
                       <div>
-                        <div className="font-bold text-xs text-slate-800 dark:text-slate-100">
+                        <div className="font-bold text-xs text-black dark:text-slate-100">
                           <span>Install Update Package (.asar)</span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                          Select the updated <code className="bg-slate-200 dark:bg-slate-800 px-1 rounded text-slate-700 dark:text-slate-300">app.asar</code> file from your pendrive or computer to upgrade this machine in 3 seconds.
+                        <p className="text-[11px] text-black dark:text-slate-400 mt-1 leading-relaxed">
+                          Select the updated <code className="bg-slate-200 dark:bg-slate-800 px-1 rounded text-black dark:text-slate-300">app.asar</code> file from your pendrive or computer to upgrade this machine in 3 seconds.
                         </p>
                       </div>
                       <button
@@ -3849,7 +3839,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                             updateFileInputRef.current.click();
                           }
                         }}
-                        className="w-full inline-flex items-center justify-center space-x-2 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
+                        className="w-full inline-flex items-center justify-center space-x-2 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
                       >
                         {updateInstalling ? (
                           <>
@@ -3866,18 +3856,18 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     {lanRole === 'LAN_CLIENT' ? (
                       <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-slate-50 dark:bg-slate-900/40 flex flex-col justify-between space-y-3">
                         <div>
-                          <div className="font-bold text-xs text-slate-800 dark:text-slate-100">
+                          <div className="font-bold text-xs text-black dark:text-slate-100">
                             <span>Update Directly from Main PC</span>
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                            Connected to Main PC at <code className="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-1 rounded font-bold">{lanHostIp || 'Office Host'}:{lanPort}</code>. Pull the newest version directly over your office network.
+                          <p className="text-[11px] text-black dark:text-slate-400 mt-1 leading-relaxed">
+                            Connected to Main PC at <code className="bg-slate-100 dark:bg-emerald-950/60 text-black dark:text-emerald-300 px-1 rounded font-bold">{lanHostIp || 'Office Host'}:{lanPort}</code>. Pull the newest version directly over your office network.
                           </p>
                         </div>
                         <button
                           type="button"
                           disabled={lanUpdating || updateInstalling}
                           onClick={handleUpdateFromLan}
-                          className="w-full inline-flex items-center justify-center space-x-2 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
+                          className="w-full inline-flex items-center justify-center space-x-2 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
                         >
                           {lanUpdating ? (
                             <>
@@ -3892,18 +3882,18 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     ) : (
                       <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-4 bg-slate-50 dark:bg-slate-900/40 flex flex-col justify-between space-y-3">
                         <div>
-                          <div className="font-bold text-xs text-slate-800 dark:text-slate-100">
+                          <div className="font-bold text-xs text-black dark:text-slate-100">
                             <span>Export Client Update Package</span>
                           </div>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                            Generate a 1-click update folder containing <code className="bg-slate-200 dark:bg-slate-800 px-1 rounded text-slate-700 dark:text-slate-300">1-Click-Update.bat</code> and <code className="bg-slate-200 dark:bg-slate-800 px-1 rounded text-slate-700 dark:text-slate-300">app.asar</code> to copy to your other computer.
+                          <p className="text-[11px] text-black dark:text-slate-400 mt-1 leading-relaxed">
+                            Generate a 1-click update folder containing <code className="bg-slate-200 dark:bg-slate-800 px-1 rounded text-black dark:text-slate-300">1-Click-Update.bat</code> and <code className="bg-slate-200 dark:bg-slate-800 px-1 rounded text-black dark:text-slate-300">app.asar</code> to copy to your other computer.
                           </p>
                         </div>
                         <button
                           type="button"
                           disabled={exportingPackage}
                           onClick={handleExportUpdatePackage}
-                          className="w-full inline-flex items-center justify-center space-x-2 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
+                          className="w-full inline-flex items-center justify-center space-x-2 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors disabled:opacity-50"
                         >
                           {exportingPackage ? (
                             <>
@@ -3925,21 +3915,21 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {activeCategory === 'Factory_Reset' && (
               <div className="space-y-4">
                 <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
-                  <h3 className="text-sm font-bold text-red-700 dark:text-red-400">
+                  <h3 className="text-sm font-bold text-black dark:text-red-400">
                     <span>Danger Zone: Clear All Companies &amp; Data (Factory Reset)</span>
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="text-xs text-black dark:text-slate-400 mt-0.5">
                     Reset the local software and database to a completely clean factory state.
                   </p>
                 </div>
 
-                <div className="bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/60 rounded-xl p-5 shadow-sm space-y-4">
-                  <div className="text-red-700 dark:text-red-400 font-bold text-sm">
+                <div className="bg-slate-50 dark:bg-red-950/20 border border-slate-200 dark:border-red-900/60 rounded-xl p-5 shadow-sm space-y-4">
+                  <div className="text-black dark:text-red-400 font-bold text-sm">
                     <span>Permanent Data Erasure &amp; Clean Slate Protocol</span>
                   </div>
 
-                  <div className="text-xs text-red-700/90 dark:text-red-300/90 space-y-1.5 bg-red-100/50 dark:bg-red-950/40 p-3.5 rounded-lg border border-red-200/80 dark:border-red-900/40">
-                    <p className="font-semibold text-red-800 dark:text-red-200">
+                  <div className="text-xs text-black dark:text-red-300/90 space-y-1.5 bg-slate-100 dark:bg-red-950/40 p-3.5 rounded-lg border border-slate-200 dark:border-red-900/40">
+                    <p className="font-semibold text-black dark:text-red-200">
                       Executing Factory Reset will permanently delete:
                     </p>
                     <ul className="list-disc list-inside space-y-0.5 ml-1">
@@ -3956,8 +3946,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     <div
                       className={`p-3 rounded-lg text-xs font-medium border ${
                         resetNotice.success
-                          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
-                          : 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 border-red-300 dark:border-red-800'
+                          ? 'bg-slate-50 dark:bg-emerald-950/40 text-black dark:text-emerald-300 border-slate-300 dark:border-emerald-800'
+                          : 'bg-slate-100 dark:bg-red-950/60 text-black dark:text-red-200 border-slate-300 dark:border-red-800'
                       }`}
                     >
                       <span>{resetNotice.message}</span>
@@ -3966,8 +3956,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
-                        Type <span className="text-red-600 font-mono font-black">RESET</span> to confirm:
+                      <label className="block text-xs font-bold text-black dark:text-slate-200 mb-1">
+                        Type <span className="text-black font-mono font-black">RESET</span> to confirm:
                       </label>
                       <input
                         type="text"
@@ -3978,13 +3968,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         }}
                         disabled={resetting}
                         placeholder="Type RESET here"
-                        className="w-full px-3 py-2 text-xs font-mono font-bold tracking-wider rounded-lg border border-red-300 dark:border-red-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
+                        className="w-full px-3 py-2 text-xs font-mono font-bold tracking-wider rounded-lg border border-slate-300 dark:border-red-800 bg-white dark:bg-slate-900 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:opacity-50"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
-                        MD / Admin PIN <span className="font-normal text-slate-500">(Default: 1234)</span>:
+                      <label className="block text-xs font-bold text-black dark:text-slate-200 mb-1">
+                        MD / Admin PIN <span className="font-normal text-black">(Default: 1234)</span>:
                       </label>
                       <input
                         type="password"
@@ -3996,7 +3986,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         }}
                         disabled={resetting}
                         placeholder="Enter 4-digit PIN"
-                        className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                        className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
                       />
                     </div>
                   </div>
@@ -4008,11 +3998,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       disabled={resetting || resetConfirmationInput.trim() !== 'RESET'}
                       className="inline-flex items-center space-x-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold shadow-md transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-lg active:scale-95"
                     >
-                      {resetting && <RotateCcw className="w-4 h-4 animate-spin" />}
+                      
                       <span>{resetting ? 'Wiping All Data &amp; Resetting...' : 'Permanently Wipe All Data &amp; Factory Reset'}</span>
                     </button>
                     {resetConfirmationInput.trim() !== 'RESET' && (
-                      <span className="text-xs text-slate-400 dark:text-slate-500 italic">
+                      <span className="text-xs text-black dark:text-slate-500 italic">
                         Type RESET above to enable this button
                       </span>
                     )}
@@ -4029,7 +4019,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex items-center justify-between">
           <div>
             {savedSuccess && (
-              <div className="text-emerald-600 dark:text-emerald-400 text-xs font-bold">
+              <div className="text-black dark:text-emerald-400 text-xs font-bold">
                 <span>All settings saved successfully!</span>
               </div>
             )}
@@ -4037,14 +4027,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           <div className="flex items-center space-x-2">
             <button
               onClick={onClose}
-              className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 text-black dark:text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={loading}
-              className="px-5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors flex items-center space-x-1.5 disabled:opacity-50"
+              className="px-5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors flex items-center space-x-1.5 disabled:opacity-50"
             >
               {loading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
               <span>{loading ? 'Saving...' : 'Save Configuration'}</span>
@@ -4056,15 +4046,15 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       {/* 4-Digit MD PIN Authorization Modal */}
       {pinPromptState && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-800 space-y-4 text-slate-800 dark:text-slate-100">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-800 space-y-4 text-black dark:text-slate-100">
             <div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">{pinPromptState.title}</h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">MD / Admin PIN Authorization</p>
+                <h3 className="font-bold text-sm text-black dark:text-slate-100">{pinPromptState.title}</h3>
+                <p className="text-[11px] text-black dark:text-slate-400">MD / Admin PIN Authorization</p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-xs text-black dark:text-slate-300 leading-relaxed">
               {pinPromptState.description}
             </p>
 
@@ -4085,18 +4075,18 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     }
                   }}
                   placeholder="• • • •"
-                  className="w-48 text-center text-2xl font-mono tracking-[0.5em] font-bold py-2 border-2 border-slate-300 dark:border-slate-600 focus:border-brand-600 rounded-xl outline-none transition-all shadow-inner bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-700"
+                  className="w-48 text-center text-2xl font-mono tracking-[0.5em] font-bold py-2 border-2 border-slate-300 dark:border-slate-600 focus:border-brand-600 rounded-xl outline-none transition-all shadow-inner bg-slate-50 dark:bg-slate-800 text-black dark:text-slate-100 focus:bg-white dark:focus:bg-slate-700"
                 />
               </div>
 
               {!permHasCustomPin && (
-                <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium text-center">
+                <p className="text-[11px] text-black dark:text-amber-400 font-medium text-center">
                   Default initial PIN is <strong>1234</strong>
                 </p>
               )}
 
               {pinPromptError && (
-                <p className="text-xs text-rose-600 dark:text-rose-400 font-semibold text-center animate-in fade-in">
+                <p className="text-xs text-black dark:text-rose-400 font-semibold text-center animate-in fade-in">
                   {pinPromptError}
                 </p>
               )}
@@ -4110,7 +4100,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                   setPinPromptInput('');
                   setPinPromptError('');
                 }}
-                className="px-3.5 py-1.5 text-xs text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-semibold"
+                className="px-3.5 py-1.5 text-xs text-black dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg font-semibold"
               >
                 Cancel
               </button>
@@ -4118,7 +4108,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 type="button"
                 disabled={pinPromptInput.length !== 4 || pinPromptLoading}
                 onClick={handleConfirmPinAction}
-                className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm disabled:opacity-50 flex items-center space-x-1.5"
+                className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm disabled:opacity-50 flex items-center space-x-1.5"
               >
                 {pinPromptLoading && (
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />

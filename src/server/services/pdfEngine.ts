@@ -1421,10 +1421,10 @@ export class PdfEngine {
     const hasBgOverlayForMargins = Boolean(
       activeBgTemplateForMargins?.file_path && fs.existsSync(activeBgTemplateForMargins.file_path)
     );
-    // Configurable clearances (defaults: Top 48mm, Bottom 30mm; when letterhead background is active, ensure 42mm top & 48mm bottom)
+    // Configurable clearances (defaults: Top 48mm, Bottom 30mm; when letterhead background is active, ensure >=50mm top & >=48mm bottom)
     const rawTopMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 48.0;
     const rawBottomMarginMm = invoice.bottom_margin_mm !== undefined ? Number(invoice.bottom_margin_mm) : 30.0;
-    const topMarginMm = hasBgOverlayForMargins ? Math.max(rawTopMarginMm, 42.0) : rawTopMarginMm;
+    const topMarginMm = hasBgOverlayForMargins ? Math.max(rawTopMarginMm, 50.0) : rawTopMarginMm;
     const bottomMarginMm = hasBgOverlayForMargins ? Math.max(rawBottomMarginMm, 48.0) : rawBottomMarginMm;
     const leftMarginMm = invoice.left_margin_mm !== undefined ? Number(invoice.left_margin_mm) : 15.0;
     const rightMarginMm = invoice.right_margin_mm !== undefined ? Number(invoice.right_margin_mm) : 15.0;
@@ -2197,8 +2197,9 @@ export class PdfEngine {
     const yoursW = fontRegular.widthOfTextAtSize(yoursTrulyText, 8.5);
 
     const rightAlignX = rightX - 5;
+    const signStartX = rightAlignX - Math.max(forW, yoursW);
     page.drawText(yoursTrulyText, {
-      x: rightAlignX - yoursW,
+      x: signStartX,
       y: toPdfY(signY),
       size: 8.5,
       font: fontRegular,
@@ -2206,7 +2207,7 @@ export class PdfEngine {
     });
 
     page.drawText(forCompanyText, {
-      x: rightAlignX - forW,
+      x: signStartX,
       y: toPdfY(signY + 28),
       size: 9.5,
       font: fontBold,
@@ -2282,10 +2283,21 @@ export class PdfEngine {
         : undefined;
     const hasBgOverlay = Boolean(activeBgTemplate?.file_path && fs.existsSync(activeBgTemplate.file_path));
 
+    const MM_TO_PT = 2.83464567;
     const pageWidthPt = 612;
     const pageHeightPt = hasBgOverlay ? 841.89 : 792;
-    const yScale = hasBgOverlay ? 0.90 : 1;
-    const yOffset = hasBgOverlay ? 46 : 0;
+    const rawTopMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 52.0;
+    const rawBottomMarginMm = invoice.bottom_margin_mm !== undefined ? Number(invoice.bottom_margin_mm) : 48.0;
+    const effectiveTopMm = hasBgOverlay ? Math.max(rawTopMarginMm, 50.0) : rawTopMarginMm;
+    const effectiveBottomMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 48.0) : rawBottomMarginMm;
+    const targetTopPt = effectiveTopMm * MM_TO_PT;
+    const targetBottomPt = pageHeightPt - effectiveBottomMm * MM_TO_PT;
+    const baseFormTopY = 66.1;
+    const baseFormBottomY = 715.06;
+    const yScale = hasBgOverlay
+      ? Math.min(0.92, Math.max(0.70, (targetBottomPt - targetTopPt) / (baseFormBottomY - baseFormTopY)))
+      : 1;
+    const yOffset = hasBgOverlay ? targetTopPt - baseFormTopY * yScale : 0;
 
     const branchBank =
       options.branch &&
@@ -2395,7 +2407,7 @@ export class PdfEngine {
     // Geometry based on exact coordinates from official VSIT sample PDFs
     const outerLeft = 11.88;
     const outerRight = 601.32;
-    const outerTopY = 70.4;
+    const outerTopY = 80.9;
     const outerBottomY = 715.06;
 
     const leftX = 13.8;
@@ -3703,7 +3715,7 @@ export class PdfEngine {
     // Configurable letterhead clearances (defaults: Top 55mm, Bottom 32mm, Left 15mm, Right 15mm)
     const rawTopMarginMm = quotation.top_margin_mm !== undefined ? Number(quotation.top_margin_mm) : 55.0;
     const rawBottomMarginMm = quotation.bottom_margin_mm !== undefined ? Number(quotation.bottom_margin_mm) : 32.0;
-    const topMarginMm = hasBgOverlay ? Math.max(rawTopMarginMm, 42.0) : rawTopMarginMm;
+    const topMarginMm = hasBgOverlay ? Math.max(rawTopMarginMm, 50.0) : rawTopMarginMm;
     const bottomMarginMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 48.0) : rawBottomMarginMm;
     const leftMarginMm = quotation.left_margin_mm !== undefined ? Number(quotation.left_margin_mm) : 15.0;
     const rightMarginMm = quotation.right_margin_mm !== undefined ? Number(quotation.right_margin_mm) : 15.0;

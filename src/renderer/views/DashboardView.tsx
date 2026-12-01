@@ -108,7 +108,7 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
 
   if (loading && !metrics) {
     return (
-      <div className="flex-1 flex items-center justify-center p-12 text-slate-400">
+      <div className="flex-1 flex items-center justify-center p-12 text-black">
         <RefreshCw className="w-6 h-6 animate-spin mr-2" />
         <span>Calculating financial metrics from database...</span>
       </div>
@@ -143,10 +143,10 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
       {/* View Header with Date Filters */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
             Executive Financial Dashboard
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5">
             Real-time business performance calculated directly from transactional records
           </p>
         </div>
@@ -154,7 +154,7 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
         <div className="flex flex-wrap items-center gap-2">
           {/* Custom From Date & To Date Pickers */}
           <div className="flex items-center space-x-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 shadow-sm text-xs">
-            <span className="font-semibold text-slate-500 dark:text-slate-400">From:</span>
+            <span className="font-semibold text-black dark:text-slate-400">From:</span>
             <div className="w-32">
               <DateInput
                 value={fromDate}
@@ -162,11 +162,11 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
                   setDateRange('custom');
                   setFromDate(val);
                 }}
-                className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 border-none px-0 py-0 shadow-none focus:ring-0"
+                className="bg-transparent text-xs font-semibold text-black dark:text-slate-200 border-none px-0 py-0 shadow-none focus:ring-0"
               />
             </div>
-            <span className="text-slate-300 dark:text-slate-600">|</span>
-            <span className="font-semibold text-slate-500 dark:text-slate-400">To:</span>
+            <span className="text-black dark:text-slate-600">|</span>
+            <span className="font-semibold text-black dark:text-slate-400">To:</span>
             <div className="w-32">
               <DateInput
                 value={toDate}
@@ -174,7 +174,7 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
                   setDateRange('custom');
                   setToDate(val);
                 }}
-                className="bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 border-none px-0 py-0 shadow-none focus:ring-0"
+                className="bg-transparent text-xs font-semibold text-black dark:text-slate-200 border-none px-0 py-0 shadow-none focus:ring-0"
               />
             </div>
           </div>
@@ -195,8 +195,8 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
                 aria-pressed={dateRange === key}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
                   dateRange === key
-                    ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
-                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50'
+                    ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
+                    : 'bg-white dark:bg-slate-800 text-black dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50'
                 }`}
               >
                 {labels[key]}
@@ -214,11 +214,11 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
             className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm flex flex-col justify-between"
           >
             <div className="mb-2">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{card.title}</span>
+              <span className="text-xs font-semibold text-black dark:text-slate-400">{card.title}</span>
             </div>
             <div>
-              <div className="text-xl font-extrabold text-slate-900 dark:text-white">{card.value}</div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 font-medium">{card.subtitle}</div>
+              <div className="text-xl font-extrabold text-black dark:text-white">{card.value}</div>
+              <div className="text-[11px] text-black dark:text-slate-400 mt-1 font-medium">{card.subtitle}</div>
             </div>
           </div>
         ))}
@@ -228,35 +228,35 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Cashflow & Collections */}
         <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm space-y-4">
-          <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+          <h2 className="font-bold text-sm text-black dark:text-slate-100">
             Cashflow & Collections
           </h2>
 
           <div className="space-y-3 text-xs">
             <div className="flex justify-between items-center p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
-              <span className="text-slate-600 dark:text-slate-400">Total Customer Collections:</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200 text-sm">
+              <span className="text-black dark:text-slate-400">Total Customer Collections:</span>
+              <span className="font-bold text-black dark:text-slate-200 text-sm">
                 {formatIndianCurrency(metrics?.totalPaymentsReceived || 0)}
               </span>
             </div>
 
             <div className="flex justify-between items-center p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
-              <span className="text-slate-600 dark:text-slate-400">Payments Disbursed to Suppliers:</span>
-              <span className="font-bold text-slate-800 dark:text-slate-200 text-sm">
+              <span className="text-black dark:text-slate-400">Payments Disbursed to Suppliers:</span>
+              <span className="font-bold text-black dark:text-slate-200 text-sm">
                 {formatIndianCurrency(metrics?.totalSupplierPayments || 0)}
               </span>
             </div>
 
             <div className="flex justify-between items-center p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
-              <span className="text-slate-600 dark:text-slate-400">Paid Invoices Volume:</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
+              <span className="text-black dark:text-slate-400">Paid Invoices Volume:</span>
+              <span className="font-semibold text-black dark:text-slate-200">
                 {formatIndianCurrency(metrics?.paidInvoicesAmount || 0)}
               </span>
             </div>
 
             <div className="flex justify-between items-center p-2.5 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
-              <span className="text-slate-600 dark:text-slate-400">Total Active Quotations:</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
+              <span className="text-black dark:text-slate-400">Total Active Quotations:</span>
+              <span className="font-semibold text-black dark:text-slate-200">
                 {metrics?.totalQuotationsCount || 0} Active Offers
               </span>
             </div>
@@ -266,17 +266,17 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
         {/* Monthly Performance Visualizer */}
         <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+            <h2 className="font-bold text-sm text-black dark:text-slate-100">
               Financial Year Monthly Trajectory (FY {getIndianFinancialYear()})
             </h2>
             <div className="flex items-center space-x-3 text-xs">
               <span className="flex items-center space-x-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-                <span className="text-slate-600 dark:text-slate-400 font-medium">Sales</span>
+                <span className="text-black dark:text-slate-400 font-medium">Sales</span>
               </span>
               <span className="flex items-center space-x-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block" />
-                <span className="text-slate-600 dark:text-slate-400 font-medium">Purchases</span>
+                <span className="text-black dark:text-slate-400 font-medium">Purchases</span>
               </span>
             </div>
           </div>
@@ -316,7 +316,7 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
                       title={`${m.month} Purchases: ${formatIndianCurrency(purchasesVal)}`}
                     />
                   </div>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-semibold">
+                  <span className="text-[10px] text-black dark:text-slate-400 mt-1 font-semibold">
                     {m.month}
                   </span>
                 </div>
@@ -324,7 +324,7 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
             })}
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-500 pt-3">
+          <div className="flex items-center justify-between text-xs text-black pt-3">
             <span>
               {fromDate || toDate
                 ? `Showing: ${fromDate || 'Start'} to ${toDate || 'Latest'}`
@@ -333,7 +333,7 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
             </span>
             <button
               onClick={() => onNavigate('reports')}
-              className="text-slate-800 dark:text-slate-200 font-bold hover:text-slate-900 dark:hover:text-white"
+              className="text-black dark:text-slate-200 font-bold hover:text-black dark:hover:text-white"
             >
               View Full GST &amp; Business Reports
             </button>

@@ -400,7 +400,7 @@ export const App: React.FC = () => {
   }
 
   return (
-    <div className={`h-screen w-screen flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 ${isDarkMode ? 'dark' : ''}`}>
+    <div className={`h-screen w-screen flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 text-black dark:text-slate-100 ${isDarkMode ? 'dark' : ''}`}>
       {/* Top Navbar */}
       <Navbar
         company={activeCompany}
@@ -424,13 +424,13 @@ export const App: React.FC = () => {
 
       {/* Top Critical Status Banners */}
       {dbMode?.type === 'postgres' && !dbMode?.connected && (
-        <div className="bg-amber-500 text-slate-950 px-4 py-2 text-xs font-bold flex items-center justify-between shadow-sm z-50">
+        <div className="bg-amber-500 text-black px-4 py-2 text-xs font-bold flex items-center justify-between shadow-sm z-50">
           <div className="flex items-center space-x-2">
             <span>Local LAN PostgreSQL Server Unreachable. The software can automatically fall back to SQLite WAL mode to continue working offline.</span>
           </div>
           <button
             onClick={() => api.autoSyncDatabaseMode('STANDALONE').then(checkSystemStatus)}
-            className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 px-3 py-1 rounded text-xs font-semibold ml-4 shadow-xs"
+            className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 px-3 py-1 rounded text-xs font-semibold ml-4 shadow-xs"
           >
             Auto-Switch to SQLite
           </button>
@@ -458,24 +458,24 @@ export const App: React.FC = () => {
               <BackupRestoreView />
             ) : savedServerIp ? (
               <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center">
-                <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
+                <h2 className="text-xl font-bold text-black dark:text-slate-100">
                   Connecting to Server at {savedServerIp}...
                 </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-2">
+                <p className="text-sm text-black dark:text-slate-400 max-w-md mt-2">
                   Staff Mode is active. Your computer is automatically connecting to the Main Office Server. Invoices and business data will open as soon as the connection is ready.
                 </p>
                 <div className="mt-5 flex items-center space-x-3">
                   <button
                     type="button"
                     onClick={() => syncLiveLanData()}
-                    className="inline-flex items-center space-x-2 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                    className="inline-flex items-center space-x-2 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                   >
                     <span>Retry Connection</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsConfigModalOpen(true)}
-                    className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline cursor-pointer"
+                    className="text-xs text-black hover:text-black dark:hover:text-slate-300 underline cursor-pointer"
                   >
                     Change Server IP
                   </button>
@@ -483,14 +483,14 @@ export const App: React.FC = () => {
               </div>
             ) : (
               <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center">
-                <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">No Business Profile Selected</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-2">
+                <h2 className="text-xl font-bold text-black dark:text-slate-100">No Business Profile Selected</h2>
+                <p className="text-sm text-black dark:text-slate-400 max-w-md mt-2">
                   Create your company profile to start managing GST invoices, quotations, purchases, warehouses, payments, and print templates.
                 </p>
                 <button
                   type="button"
                   onClick={() => setIsCompanyModalOpen(true)}
-                  className="mt-5 inline-flex items-center space-x-2 px-5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-sm font-semibold shadow-xs transition-colors"
+                  className="mt-5 inline-flex items-center space-x-2 px-5 py-2.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-sm font-semibold shadow-xs transition-colors"
                 >
                   <span>Create or Select Company Profile</span>
                 </button>

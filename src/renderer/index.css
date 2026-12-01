@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html:not(.dark) body {
+  color: #000000;
+}
+
 /* Ensure full-viewport fixed overlays never inherit sibling margins from space-y-* / space-x-* parents */
 .fixed.inset-0 {
   margin: 0 !important;

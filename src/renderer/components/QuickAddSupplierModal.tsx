@@ -145,13 +145,13 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
           <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-800/80">
             <div>
               <div>
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white flex items-center space-x-2">
+                <h3 className="font-bold text-sm text-black dark:text-white flex items-center space-x-2">
                   <span>Quick Add New Supplier</span>
-                  <span className="text-[10px] font-normal px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+                  <span className="text-[10px] font-normal px-2 py-0.5 rounded-full bg-slate-50 dark:bg-brand-900/40 text-black dark:text-brand-300 border border-slate-200 dark:border-brand-800">
                     Auto-Selects on Save
                   </span>
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] text-black dark:text-slate-400">
                   Quickly register a vendor to continue recording your purchase bill
                 </p>
               </div>
@@ -159,7 +159,7 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
             <button
               onClick={onClose}
               disabled={loading}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+              className="p-1.5 rounded-lg text-black hover:text-black dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -168,22 +168,21 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
           {/* Form */}
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
             {error && (
-              <div className="p-3 bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-700 dark:text-rose-300 text-xs flex items-center space-x-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div className="p-3 bg-slate-50 dark:bg-rose-900/20 border border-slate-200 dark:border-rose-800 rounded-xl text-black dark:text-rose-300 text-xs flex items-center space-x-2">
                 <span>{error}</span>
               </div>
             )}
 
             {/* Basic Information */}
             <div className="space-y-3">
-              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
+              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-black dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
                 <span>Vendor Details</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="font-semibold text-black dark:text-slate-300">
                       Supplier / Business Name *
                     </label>
                   </div>
@@ -193,14 +192,14 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
                     placeholder="e.g. Acer India Pvt Ltd"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                     autoFocus
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="font-semibold text-black dark:text-slate-300">
                       Trading / Legal Name (Optional)
                     </label>
                   </div>
@@ -209,7 +208,7 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
                     placeholder="Trade name if different"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
@@ -217,46 +216,44 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Contact Person</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Contact Person</label>
                   </div>
                   <input
                     type="text"
                     placeholder="e.g. Sales Manager"
                     value={contactPerson}
                     onChange={(e) => setContactPerson(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Mobile / Phone *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Mobile / Phone *</label>
                   </div>
                   <div className="relative">
-                    <Phone className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
                     <input
                       type="text"
                       required
                       placeholder="10-digit mobile"
                       value={mobile}
                       onChange={(e) => setMobile(e.target.value)}
-                      className="w-full h-9 pl-8 pr-3 border border-slate-300 dark:border-slate-600 rounded-lg text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full h-9 px-3 pr-3 border border-slate-300 dark:border-slate-600 rounded-lg text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                     />
                   </div>
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Email Address</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Email Address</label>
                   </div>
                   <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
                     <input
                       type="email"
                       placeholder="vendor@company.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full h-9 pl-8 pr-3 border border-slate-300 dark:border-slate-600 rounded-lg text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full h-9 px-3 pr-3 border border-slate-300 dark:border-slate-600 rounded-lg text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                     />
                   </div>
                 </div>
@@ -265,14 +262,14 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
 
             {/* Tax & GST Information */}
             <div className="space-y-3 pt-2">
-              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
+              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-black dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
                 <span>Tax & GST Details</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="font-semibold text-black dark:text-slate-300">
                       GST Number (15 Digits)
                     </label>
                   </div>
@@ -282,12 +279,12 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
                     placeholder="e.g. 36AABCU9603R1ZM (Auto-detects State)"
                     value={gstin}
                     onChange={(e) => handleGstinChange(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-mono uppercase font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white font-mono uppercase font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">PAN Number</label>
+                    <label className="font-semibold text-black dark:text-slate-300">PAN Number</label>
                   </div>
                   <input
                     type="text"
@@ -295,7 +292,7 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
                     placeholder="Auto-extracted or PAN"
                     value={pan}
                     onChange={(e) => setPan(e.target.value.toUpperCase())}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
@@ -303,14 +300,14 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
 
             {/* Address & State */}
             <div className="space-y-3 pt-2">
-              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
+              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-black dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
                 <span>Address & Location</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">State *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">State *</label>
                   </div>
                   <SearchableSelect
                     options={stateOptions}
@@ -322,20 +319,20 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
 
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">City</label>
+                    <label className="font-semibold text-black dark:text-slate-300">City</label>
                   </div>
                   <input
                     type="text"
                     placeholder="City name"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">PIN Code</label>
+                    <label className="font-semibold text-black dark:text-slate-300">PIN Code</label>
                   </div>
                   <input
                     type="text"
@@ -343,35 +340,35 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
                     placeholder="6-digit PIN"
                     value={pinCode}
                     onChange={(e) => setPinCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between h-6 mb-1.5">
-                  <label className="font-semibold text-slate-700 dark:text-slate-300">Office / Warehouse Address</label>
+                  <label className="font-semibold text-black dark:text-slate-300">Office / Warehouse Address</label>
                 </div>
                 <textarea
                   rows={2}
                   placeholder="Plot/Door No, Street, Landmark..."
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full border border-slate-300 dark:border-slate-600 rounded-lg p-2.5 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+                  className="w-full border border-slate-300 dark:border-slate-600 rounded-lg p-2.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
                 />
               </div>
             </div>
 
             {/* Payment Terms & Bank Details */}
             <div className="space-y-3 pt-2">
-              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
+              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-black dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
                 <span>Payment Terms & Bank Details</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Credit Days</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Credit Days</label>
                   </div>
                   <input
                     type="number"
@@ -380,31 +377,31 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
                     placeholder="e.g. 30"
                     value={paymentTermsDays || ''}
                     onChange={(e) => setPaymentTermsDays(Number(e.target.value) || 0)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Bank Name</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Bank Name</label>
                   </div>
                   <input
                     type="text"
                     placeholder="e.g. HDFC Bank"
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Account Number</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Account Number</label>
                   </div>
                   <input
                     type="text"
                     placeholder="Account Number"
                     value={bankAccountNo}
                     onChange={(e) => setBankAccountNo(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
@@ -412,7 +409,7 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">IFSC Code</label>
+                    <label className="font-semibold text-black dark:text-slate-300">IFSC Code</label>
                   </div>
                   <input
                     type="text"
@@ -420,31 +417,31 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
                     placeholder="e.g. HDFC0001234"
                     value={bankIfsc}
                     onChange={(e) => setBankIfsc(e.target.value.toUpperCase())}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Branch Name</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Branch Name</label>
                   </div>
                   <input
                     type="text"
                     placeholder="e.g. Banjara Hills"
                     value={bankBranch}
                     onChange={(e) => setBankBranch(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">UPI ID / VPA</label>
+                    <label className="font-semibold text-black dark:text-slate-300">UPI ID / VPA</label>
                   </div>
                   <input
                     type="text"
                     placeholder="vendor@okhdfcbank"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
@@ -456,14 +453,14 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={loading}
-                className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
+                className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-xl text-black dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="px-5 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold rounded-xl shadow-xs flex items-center space-x-1.5 disabled:opacity-50 transition cursor-pointer"
+                className="px-5 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 font-semibold rounded-xl shadow-xs flex items-center space-x-1.5 disabled:opacity-50 transition cursor-pointer"
               >
                 {loading ? (
                   <>

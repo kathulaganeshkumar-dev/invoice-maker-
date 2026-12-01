@@ -161,36 +161,36 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
   const getModuleBadge = (mod: string) => {
     switch (mod) {
       case 'INVOICE':
-        return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+        return 'text-black dark:text-emerald-400';
       case 'QUOTATION':
-        return 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300 border-sky-200 dark:border-sky-800';
+        return 'text-black dark:text-sky-400';
       case 'PAYMENT':
-        return 'bg-purple-50 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300 border-purple-200 dark:border-purple-800';
+        return 'text-black dark:text-purple-400';
       case 'PURCHASE':
-        return 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+        return 'text-black dark:text-amber-400';
       default:
-        return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+        return 'text-black dark:text-slate-300';
     }
   };
 
   const getActionBadge = (action: string) => {
     switch (action) {
       case 'CREATE':
-        return 'bg-emerald-100/70 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200';
+        return 'text-black dark:text-emerald-400';
       case 'FINALIZE':
-        return 'bg-teal-100/70 text-teal-800 dark:bg-teal-900/60 dark:text-teal-200';
+        return 'text-black dark:text-teal-400';
       case 'CONVERT':
-        return 'bg-blue-100/70 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200';
+        return 'text-black dark:text-blue-400';
       case 'PAYMENT':
-        return 'bg-indigo-100/70 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200';
+        return 'text-black dark:text-indigo-400';
       case 'UPDATE_CREATOR':
-        return 'bg-sky-100/70 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200';
+        return 'text-black dark:text-sky-400';
       case 'CANCEL':
-        return 'bg-amber-100/70 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200';
+        return 'text-black dark:text-amber-400';
       case 'DELETE':
-        return 'bg-rose-100/70 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200';
+        return 'text-black dark:text-rose-400';
       default:
-        return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+        return 'text-black dark:text-slate-300';
     }
   };
 
@@ -199,10 +199,10 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
       {/* Top Banner / Header */}
       <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-white tracking-tight">
             Software Activity &amp; Audit Trail
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5">
             Real-time audit log of all staff operations, document creations, and transactions across every workstation.
           </p>
         </div>
@@ -212,66 +212,66 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Invoices Created Today */}
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="text-xs font-bold text-black dark:text-slate-400 uppercase tracking-wider">
             Invoices Created Today
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            <span className="text-2xl font-extrabold text-black dark:text-white">
               {summary ? summary.invoices_today_count : 0}
             </span>
-            <span className="text-xs font-bold font-mono text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-bold font-mono text-black dark:text-slate-300">
               {summary ? formatIndianCurrency(summary.invoices_today_total) : '₹ 0.00'}
             </span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">Total sales billed today</div>
+          <div className="mt-1 text-[11px] text-black">Total sales billed today</div>
         </div>
 
         {/* Card 2: Quotations Prepared Today */}
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="text-xs font-bold text-black dark:text-slate-400 uppercase tracking-wider">
             Quotations Prepared
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            <span className="text-2xl font-extrabold text-black dark:text-white">
               {summary ? summary.quotations_today_count : 0}
             </span>
-            <span className="text-xs font-bold font-mono text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-bold font-mono text-black dark:text-slate-300">
               {summary ? formatIndianCurrency(summary.quotations_today_total) : '₹ 0.00'}
             </span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">Price estimates issued today</div>
+          <div className="mt-1 text-[11px] text-black">Price estimates issued today</div>
         </div>
 
         {/* Card 3: Payments Recorded Today */}
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="text-xs font-bold text-black dark:text-slate-400 uppercase tracking-wider">
             Payments Recorded
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            <span className="text-2xl font-extrabold text-black dark:text-white">
               {summary ? summary.payments_today_count : 0}
             </span>
-            <span className="text-xs font-bold font-mono text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-bold font-mono text-black dark:text-slate-300">
               {summary ? formatIndianCurrency(summary.payments_today_total) : '₹ 0.00'}
             </span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">Total cash / bank receipts</div>
+          <div className="mt-1 text-[11px] text-black">Total cash / bank receipts</div>
         </div>
 
         {/* Card 4: Active Staff Members */}
         <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+          <div className="text-xs font-bold text-black dark:text-slate-400 uppercase tracking-wider">
             Staff Active Today
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            <span className="text-2xl font-extrabold text-black dark:text-white">
               {summary ? summary.active_staff_count : 0}
             </span>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold text-black dark:text-slate-400">
               {summary ? `${summary.total_today} total actions` : '0 actions'}
             </span>
           </div>
-          <div className="mt-1 text-[11px] text-slate-400 truncate">
+          <div className="mt-1 text-[11px] text-black truncate">
             {summary && summary.staff_breakdown && summary.staff_breakdown.length > 0
               ? summary.staff_breakdown.map((s) => s.staff_name).join(', ')
               : 'Waiting for staff operations...'}
@@ -284,25 +284,25 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
         <div className="flex flex-wrap items-center gap-3">
           {/* Search Box */}
           <div className="relative flex-1 min-w-[240px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-black absolute left-3 top-2.5" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by invoice #, quotation #, customer, staff name..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs font-semibold border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full pl-9 pr-3 py-1.5 text-xs font-semibold border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-black dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
 
           {/* Staff Member Filter */}
           <div className="flex items-center space-x-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+            <label className="text-xs font-bold text-black dark:text-slate-400">
               Staff:
             </label>
             <select
               value={selectedStaff}
               onChange={(e) => setSelectedStaff(e.target.value)}
-              className="text-xs font-semibold px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="text-xs font-semibold px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="ALL">All Staff Members &amp; Owner</option>
               {availableStaffNames.map((name) => (
@@ -315,13 +315,13 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
 
           {/* Module Filter */}
           <div className="flex items-center space-x-1.5">
-            <label className="text-xs font-bold text-slate-600 dark:text-slate-400">
+            <label className="text-xs font-bold text-black dark:text-slate-400">
               Module:
             </label>
             <select
               value={selectedModule}
               onChange={(e) => setSelectedModule(e.target.value)}
-              className="text-xs font-semibold px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="text-xs font-semibold px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               <option value="ALL">All Modules</option>
               <option value="INVOICE">Invoices</option>
@@ -344,8 +344,8 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
                 }}
                 className={`px-2.5 py-1 text-xs font-bold rounded-md capitalize transition-colors cursor-pointer ${
                   dateRangePreset === preset && !customStartDate && !customEndDate
-                    ? 'bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-400 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-white dark:bg-slate-700 text-black dark:text-brand-400 shadow-xs'
+                    : 'text-black dark:text-slate-400 hover:text-black dark:hover:text-slate-200'
                 }`}
               >
                 {preset}
@@ -355,22 +355,22 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
         </div>
 
         {/* Custom Date Range Row */}
-        <div className="flex items-center space-x-3 text-xs text-slate-500 pt-1 border-t border-slate-100 dark:border-slate-800">
-          <span className="font-semibold text-slate-600 dark:text-slate-400">
+        <div className="flex items-center space-x-3 text-xs text-black pt-1 border-t border-slate-100 dark:border-slate-800">
+          <span className="font-semibold text-black dark:text-slate-400">
             Custom Dates:
           </span>
           <input
             type="date"
             value={customStartDate}
             onChange={(e) => setCustomStartDate(e.target.value)}
-            className="px-2 py-1 text-xs border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+            className="px-2 py-1 text-xs border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-black dark:text-slate-100"
           />
           <span>to</span>
           <input
             type="date"
             value={customEndDate}
             onChange={(e) => setCustomEndDate(e.target.value)}
-            className="px-2 py-1 text-xs border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+            className="px-2 py-1 text-xs border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 text-black dark:text-slate-100"
           />
           {(customStartDate || customEndDate) && (
             <button
@@ -380,13 +380,13 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
                 setCustomEndDate('');
                 setDateRangePreset('today');
               }}
-              className="text-xs text-rose-600 hover:underline cursor-pointer"
+              className="text-xs text-black hover:underline cursor-pointer"
             >
               Clear Custom Range
             </button>
           )}
-          <span className="ml-auto text-[11px] text-slate-400">
-            Showing <strong className="text-slate-700 dark:text-slate-200">{items.length}</strong> activity records
+          <span className="ml-auto text-[11px] text-black">
+            Showing <strong className="text-black dark:text-slate-200">{items.length}</strong> activity records
           </span>
         </div>
       </div>
@@ -395,23 +395,22 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
       <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
         {loading ? (
           <div className="p-12 text-center space-y-3">
-            <RefreshCw className="w-6 h-6 animate-spin text-brand-600 mx-auto" />
-            <div className="text-xs font-semibold text-slate-500">Loading activity trail...</div>
+            <RefreshCw className="w-6 h-6 animate-spin text-black mx-auto" />
+            <div className="text-xs font-semibold text-black">Loading activity trail...</div>
           </div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center space-y-2">
-            <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mx-auto">
-              <Activity className="w-6 h-6" />
+            <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-black mx-auto">
             </div>
-            <div className="text-sm font-bold text-slate-700 dark:text-slate-300">No activity records found</div>
-            <div className="text-xs text-slate-400 max-w-sm mx-auto">
+            <div className="text-sm font-bold text-black dark:text-slate-300">No activity records found</div>
+            <div className="text-xs text-black max-w-sm mx-auto">
               No staff or system activity matches your current filters. Try selecting &quot;All Staff&quot; or expanding the date range.
             </div>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
+              <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[11px]">
                 <tr>
                   <th className="py-3 px-4 whitespace-nowrap">Date &amp; Time</th>
                   <th className="py-3 px-4 whitespace-nowrap">Staff Member</th>
@@ -430,55 +429,55 @@ export const ActivityView: React.FC<Props> = ({ companyId }) => {
                   >
                     {/* Timestamp */}
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">
-                        {item.date} <span className="text-slate-400 font-normal">at</span>{' '}
-                        <span className="font-mono text-[11px] text-slate-700 dark:text-slate-300">{item.time}</span>
+                      <div className="font-semibold text-black dark:text-slate-100">
+                        {item.date} <span className="text-black font-normal">at</span>{' '}
+                        <span className="font-mono text-[11px] text-black dark:text-slate-300">{item.time}</span>
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
+                      <div className="text-[10px] text-black mt-0.5">
                         {getRelativeTime(item.timestamp)}
                       </div>
                     </td>
 
                     {/* Staff Member */}
-                    <td className="py-3 px-4 whitespace-nowrap font-semibold text-slate-800 dark:text-slate-200">
+                    <td className="py-3 px-4 whitespace-nowrap font-semibold text-black dark:text-slate-200">
                       {item.staff_name}
                     </td>
 
                     {/* Module & Action */}
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <div className="flex items-center space-x-1.5">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                      <div className="flex items-center space-x-2">
+                        <span className="inline-flex items-center text-[10px] font-bold text-black dark:text-slate-200">
                           {item.module}
                         </span>
-                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-50 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        <span className="inline-flex items-center text-[10px] font-semibold text-black dark:text-slate-400">
                           {item.action}
                         </span>
                       </div>
                     </td>
 
                     {/* Document Number */}
-                    <td className="py-3 px-4 whitespace-nowrap font-bold text-slate-800 dark:text-slate-200 font-mono">
+                    <td className="py-3 px-4 whitespace-nowrap font-bold text-black dark:text-slate-200 font-mono">
                       {item.document_number || '—'}
                     </td>
 
                     {/* Party Name */}
-                    <td className="py-3 px-4 text-slate-800 dark:text-slate-200 font-medium max-w-[200px] truncate">
+                    <td className="py-3 px-4 text-black dark:text-slate-200 font-medium max-w-[200px] truncate">
                       {item.party_name || '—'}
                     </td>
 
                     {/* Financial Amount */}
                     <td className="py-3 px-4 text-right whitespace-nowrap font-mono font-bold">
                       {item.amount !== undefined && item.amount !== null && item.amount !== '' ? (
-                        <span className="text-slate-900 dark:text-white">
+                        <span className="text-black dark:text-white">
                           {formatIndianCurrency(item.amount)}
                         </span>
                       ) : (
-                        <span className="text-slate-300 dark:text-slate-600">—</span>
+                        <span className="text-black dark:text-slate-600">—</span>
                       )}
                     </td>
 
                     {/* Details */}
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-300 text-[11px] max-w-[340px]">
+                    <td className="py-3 px-4 text-black dark:text-slate-300 text-[11px] max-w-[340px]">
                       <div className="leading-snug">
                         {(item.details || '').replace(
                           /\s*•\s*Archived on Host:\s*.+$/i,

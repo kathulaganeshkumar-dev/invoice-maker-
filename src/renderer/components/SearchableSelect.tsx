@@ -330,7 +330,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         }`}
       >
         {showSearchIcon && (
-          <div className="pl-2.5 text-slate-400 dark:text-slate-500 pointer-events-none">
+          <div className="pl-2.5 text-black dark:text-slate-500 pointer-events-none">
             <Search className="w-3.5 h-3.5" />
           </div>
         )}
@@ -349,18 +349,18 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
-          className={`w-full h-full bg-transparent text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 outline-none ${rightPadding} ${sizeClasses[size]}`}
+          className={`w-full h-full bg-transparent text-black dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 outline-none ${rightPadding} ${sizeClasses[size]}`}
         />
 
         {/* Right side / other side: Code badge and action icons */}
         <div className="absolute right-1.5 flex items-center space-x-1.5">
           {activeCode && (
-            <span className="text-xs font-mono font-bold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 select-none shadow-xs pointer-events-none">
+            <span className="text-xs font-mono font-bold text-black dark:text-slate-200 select-none pointer-events-none">
               {activeCode}
             </span>
           )}
           {activeBadge && (
-            <span className="text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 pointer-events-none">
+            <span className="text-[10px] font-semibold text-black dark:text-emerald-400 pointer-events-none">
               {activeBadge}
             </span>
           )}
@@ -370,7 +370,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               type="button"
               tabIndex={-1}
               onClick={handleClear}
-              className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded hover:bg-slate-100 dark:hover:bg-slate-600"
+              className="p-1 text-black hover:text-black dark:hover:text-slate-300 rounded hover:bg-slate-100 dark:hover:bg-slate-600"
               title="Clear selection"
             >
               <X className="w-3.5 h-3.5" />
@@ -381,8 +381,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             type="button"
             tabIndex={-1}
             onClick={toggleDropdown}
-            className={`p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 rounded transition-transform duration-200 ${
-              isOpen ? 'rotate-180 text-brand-600' : ''
+            className={`p-1 text-black hover:text-black dark:hover:text-slate-300 rounded transition-transform duration-200 ${
+              isOpen ? 'rotate-180 text-black' : ''
             }`}
           >
             <ChevronDown className="w-4 h-4" />
@@ -406,15 +406,15 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   setIsOpen(false);
                   setHasTyped(false);
                 }}
-                className="px-3.5 py-2.5 text-xs text-brand-700 dark:text-brand-300 bg-brand-50/40 dark:bg-brand-950/30 hover:bg-brand-50 cursor-pointer flex items-center justify-between"
+                className="px-3.5 py-2.5 text-xs text-black dark:text-brand-300 bg-slate-50 dark:bg-brand-950/30 hover:bg-slate-100 cursor-pointer flex items-center justify-between"
               >
                 <span>
                   Use custom item: <strong className="font-semibold">"{searchQuery.trim()}"</strong>
                 </span>
-                <span className="text-[10px] text-slate-400">Enter</span>
+                <span className="text-[10px] text-black">Enter</span>
               </div>
             ) : (
-              <div className="px-3.5 py-3 text-xs text-slate-400 dark:text-slate-500 text-center italic">
+              <div className="px-3.5 py-3 text-xs text-black dark:text-slate-500 text-center italic">
                 {emptyMessage}
               </div>
             )
@@ -433,8 +433,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                     onMouseEnter={() => setHighlightedIndex(index)}
                     className={`px-3 py-2 text-xs font-semibold cursor-pointer flex items-center justify-between transition-colors ${
                       isHighlighted
-                        ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                        : 'bg-slate-50/70 text-brand-600 dark:bg-slate-700/50 dark:text-brand-400 hover:bg-brand-50'
+                        ? 'bg-slate-50 text-black dark:bg-brand-950/60 dark:text-brand-300'
+                        : 'bg-slate-50/70 text-black dark:bg-slate-700/50 dark:text-brand-400 hover:bg-slate-100'
                     }`}
                   >
                     <div className="flex items-center space-x-2">
@@ -442,7 +442,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                       <span>{opt.label}</span>
                     </div>
                     {opt.badge && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-900 text-brand-700 dark:text-brand-300">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-brand-900 text-black dark:text-brand-300">
                         {opt.badge}
                       </span>
                     )}
@@ -459,17 +459,17 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   onMouseEnter={() => setHighlightedIndex(index)}
                   className={`px-3 py-2 text-xs sm:text-sm cursor-pointer flex items-center justify-between transition-colors ${
                     isHighlighted
-                      ? 'bg-sky-50 dark:bg-sky-950/50 text-brand-900 dark:text-sky-200 font-medium'
+                      ? 'bg-slate-50 dark:bg-sky-950/50 text-black dark:text-sky-200 font-medium'
                       : isSelected
-                      ? 'bg-brand-50/50 dark:bg-brand-950/30 text-brand-700 dark:text-brand-300 font-medium'
-                      : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60'
+                      ? 'bg-slate-50 dark:bg-brand-950/30 text-black dark:text-brand-300 font-medium'
+                      : 'text-black dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                   }`}
                 >
                   <div className="flex items-center space-x-2 truncate">
                     {opt.icon}
                     <span className="truncate">{opt.label}</span>
                     {opt.sublabel && (
-                      <span className="text-xs text-slate-400 dark:text-slate-400 truncate">
+                      <span className="text-xs text-black dark:text-slate-400 truncate">
                         • {opt.sublabel}
                       </span>
                     )}
@@ -477,17 +477,17 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
                   <div className="flex items-center space-x-2 ml-2 shrink-0">
                     {opt.code && (
-                      <span className="text-xs font-mono font-bold bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-2 py-0.5 rounded border border-slate-300 dark:border-slate-600 shadow-xs">
+                      <span className="text-xs font-mono font-bold text-black dark:text-slate-200">
                         {opt.code}
                       </span>
                     )}
                     {opt.badge && (
-                      <span className="text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                      <span className="text-[10px] font-semibold text-black dark:text-emerald-400">
                         {opt.badge}
                       </span>
                     )}
                     {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 stroke-[2.5]" />
+                      <Check className="w-3.5 h-3.5 text-black dark:text-brand-400 stroke-[2.5]" />
                     )}
                   </div>
                 </div>

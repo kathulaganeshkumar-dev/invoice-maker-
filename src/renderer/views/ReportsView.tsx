@@ -169,19 +169,19 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
   const companyInfo = gstr1Report?.company || gstr3bReport?.company || gstr2Report?.company;
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 max-w-[1600px] mx-auto text-slate-800 dark:text-slate-100">
+    <div className="p-4 sm:p-6 space-y-4 max-w-[1600px] mx-auto text-black dark:text-slate-100">
       {/* Top Banner: Tally Prime Style Header */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-black dark:text-white flex items-center gap-2">
             GST Returns &amp; Tax Intelligence
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-3">
-            <span className="font-semibold text-slate-700 dark:text-slate-300">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-3">
+            <span className="font-semibold text-black dark:text-slate-300">
               {companyInfo?.name || 'Selected Company'}
             </span>
             <span>•</span>
-            <span>GSTIN: <strong className="font-mono text-slate-800 dark:text-slate-200">{companyInfo?.gstin || 'Unregistered / Not Provided'}</strong></span>
+            <span>GSTIN: <strong className="font-mono text-black dark:text-slate-200">{companyInfo?.gstin || 'Unregistered / Not Provided'}</strong></span>
             <span>•</span>
             <span>State: <strong>{companyInfo?.state || 'Local'} ({companyInfo?.stateCode || '--'})</strong></span>
           </p>
@@ -191,7 +191,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
         <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
           <button
             onClick={handlePrint}
-            className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm text-slate-700 dark:text-slate-300"
+            className="px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm text-black dark:text-slate-300"
             title="Print Summary Return"
           >
             Print
@@ -203,7 +203,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
         {/* Preset Chips */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-slate-500 dark:text-slate-400 font-semibold mr-1">
+          <span className="text-black dark:text-slate-400 font-semibold mr-1">
             Period:
           </span>
           {[
@@ -219,8 +219,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
               onClick={() => setPeriodPreset(chip.id as PeriodPreset)}
               className={`px-2.5 py-1 rounded-md font-semibold text-xs transition-colors ${
                 periodPreset === chip.id
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 shadow-xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                  ? 'bg-white dark:bg-slate-900 text-black dark:text-white border border-slate-300 dark:border-slate-600 shadow-xs'
+                  : 'bg-slate-100 hover:bg-slate-200 text-black dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
               }`}
             >
               {chip.label}
@@ -231,7 +231,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
         {/* Date Pickers */}
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
-            <span className="text-slate-400">From:</span>
+            <span className="text-black">From:</span>
             <input
               type="date"
               value={startDate}
@@ -239,11 +239,11 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                 setStartDate(e.target.value);
                 setPeriodPreset('custom');
               }}
-              className="px-2 py-1 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="px-2 py-1 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-black dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
           <div className="flex items-center gap-1">
-            <span className="text-slate-400">To:</span>
+            <span className="text-black">To:</span>
             <input
               type="date"
               value={endDate}
@@ -251,7 +251,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                 setEndDate(e.target.value);
                 setPeriodPreset('custom');
               }}
-              className="px-2 py-1 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="px-2 py-1 text-xs font-mono rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-black dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500"
             />
           </div>
         </div>
@@ -263,8 +263,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           onClick={() => setReturnType('gstr1')}
           className={`px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all ${
             returnType === 'gstr1'
-              ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white bg-slate-100/70 dark:bg-slate-800/50 rounded-t-lg'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'border-slate-900 dark:border-white text-black dark:text-white bg-slate-100/70 dark:bg-slate-800/50 rounded-t-lg'
+              : 'border-transparent text-black dark:text-slate-400 hover:text-black dark:hover:text-white'
           }`}
         >
           GSTR-1 (Outward Supplies)
@@ -274,8 +274,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           onClick={() => setReturnType('gstr3b')}
           className={`px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all ${
             returnType === 'gstr3b'
-              ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white bg-slate-100/70 dark:bg-slate-800/50 rounded-t-lg'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'border-slate-900 dark:border-white text-black dark:text-white bg-slate-100/70 dark:bg-slate-800/50 rounded-t-lg'
+              : 'border-transparent text-black dark:text-slate-400 hover:text-black dark:hover:text-white'
           }`}
         >
           GSTR-3B (Summary Return &amp; ITC)
@@ -285,8 +285,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           onClick={() => setReturnType('gstr2')}
           className={`px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all ${
             returnType === 'gstr2'
-              ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white bg-slate-100/70 dark:bg-slate-800/50 rounded-t-lg'
-              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'border-slate-900 dark:border-white text-black dark:text-white bg-slate-100/70 dark:bg-slate-800/50 rounded-t-lg'
+              : 'border-transparent text-black dark:text-slate-400 hover:text-black dark:hover:text-white'
           }`}
         >
           GSTR-2 (Inward Purchase ITC)
@@ -295,8 +295,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
 
       {/* Loading state indicator */}
       {loading && (
-        <div className="py-16 text-center text-slate-500 space-y-2">
-          <RefreshCw className="w-8 h-8 mx-auto animate-spin text-slate-900 dark:text-white" />
+        <div className="py-16 text-center text-black space-y-2">
+          <RefreshCw className="w-8 h-8 mx-auto animate-spin text-black dark:text-white" />
           <p className="text-sm font-medium">Computing GST Return vouchers and tax balances...</p>
         </div>
       )}
@@ -307,74 +307,74 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {/* Tally Return Statistics Banner */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="border-r border-slate-200 dark:border-slate-800 pr-3">
-              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Vouchers</div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{gstr1Report.statistics?.totalVouchers || 0}</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Recorded in the period</div>
+              <div className="text-[11px] font-semibold text-black dark:text-slate-400 uppercase tracking-wider">Total Vouchers</div>
+              <div className="text-2xl font-black text-black dark:text-white mt-0.5">{gstr1Report.statistics?.totalVouchers || 0}</div>
+              <div className="text-[10px] text-black dark:text-slate-400 mt-0.5">Recorded in the period</div>
             </div>
 
             <div className="border-r border-slate-200 dark:border-slate-800 pr-3">
-              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <div className="text-[11px] font-semibold text-black dark:text-slate-400 uppercase tracking-wider">
                 Included in Return
               </div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{gstr1Report.statistics?.includedInReturn || 0}</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Finalized tax invoices</div>
+              <div className="text-2xl font-black text-black dark:text-white mt-0.5">{gstr1Report.statistics?.includedInReturn || 0}</div>
+              <div className="text-[10px] text-black dark:text-slate-400 mt-0.5">Finalized tax invoices</div>
             </div>
 
             <div className="border-r border-slate-200 dark:border-slate-800 pr-3">
-              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Not Relevant for Return</div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{gstr1Report.statistics?.notRelevantForReturn || 0}</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Cancelled / non-return vouchers</div>
+              <div className="text-[11px] font-semibold text-black dark:text-slate-400 uppercase tracking-wider">Not Relevant for Return</div>
+              <div className="text-2xl font-black text-black dark:text-white mt-0.5">{gstr1Report.statistics?.notRelevantForReturn || 0}</div>
+              <div className="text-[10px] text-black dark:text-slate-400 mt-0.5">Cancelled / non-return vouchers</div>
             </div>
 
             <div>
-              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <div className="text-[11px] font-semibold text-black dark:text-slate-400 uppercase tracking-wider">
                 Incomplete / Mismatch
               </div>
-              <div className="text-2xl font-black text-slate-900 dark:text-white mt-0.5">{gstr1Report.statistics?.mismatchCount || 0}</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">To be resolved / warnings</div>
+              <div className="text-2xl font-black text-black dark:text-white mt-0.5">{gstr1Report.statistics?.mismatchCount || 0}</div>
+              <div className="text-[10px] text-black dark:text-slate-400 mt-0.5">To be resolved / warnings</div>
             </div>
           </div>
 
           {/* Tax Liability Quick Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">Total Taxable Value</div>
-              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
+              <div className="text-[10px] font-bold text-black dark:text-white uppercase tracking-wider truncate">Total Taxable Value</div>
+              <div className="text-sm xl:text-base font-black text-black dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.taxableValue || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">Integrated Tax (IGST)</div>
-              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
+              <div className="text-[10px] font-bold text-black dark:text-white uppercase tracking-wider truncate">Integrated Tax (IGST)</div>
+              <div className="text-sm xl:text-base font-black text-black dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.integratedTax || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">Central Tax (CGST)</div>
-              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
+              <div className="text-[10px] font-bold text-black dark:text-white uppercase tracking-wider truncate">Central Tax (CGST)</div>
+              <div className="text-sm xl:text-base font-black text-black dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.centralTax || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">State / UT Tax (SGST)</div>
-              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
+              <div className="text-[10px] font-bold text-black dark:text-white uppercase tracking-wider truncate">State / UT Tax (SGST)</div>
+              <div className="text-sm xl:text-base font-black text-black dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.stateTax || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">Total Output Tax</div>
-              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
+              <div className="text-[10px] font-bold text-black dark:text-white uppercase tracking-wider truncate">Total Output Tax</div>
+              <div className="text-sm xl:text-base font-black text-black dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.totalTax || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">Total Invoice Value</div>
-              <div className="text-sm xl:text-base font-black text-slate-900 dark:text-white mt-1 font-mono whitespace-nowrap">
+              <div className="text-[10px] font-bold text-black dark:text-white uppercase tracking-wider truncate">Total Invoice Value</div>
+              <div className="text-sm xl:text-base font-black text-black dark:text-white mt-1 font-mono whitespace-nowrap">
                 {formatIndianCurrency(gstr1Report.totals?.totalInvoiceValue || '0.00')}
               </div>
             </div>
@@ -386,8 +386,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
               onClick={() => setGstr1SubTab('summary')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 gstr1SubTab === 'summary'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-black dark:text-white shadow-sm'
+                  : 'text-black dark:text-slate-300 hover:text-black dark:hover:text-white'
               }`}
             >
               Summary Particulars (Tally Prime)
@@ -396,8 +396,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
               onClick={() => setGstr1SubTab('b2b')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 gstr1SubTab === 'b2b'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-black dark:text-white shadow-sm'
+                  : 'text-black dark:text-slate-300 hover:text-black dark:hover:text-white'
               }`}
             >
               B2B Invoices - 4 ({gstr1Report.b2bList?.length || 0})
@@ -406,8 +406,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
               onClick={() => setGstr1SubTab('b2cl')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 gstr1SubTab === 'b2cl'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-black dark:text-white shadow-sm'
+                  : 'text-black dark:text-slate-300 hover:text-black dark:hover:text-white'
               }`}
             >
               B2C Large - 5 ({gstr1Report.b2clList?.length || 0})
@@ -416,8 +416,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
               onClick={() => setGstr1SubTab('b2cs')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 gstr1SubTab === 'b2cs'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-black dark:text-white shadow-sm'
+                  : 'text-black dark:text-slate-300 hover:text-black dark:hover:text-white'
               }`}
             >
               B2C Small - 7 ({gstr1Report.b2csList?.length || 0})
@@ -426,8 +426,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
               onClick={() => setGstr1SubTab('hsn')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 gstr1SubTab === 'hsn'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-black dark:text-white shadow-sm'
+                  : 'text-black dark:text-slate-300 hover:text-black dark:hover:text-white'
               }`}
             >
               HSN / SAC - 12 ({gstr1Report.hsnSummary?.length || 0})
@@ -436,8 +436,8 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
               onClick={() => setGstr1SubTab('docs')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
                 gstr1SubTab === 'docs'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-slate-900 text-black dark:text-white shadow-sm'
+                  : 'text-black dark:text-slate-300 hover:text-black dark:hover:text-white'
               }`}
             >
               Doc Summary - 13
@@ -448,15 +448,15 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {gstr1SubTab === 'summary' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
               <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                   GSTR-1 Particulars (Return Summary Sections)
                 </span>
-                <span className="text-[11px] text-slate-400">Click any row to view drilldown</span>
+                <span className="text-[11px] text-black">Click any row to view drilldown</span>
               </div>
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                  <thead className="bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                     <tr>
                       <th className="py-2.5 px-3">Table No</th>
                       <th className="py-2.5 px-3">Particulars</th>
@@ -483,10 +483,9 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                           else if (sec.tableNo === '13') setGstr1SubTab('docs');
                         }}
                       >
-                        <td className="py-2.5 px-3 font-bold font-mono text-slate-900 dark:text-white">{sec.tableNo}</td>
-                        <td className="py-2.5 px-3 font-medium text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <td className="py-2.5 px-3 font-bold font-mono text-black dark:text-white">{sec.tableNo}</td>
+                        <td className="py-2.5 px-3 font-medium text-black dark:text-white flex items-center gap-1.5">
                           <span>{sec.title}</span>
-                          <ArrowRight className="w-3 h-3 text-slate-300 opacity-0 group-hover:opacity-100" />
                         </td>
                         <td className="py-2.5 px-3 text-center font-bold">{sec.voucherCount}</td>
                         <td className="py-2.5 px-3 text-right font-mono">
@@ -504,17 +503,17 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                         <td className="py-2.5 px-3 text-right font-mono">
                           {sec.cess === '-' ? '-' : formatIndianCurrency(sec.cess)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-white">
                           {sec.totalTax === '-' ? '-' : formatIndianCurrency(sec.totalTax)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-white">
                           {sec.totalInvoiceValue === '-' ? '-' : formatIndianCurrency(sec.totalInvoiceValue)}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                   {/* Totals Footer */}
-                  <tfoot className="bg-slate-100 dark:bg-slate-800 border-t-2 border-slate-300 dark:border-slate-700 font-bold text-slate-900 dark:text-white">
+                  <tfoot className="bg-slate-100 dark:bg-slate-800 border-t-2 border-slate-300 dark:border-slate-700 font-bold text-black dark:text-white">
                     <tr>
                       <td colSpan={2} className="py-3 px-3 uppercase tracking-wider text-[11px]">
                         Total Outward Supplies (Tax Liability)
@@ -525,10 +524,10 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                       <td className="py-3 px-3 text-right font-mono">{formatIndianCurrency(gstr1Report.totals?.centralTax || '0.00')}</td>
                       <td className="py-3 px-3 text-right font-mono">{formatIndianCurrency(gstr1Report.totals?.stateTax || '0.00')}</td>
                       <td className="py-3 px-3 text-right font-mono">{formatIndianCurrency(gstr1Report.totals?.cess || '0.00')}</td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-900 dark:text-white font-black">
+                      <td className="py-3 px-3 text-right font-mono text-black dark:text-white font-black">
                         {formatIndianCurrency(gstr1Report.totals?.totalTax || '0.00')}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-900 dark:text-white font-black">
+                      <td className="py-3 px-3 text-right font-mono text-black dark:text-white font-black">
                         {formatIndianCurrency(gstr1Report.totals?.totalInvoiceValue || '0.00')}
                       </td>
                     </tr>
@@ -542,14 +541,14 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {gstr1SubTab === 'b2b' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
               <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                   Table 4: B2B Invoices (Supplies to Registered Persons)
                 </span>
-                <span className="text-[11px] font-mono text-slate-500">Total Rows: {gstr1Report.b2bList?.length || 0}</span>
+                <span className="text-[11px] font-mono text-black">Total Rows: {gstr1Report.b2bList?.length || 0}</span>
               </div>
               <div className="overflow-x-auto max-h-[600px]">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                     <tr>
                       <th className="py-2.5 px-3">GSTIN of Recipient</th>
                       <th className="py-2.5 px-3">Receiver Name</th>
@@ -568,17 +567,17 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {gstr1Report.b2bList?.length === 0 ? (
                       <tr>
-                        <td colSpan={12} className="py-8 text-center text-slate-400">
+                        <td colSpan={12} className="py-8 text-center text-black">
                           No B2B invoices recorded in this tax period.
                         </td>
                       </tr>
                     ) : (
                       gstr1Report.b2bList?.map((row: any, i: number) => (
                         <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                          <td className="py-2 px-3 font-mono font-bold text-slate-900 dark:text-white">{row.recipientGstin}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-black dark:text-white">{row.recipientGstin}</td>
                           <td className="py-2 px-3 font-medium">{row.recipientName}</td>
                           <td className="py-2 px-3 font-mono font-semibold">{row.invoiceNumber}</td>
-                          <td className="py-2 px-3 text-slate-500">{row.invoiceDate}</td>
+                          <td className="py-2 px-3 text-black">{row.invoiceDate}</td>
                           <td className="py-2 px-3 text-right font-mono font-bold">{formatIndianCurrency(row.invoiceValue)}</td>
                           <td className="py-2 px-3">{row.placeOfSupply}</td>
                           <td className="py-2 px-3 text-center">{row.reverseCharge}</td>
@@ -600,14 +599,14 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {gstr1SubTab === 'b2cl' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
               <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                   Table 5: B2C (Large) Invoices (Inter-State Unregistered &gt; ₹2.5 Lakhs)
                 </span>
-                <span className="text-[11px] font-mono text-slate-500">Total Rows: {gstr1Report.b2clList?.length || 0}</span>
+                <span className="text-[11px] font-mono text-black">Total Rows: {gstr1Report.b2clList?.length || 0}</span>
               </div>
               <div className="overflow-x-auto max-h-[600px]">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                     <tr>
                       <th className="py-2.5 px-3">Invoice Number</th>
                       <th className="py-2.5 px-3">Invoice Date</th>
@@ -621,15 +620,15 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {gstr1Report.b2clList?.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="py-8 text-center text-slate-400">
+                        <td colSpan={7} className="py-8 text-center text-black">
                           No B2C Large invoices (&gt; ₹2.5 Lakhs inter-state) in this period.
                         </td>
                       </tr>
                     ) : (
                       gstr1Report.b2clList?.map((row: any, i: number) => (
                         <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                          <td className="py-2 px-3 font-mono font-bold text-slate-900 dark:text-white">{row.invoiceNumber}</td>
-                          <td className="py-2 px-3 text-slate-500">{row.invoiceDate}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-black dark:text-white">{row.invoiceNumber}</td>
+                          <td className="py-2 px-3 text-black">{row.invoiceDate}</td>
                           <td className="py-2 px-3 text-right font-mono font-bold">{formatIndianCurrency(row.invoiceValue)}</td>
                           <td className="py-2 px-3">{row.placeOfSupply}</td>
                           <td className="py-2 px-3 text-center font-mono">{row.rate}%</td>
@@ -648,14 +647,14 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {gstr1SubTab === 'b2cs' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
               <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                   Table 7: B2C (Small) Invoices (Summarized by Place of Supply &amp; Rate)
                 </span>
-                <span className="text-[11px] font-mono text-slate-500">Total Groups: {gstr1Report.b2csList?.length || 0}</span>
+                <span className="text-[11px] font-mono text-black">Total Groups: {gstr1Report.b2csList?.length || 0}</span>
               </div>
               <div className="overflow-x-auto max-h-[600px]">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                     <tr>
                       <th className="py-2.5 px-3">Place of Supply</th>
                       <th className="py-2.5 px-3 text-center">Tax Rate</th>
@@ -668,7 +667,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {gstr1Report.b2csList?.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-slate-400">
+                        <td colSpan={6} className="py-8 text-center text-black">
                           No B2C Small supplies recorded in this period.
                         </td>
                       </tr>
@@ -694,14 +693,14 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {gstr1SubTab === 'hsn' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
               <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                   Table 12: HSN / SAC Summary of Outward Supplies
                 </span>
-                <span className="text-[11px] font-mono text-slate-500">Total Codes: {gstr1Report.hsnSummary?.length || 0}</span>
+                <span className="text-[11px] font-mono text-black">Total Codes: {gstr1Report.hsnSummary?.length || 0}</span>
               </div>
               <div className="overflow-x-auto max-h-[600px]">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                  <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                     <tr>
                       <th className="py-2.5 px-3">HSN / SAC</th>
                       <th className="py-2.5 px-3">Description</th>
@@ -718,15 +717,15 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {gstr1Report.hsnSummary?.length === 0 ? (
                       <tr>
-                        <td colSpan={10} className="py-8 text-center text-slate-400">
+                        <td colSpan={10} className="py-8 text-center text-black">
                           No HSN items found in this return period.
                         </td>
                       </tr>
                     ) : (
                       gstr1Report.hsnSummary?.map((row: any, i: number) => (
                         <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                          <td className="py-2 px-3 font-mono font-bold text-slate-900 dark:text-white">{row.hsn_sac}</td>
-                          <td className="py-2 px-3 text-slate-600 dark:text-slate-400 max-w-xs truncate">{row.description || '-'}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-black dark:text-white">{row.hsn_sac}</td>
+                          <td className="py-2 px-3 text-black dark:text-slate-400 max-w-xs truncate">{row.description || '-'}</td>
                           <td className="py-2 px-3 font-semibold">{row.uqc}</td>
                           <td className="py-2 px-3 text-right font-medium">{row.total_quantity}</td>
                           <td className="py-2 px-3 text-right font-mono">{formatIndianCurrency(row.total_value)}</td>
@@ -734,7 +733,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                           <td className="py-2 px-3 text-right font-mono">{formatIndianCurrency(row.igst_amount)}</td>
                           <td className="py-2 px-3 text-right font-mono">{formatIndianCurrency(row.cgst_amount)}</td>
                           <td className="py-2 px-3 text-right font-mono">{formatIndianCurrency(row.sgst_amount)}</td>
-                          <td className="py-2 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                          <td className="py-2 px-3 text-right font-mono font-bold text-black dark:text-white">
                             {formatIndianCurrency(row.total_tax)}
                           </td>
                         </tr>
@@ -750,13 +749,13 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {gstr1SubTab === 'docs' && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
               <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800">
-                <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                   Table 13: Documents Issued During the Tax Period
                 </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                  <thead className="bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                     <tr>
                       <th className="py-2.5 px-3">Nature of Document</th>
                       <th className="py-2.5 px-3 font-mono">Sr. No. From</th>
@@ -769,12 +768,12 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {gstr1Report.docSummary?.map((doc: any, i: number) => (
                       <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                        <td className="py-3 px-3 font-bold text-slate-900 dark:text-white">{doc.natureOfDoc}</td>
+                        <td className="py-3 px-3 font-bold text-black dark:text-white">{doc.natureOfDoc}</td>
                         <td className="py-3 px-3 font-mono font-semibold">{doc.srNoFrom}</td>
                         <td className="py-3 px-3 font-mono font-semibold">{doc.srNoTo}</td>
                         <td className="py-3 px-3 text-center font-bold">{doc.totalNumber}</td>
-                        <td className="py-3 px-3 text-center font-semibold text-slate-900 dark:text-white">{doc.cancelled}</td>
-                        <td className="py-3 px-3 text-center font-black text-slate-900 dark:text-white">{doc.netIssued}</td>
+                        <td className="py-3 px-3 text-center font-semibold text-black dark:text-white">{doc.cancelled}</td>
+                        <td className="py-3 px-3 text-center font-black text-black dark:text-white">{doc.netIssued}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -791,21 +790,21 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {/* Net Cash Tax Payable Hero Banner */}
           <div className="bg-white dark:bg-slate-900 rounded-xl p-5 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-black dark:text-slate-400">
                 Payment of Tax / Net Cash Liability
               </span>
-              <h2 className="text-xl sm:text-2xl font-black mt-1 text-slate-900 dark:text-white">
+              <h2 className="text-xl sm:text-2xl font-black mt-1 text-black dark:text-white">
                 Net Tax Payable in Cash (After ITC Offset)
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-black dark:text-slate-400 mt-0.5">
                 Output Tax on Sales minus Eligible Input Tax Credit (ITC) from Purchases
               </p>
             </div>
 
             <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
               <div className="text-right">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total Net Cash Payable</div>
-                <div className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white">
+                <div className="text-[11px] text-black dark:text-slate-400 font-medium">Total Net Cash Payable</div>
+                <div className="text-2xl sm:text-3xl font-black font-mono text-black dark:text-white">
                   {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.netTaxPayableInCash?.total || '0.00')}
                 </div>
               </div>
@@ -815,13 +814,13 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {/* Table: Tax Payable vs ITC Comparison Breakdown */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
             <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                 Tax Liability vs. Input Tax Credit (ITC) Computation
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                <thead className="bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                   <tr>
                     <th className="py-2.5 px-3">Tax Head</th>
                     <th className="py-2.5 px-3 text-right">Outward Tax Payable (A)</th>
@@ -831,38 +830,38 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">Integrated Tax (IGST)</td>
+                    <td className="py-2.5 px-3 font-bold text-black dark:text-white">Integrated Tax (IGST)</td>
                     <td className="py-2.5 px-3 text-right font-mono">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.outwardTaxPayable?.igst || '0.00')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-900 dark:text-white font-semibold">
+                    <td className="py-2.5 px-3 text-right font-mono text-black dark:text-white font-semibold">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.itcAvailable?.igst || '0.00')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-white">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.netTaxPayableInCash?.igst || '0.00')}
                     </td>
                   </tr>
                   <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">Central Tax (CGST)</td>
+                    <td className="py-2.5 px-3 font-bold text-black dark:text-white">Central Tax (CGST)</td>
                     <td className="py-2.5 px-3 text-right font-mono">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.outwardTaxPayable?.cgst || '0.00')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-900 dark:text-white font-semibold">
+                    <td className="py-2.5 px-3 text-right font-mono text-black dark:text-white font-semibold">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.itcAvailable?.cgst || '0.00')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-white">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.netTaxPayableInCash?.cgst || '0.00')}
                     </td>
                   </tr>
                   <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">State / UT Tax (SGST)</td>
+                    <td className="py-2.5 px-3 font-bold text-black dark:text-white">State / UT Tax (SGST)</td>
                     <td className="py-2.5 px-3 text-right font-mono">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.outwardTaxPayable?.sgst || '0.00')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-slate-900 dark:text-white font-semibold">
+                    <td className="py-2.5 px-3 text-right font-mono text-black dark:text-white font-semibold">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.itcAvailable?.sgst || '0.00')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-white">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.netTaxPayableInCash?.sgst || '0.00')}
                     </td>
                   </tr>
@@ -873,10 +872,10 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                     <td className="py-3 px-3 text-right font-mono">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.outwardTaxPayable?.total || '0.00')}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono text-slate-900 dark:text-white">
+                    <td className="py-3 px-3 text-right font-mono text-black dark:text-white">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.itcAvailable?.total || '0.00')}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono text-slate-900 dark:text-white text-sm">
+                    <td className="py-3 px-3 text-right font-mono text-black dark:text-white text-sm">
                       {formatIndianCurrency(gstr3bReport.taxPayableVsItc?.netTaxPayableInCash?.total || '0.00')}
                     </td>
                   </tr>
@@ -888,13 +887,13 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {/* Table 3.1: Details of Outward Supplies */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
             <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800">
-              <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                 Table 3.1: Details of Outward Supplies and Inward Supplies Liable to Reverse Charge
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                <thead className="bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                   <tr>
                     <th className="py-2.5 px-3">Nature of Supplies</th>
                     <th className="py-2.5 px-3 text-right">Total Taxable Value</th>
@@ -926,7 +925,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-3 font-medium text-slate-500">
+                    <td className="py-2.5 px-3 font-medium text-black">
                       (b) Outward taxable supplies (zero rated - Exports)
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
@@ -936,7 +935,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-3 font-medium text-slate-500">
+                    <td className="py-2.5 px-3 font-medium text-black">
                       (c) Other outward supplies (Nil rated, exempted)
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
@@ -946,7 +945,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-3 font-medium text-slate-500">
+                    <td className="py-2.5 px-3 font-medium text-black">
                       (d) Inward supplies (liable to reverse charge)
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
@@ -963,13 +962,13 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {/* Table 4: Eligible Input Tax Credit (ITC) */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
             <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800">
-              <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                 Table 4: Eligible Input Tax Credit (ITC) from Purchases &amp; Expenses
               </span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                <thead className="bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                   <tr>
                     <th className="py-2.5 px-3">Details</th>
                     <th className="py-2.5 px-3 text-right">Integrated Tax</th>
@@ -980,29 +979,29 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   <tr>
-                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 font-bold text-black dark:text-white">
                       (A) (5) All other ITC (Purchases from Registered Suppliers)
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-white">
                       {formatIndianCurrency(gstr3bReport.table4EligibleItc?.allOtherItc?.igst || '0.00')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-white">
                       {formatIndianCurrency(gstr3bReport.table4EligibleItc?.allOtherItc?.cgst || '0.00')}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                    <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-white">
                       {formatIndianCurrency(gstr3bReport.table4EligibleItc?.allOtherItc?.sgst || '0.00')}
                     </td>
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
                   </tr>
                   <tr>
-                    <td className="py-2.5 px-3 font-medium text-slate-500">(B) ITC Reversed</td>
+                    <td className="py-2.5 px-3 font-medium text-black">(B) ITC Reversed</td>
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
                     <td className="py-2.5 px-3 text-right font-mono">₹ 0.00</td>
                   </tr>
                 </tbody>
-                <tfoot className="bg-slate-100 dark:bg-slate-800 font-bold border-t border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                <tfoot className="bg-slate-100 dark:bg-slate-800 font-bold border-t border-slate-200 dark:border-slate-700 text-black dark:text-white">
                   <tr>
                     <td className="py-2.5 px-3 uppercase tracking-wider text-[11px]">(C) Net ITC Available (A - B)</td>
                     <td className="py-2.5 px-3 text-right font-mono">
@@ -1029,31 +1028,31 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {/* Purchase Quick Totals */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Purchase Bills</div>
-              <div className="text-xl font-black text-slate-900 dark:text-white mt-1">
+              <div className="text-[10px] font-bold text-black uppercase tracking-wider">Total Purchase Bills</div>
+              <div className="text-xl font-black text-black dark:text-white mt-1">
                 {gstr2Report.totals?.billCount || 0}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Purchase Taxable</div>
-              <div className="text-xl font-black text-slate-900 dark:text-white mt-1 font-mono">
+              <div className="text-[10px] font-bold text-black uppercase tracking-wider">Total Purchase Taxable</div>
+              <div className="text-xl font-black text-black dark:text-white mt-1 font-mono">
                 {formatIndianCurrency(gstr2Report.totals?.taxableValue || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <div className="text-[10px] font-bold text-black dark:text-white uppercase tracking-wider">
                 Total Eligible ITC
               </div>
-              <div className="text-xl font-black text-slate-900 dark:text-white mt-1 font-mono">
+              <div className="text-xl font-black text-black dark:text-white mt-1 font-mono">
                 {formatIndianCurrency(gstr2Report.totals?.totalItc || '0.00')}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Purchase Value</div>
-              <div className="text-xl font-black text-slate-900 dark:text-white mt-1 font-mono">
+              <div className="text-[10px] font-bold text-black uppercase tracking-wider">Total Purchase Value</div>
+              <div className="text-xl font-black text-black dark:text-white mt-1 font-mono">
                 {formatIndianCurrency(gstr2Report.totals?.totalBillValue || '0.00')}
               </div>
             </div>
@@ -1062,14 +1061,14 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
           {/* Inward Supplies Register Table */}
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
             <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <span className="font-bold text-xs uppercase tracking-wider text-black dark:text-slate-300">
                 Inward Supplies / Purchase Tax Register (GSTR-2)
               </span>
-              <span className="text-[11px] font-mono text-slate-500">Total Entries: {gstr2Report.bills?.length || 0}</span>
+              <span className="text-[11px] font-mono text-black">Total Entries: {gstr2Report.bills?.length || 0}</span>
             </div>
             <div className="overflow-x-auto max-h-[600px]">
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
+                <thead className="sticky top-0 bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-300 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200 dark:border-slate-700">
                   <tr>
                     <th className="py-2.5 px-3">Supplier GSTIN</th>
                     <th className="py-2.5 px-3">Supplier Name</th>
@@ -1087,17 +1086,17 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {gstr2Report.bills?.length === 0 ? (
                     <tr>
-                      <td colSpan={11} className="py-8 text-center text-slate-400">
+                      <td colSpan={11} className="py-8 text-center text-black">
                         No purchase bills recorded in this tax period.
                       </td>
                     </tr>
                   ) : (
                     gstr2Report.bills?.map((row: any, i: number) => (
                       <tr key={i} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                        <td className="py-2 px-3 font-mono font-bold text-slate-900 dark:text-white">{row.supplierGstin}</td>
+                        <td className="py-2 px-3 font-mono font-bold text-black dark:text-white">{row.supplierGstin}</td>
                         <td className="py-2 px-3 font-medium">{row.supplierName}</td>
                         <td className="py-2 px-3 font-mono font-semibold">{row.billNumber}</td>
-                        <td className="py-2 px-3 text-slate-500">{row.billDate}</td>
+                        <td className="py-2 px-3 text-black">{row.billDate}</td>
                         <td className="py-2 px-3 text-right font-mono font-bold">{formatIndianCurrency(row.billValue)}</td>
                         <td className="py-2 px-3 text-center font-mono">{row.rate}%</td>
                         <td className="py-2 px-3 text-right font-mono">{formatIndianCurrency(row.taxableValue)}</td>
@@ -1105,7 +1104,7 @@ export const ReportsView: React.FC<Props> = ({ companyId }) => {
                         <td className="py-2 px-3 text-right font-mono">{formatIndianCurrency(row.centralTax)}</td>
                         <td className="py-2 px-3 text-right font-mono">{formatIndianCurrency(row.stateTax)}</td>
                         <td className="py-2 px-3 text-center">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
+                          <span className="text-[10px] font-bold text-black dark:text-white">
                             {row.itcEligibility}
                           </span>
                         </td>

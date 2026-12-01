@@ -101,12 +101,14 @@ export async function purgeDatabaseFile(dbPath: string): Promise<void> {
 export async function purgeAllData(): Promise<void> {
   const targets: string[] = [];
 
-  // 1. Workspace local DB
+  // 1. Workspace local DB and Version 2 portable data DB
   targets.push(path.join(process.cwd(), 'data', 'invoice_manager.sqlite3'));
+  targets.push(path.join(process.cwd(), 'version 2.0', 'data', 'invoice_manager.sqlite3'));
 
-  // 2. Desktop AppData DB
+  // 2. Desktop AppData DBs (both legacy and Enterprise Management productName paths)
   const appData = process.env.APPDATA;
   if (appData) {
+    targets.push(path.join(appData, 'Enterprise Management', 'data', 'invoice_manager.sqlite3'));
     targets.push(path.join(appData, 'enterprise-invoice-manager', 'data', 'invoice_manager.sqlite3'));
     targets.push(path.join(appData, 'enterprise-invoice-manager-dev', 'data', 'invoice_manager.sqlite3'));
   }

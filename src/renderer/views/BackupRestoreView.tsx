@@ -209,10 +209,10 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
     <div className="p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
             Database Backup &amp; Point-in-Time Restore
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5">
             Offline backup snapshots, USB/drive downloads, and direct one-step restore
           </p>
         </div>
@@ -229,7 +229,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
             type="button"
             onClick={() => uploadInputRef.current?.click()}
             disabled={restoring || creating}
-            className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold shadow-sm transition-all disabled:opacity-50"
+            className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-bold shadow-sm transition-all disabled:opacity-50"
             title="Upload a .sqlite3 backup file to restore directly"
           >
             <span>{restoring ? 'Restoring Backup...' : 'Upload & Restore Backup'}</span>
@@ -239,7 +239,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
             type="button"
             onClick={handleCreateBackup}
             disabled={creating || restoring}
-            className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
           >
             <span>{creating ? 'Creating Backup...' : 'Create Backup Now'}</span>
           </button>
@@ -247,7 +247,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
       </div>
 
       {message && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-lg flex items-center space-x-2">
+        <div className="p-3 bg-slate-50 border border-slate-200 text-black text-xs font-semibold rounded-lg flex items-center space-x-2">
           <span>{message}</span>
         </div>
       )}
@@ -256,28 +256,28 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
         <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+            <h2 className="text-xs font-bold text-black dark:text-slate-100 flex items-center space-x-2">
               <span>Automated Daily Backup &amp; Retention Policy</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-600">
+              <span className="text-[10px] font-semibold text-black dark:text-slate-400">
                 {autoSettings.auto_backup_enabled ? 'Active' : 'Paused'}
               </span>
             </h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-black dark:text-slate-400">
               Scheduled offline database snapshots with custom folder path and automatic disk cleanup
             </p>
           </div>
 
           <div className="flex items-center space-x-3">
             {autoSettings.last_auto_backup_at && (
-              <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                Last auto-backup: <span className="font-semibold text-slate-700 dark:text-slate-200">{new Date(autoSettings.last_auto_backup_at).toLocaleString()}</span>
+              <span className="text-[11px] text-black dark:text-slate-400 font-medium">
+                Last auto-backup: <span className="font-semibold text-black dark:text-slate-200">{new Date(autoSettings.last_auto_backup_at).toLocaleString()}</span>
               </span>
             )}
             <button
               type="button"
               onClick={handleRunAutoBackupNow}
               disabled={runningAuto || savingAuto}
-              className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
               title="Trigger an immediate snapshot now to verify settings and folder path"
             >
               <span>{runningAuto ? 'Running Backup...' : 'Run Auto-Backup Now'}</span>
@@ -287,17 +287,12 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
 
         {autoMsg && (
           <div
-            className={`mx-5 mt-4 p-3 rounded-lg text-xs font-medium border flex items-center space-x-2 ${
+            className={`mx-5 mt-4 p-3 rounded-lg text-xs font-medium border flex items-center ${
               autoMsg.type === 'success'
-                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+                ? 'bg-slate-50 dark:bg-emerald-950/40 border-slate-200 dark:border-emerald-800 text-black dark:text-emerald-200'
+                : 'bg-slate-50 dark:bg-rose-950/40 border-slate-200 dark:border-rose-800 text-black dark:text-rose-200'
             }`}
           >
-            {autoMsg.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            )}
             <span>{autoMsg.text}</span>
           </div>
         )}
@@ -307,18 +302,18 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
             {/* 1. Toggle */}
             <div className="lg:col-span-1 border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-900/30 flex flex-col justify-between">
               <div>
-                <label className="flex items-center space-x-2 cursor-pointer font-bold text-xs text-slate-800 dark:text-slate-200">
+                <label className="flex items-center space-x-2 cursor-pointer font-bold text-xs text-black dark:text-slate-200">
                   <input
                     type="checkbox"
                     checked={autoSettings.auto_backup_enabled}
                     onChange={(e) =>
                       setAutoSettings((prev) => ({ ...prev, auto_backup_enabled: e.target.checked }))
                     }
-                    className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300"
+                    className="w-4 h-4 rounded text-black focus:ring-brand-500 border-slate-300"
                   />
                   <span>Enable Auto-Backup</span>
                 </label>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="text-[11px] text-black dark:text-slate-400 mt-1 leading-relaxed">
                   Automatically safeguards data in the background without user intervention.
                 </p>
               </div>
@@ -326,7 +321,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
 
             {/* 2. Frequency */}
             <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-900/30">
-              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+              <label className="block text-xs font-bold text-black dark:text-slate-200 mb-1">
                 Backup Frequency:
               </label>
               <select
@@ -337,7 +332,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                     auto_backup_frequency: e.target.value as 'DAILY' | 'EVERY_N_DAYS',
                   }))
                 }
-                className="w-full border border-slate-300 dark:border-slate-600 rounded-md pl-2.5 pr-8 py-1.5 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-medium outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full border border-slate-300 dark:border-slate-600 rounded-md pl-2.5 pr-8 py-1.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 font-medium outline-none focus:ring-1 focus:ring-brand-500"
               >
                 <option value="DAILY">Daily (Every 24h) — Default</option>
                 <option value="EVERY_N_DAYS">Custom Interval (Every N Days)</option>
@@ -345,7 +340,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
 
               {autoSettings.auto_backup_frequency === 'EVERY_N_DAYS' && (
                 <div className="mt-2 flex items-center space-x-2">
-                  <span className="text-[11px] text-slate-600 dark:text-slate-400">Run every:</span>
+                  <span className="text-[11px] text-black dark:text-slate-400">Run every:</span>
                   <input
                     type="number"
                     min="1"
@@ -357,16 +352,16 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                         auto_backup_interval_days: Math.max(1, parseInt(e.target.value) || 1),
                       }))
                     }
-                    className="w-16 border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs text-center font-mono font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                    className="w-16 border border-slate-300 dark:border-slate-600 rounded px-2 py-1 text-xs text-center font-mono font-bold bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                   />
-                  <span className="text-[11px] text-slate-600 dark:text-slate-400 font-semibold">days</span>
+                  <span className="text-[11px] text-black dark:text-slate-400 font-semibold">days</span>
                 </div>
               )}
             </div>
 
             {/* 3. Retention Days (How many days to keep) */}
             <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-900/30">
-              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+              <label className="block text-xs font-bold text-black dark:text-slate-200 mb-1">
                 Retention Days (Keep in Backup):
               </label>
               <div className="flex items-center space-x-2">
@@ -381,18 +376,18 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                       auto_backup_retention_days: Math.max(1, parseInt(e.target.value) || 1),
                     }))
                   }
-                  className="w-20 border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-20 border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                 />
-                <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">Days</span>
+                <span className="text-xs text-black dark:text-slate-300 font-medium">Days</span>
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-[10px] text-black dark:text-slate-400 mt-1">
                 Backups older than this number of days are automatically deleted.
               </p>
             </div>
 
             {/* 4. Max Backup Count */}
             <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-900/30">
-              <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
+              <label className="block text-xs font-bold text-black dark:text-slate-200 mb-1">
                 Max Backups to Retain:
               </label>
               <div className="flex items-center space-x-2">
@@ -407,11 +402,11 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                       auto_backup_max_count: Math.max(1, parseInt(e.target.value) || 1),
                     }))
                   }
-                  className="w-20 border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-20 border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 text-xs font-mono font-bold bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                 />
-                <span className="text-xs text-slate-600 dark:text-slate-300 font-medium">Copies</span>
+                <span className="text-xs text-black dark:text-slate-300 font-medium">Copies</span>
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-[10px] text-black dark:text-slate-400 mt-1">
                 Ensures total backup files in folder do not exceed this limit.
               </p>
             </div>
@@ -421,7 +416,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
             <button
               type="submit"
               disabled={savingAuto}
-              className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-md text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer shadow-xs"
+              className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-md text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer shadow-xs"
             >
               <span>{savingAuto ? 'Saving...' : 'Save Settings'}</span>
             </button>
@@ -431,14 +426,14 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
 
       {/* Backup Archives Table */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
-        <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 font-bold text-xs text-slate-800 dark:text-slate-200">
+        <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 font-bold text-xs text-black dark:text-slate-200">
           {companyName
             ? `Saved Snapshots for "${companyName}" (${backups.length})`
             : `Saved Database Snapshots (${backups.length})`}
         </div>
 
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-black dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
             <tr>
               <th className="py-3 px-4">Backup File Name</th>
               <th className="py-3 px-4">Created Date &amp; Time</th>
@@ -449,26 +444,26 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {loading ? (
               <tr>
-                <td colSpan={4} className="py-8 text-center text-slate-400">
+                <td colSpan={4} className="py-8 text-center text-black">
                   Loading backup snapshots...
                 </td>
               </tr>
             ) : backups.length === 0 ? (
               <tr>
-                <td colSpan={4} className="py-8 text-center text-slate-400">
+                <td colSpan={4} className="py-8 text-center text-black">
                   No previous backup snapshots found. Click &quot;Create Backup Now&quot; to safeguard your data.
                 </td>
               </tr>
             ) : (
               backups.map((b) => (
                 <tr key={b.id}>
-                  <td className="py-3 px-4 font-mono font-bold text-slate-800 dark:text-slate-200">
+                  <td className="py-3 px-4 font-mono font-bold text-black dark:text-slate-200">
                     {b.filename}
                   </td>
-                  <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                  <td className="py-3 px-4 text-black dark:text-slate-400">
                     {new Date(b.createdAt).toLocaleString()}
                   </td>
-                  <td className="py-3 px-4 text-right font-mono text-slate-600 dark:text-slate-400">
+                  <td className="py-3 px-4 text-right font-mono text-black dark:text-slate-400">
                     {(b.sizeBytes / 1024).toFixed(1)} KB
                   </td>
                   <td className="py-3 px-4 text-center">
@@ -476,7 +471,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                       <a
                         href={api.getBackupDownloadUrl(b.filename, companyId)}
                         download={b.filename}
-                        className="inline-flex items-center px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-[11px] font-semibold shadow-xs transition-all"
+                        className="inline-flex items-center px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-[11px] font-semibold shadow-xs transition-all"
                         title="Download this backup file to save on a USB drive or external folder"
                       >
                         <span>Download</span>
@@ -486,7 +481,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                         type="button"
                         disabled={restoring || creating}
                         onClick={() => handleSavedRestore(b.filename)}
-                        className="inline-flex items-center px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-[11px] font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-[11px] font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
                         title="Restore this backup directly into your active company"
                       >
                         <span>Restore Snapshot</span>

@@ -255,7 +255,7 @@ export const DateInput: React.FC<DateInputProps> = ({
         disabled={disabled}
         onClick={handleCalendarPickerClick}
         title="Open calendar picker"
-        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-brand-600 transition-colors p-0.5 rounded cursor-pointer"
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black hover:text-black transition-colors p-0.5 rounded cursor-pointer"
       >
         <Calendar className="w-4 h-4" />
       </button>

@@ -228,41 +228,41 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
   const renderAppliesToBadge = (scope?: TemplateAppliesTo) => {
     if (scope === 'STAMP') {
       return (
-        <span className="text-[10px] bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 font-bold px-2.5 py-0.5 rounded-full border border-rose-200 dark:border-rose-800">
+        <span className="text-[10px] text-black dark:text-rose-400 font-bold">
           Stamp
         </span>
       );
     }
     if (scope === 'SLH') {
       return (
-        <span className="text-[10px] bg-cyan-100 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300 font-bold px-2.5 py-0.5 rounded-full border border-cyan-200 dark:border-cyan-800">
+        <span className="text-[10px] text-black dark:text-cyan-400 font-bold">
           SLH
         </span>
       );
     }
     if (scope === 'LETTERHEAD') {
       return (
-        <span className="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+        <span className="text-[10px] text-black dark:text-emerald-400 font-bold">
           Letterhead
         </span>
       );
     }
     if (scope === 'INVOICE') {
       return (
-        <span className="text-[10px] bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 font-bold px-2.5 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+        <span className="text-[10px] text-black dark:text-purple-400 font-bold">
           Invoices Only
         </span>
       );
     }
     if (scope === 'QUOTATION') {
       return (
-        <span className="text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 font-bold px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
+        <span className="text-[10px] text-black dark:text-amber-400 font-bold">
           Quotations Only
         </span>
       );
     }
     return (
-      <span className="text-[10px] bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 font-bold px-2.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
+      <span className="text-[10px] text-black dark:text-blue-400 font-bold">
         Invoices &amp; Quotations
       </span>
     );
@@ -273,10 +273,10 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
             Print Templates (Invoices &amp; Quotations)
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5">
             Configure print templates, customize where each template is used (Invoices, Quotations, or Both), and preview format files.
           </p>
         </div>
@@ -289,7 +289,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                 setViewingCompanyId(e.target.value);
                 setUploadCompanyId(e.target.value);
               }}
-              className="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100"
+              className="border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold bg-white dark:bg-slate-800 text-black dark:text-slate-100"
             >
               {companies.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -306,20 +306,19 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
         onSubmit={handleUploadTemplate}
         className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5 shadow-sm space-y-4"
       >
-        <div className="font-bold text-sm text-slate-800 dark:text-slate-100">
+        <div className="font-bold text-sm text-black dark:text-slate-100">
           <span>Upload New Print Template</span>
         </div>
 
         {successMsg && (
-          <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between">
+          <div className="p-3 rounded-lg bg-slate-50 dark:bg-emerald-950/40 border border-slate-200 dark:border-emerald-800 text-black dark:text-emerald-200 text-xs font-semibold flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{successMsg}</span>
             </div>
             <button
               type="button"
               onClick={() => setSuccessMsg('')}
-              className="text-emerald-600 hover:text-emerald-800 text-xs font-bold"
+              className="text-black hover:text-black text-xs font-bold"
             >
               ×
             </button>
@@ -327,12 +326,12 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
         )}
 
         {errorMsg && (
-          <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-xs font-semibold flex items-center justify-between">
+          <div className="p-3 rounded-lg bg-slate-50 dark:bg-rose-950/40 border border-slate-200 dark:border-rose-800 text-black dark:text-rose-200 text-xs font-semibold flex items-center justify-between">
             <span>{errorMsg}</span>
             <button
               type="button"
               onClick={() => setErrorMsg('')}
-              className="text-rose-600 hover:text-rose-800 text-xs font-bold"
+              className="text-black hover:text-black text-xs font-bold"
             >
               ×
             </button>
@@ -341,7 +340,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3 items-end text-xs">
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 whitespace-nowrap">
+            <label className="block font-semibold text-black dark:text-slate-300 mb-1 whitespace-nowrap">
               Template Name
             </label>
             <input
@@ -355,7 +354,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
 
           <div>
             <label
-              className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 whitespace-nowrap"
+              className="block font-semibold text-black dark:text-slate-300 mb-1 whitespace-nowrap"
               title="PDF, DOCX, PNG, or JPG"
             >
               Template File (PDF/DOCX/IMG) *
@@ -372,12 +371,12 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                   setTemplateName(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim());
                 }
               }}
-              className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs bg-white dark:bg-slate-900 text-black dark:text-slate-200 cursor-pointer"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 whitespace-nowrap">
+            <label className="block font-semibold text-black dark:text-slate-300 mb-1 whitespace-nowrap">
               Where to Use (Availability)
             </label>
             <select
@@ -395,7 +394,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 whitespace-nowrap">
+            <label className="block font-semibold text-black dark:text-slate-300 mb-1 whitespace-nowrap">
               Page Orientation
             </label>
             <select
@@ -413,7 +412,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
             <button
               type="submit"
               disabled={uploading || !templateFile}
-              className="w-full h-9 inline-flex items-center justify-center px-4 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold disabled:opacity-50 cursor-pointer transition-colors whitespace-nowrap"
+              className="w-full h-9 inline-flex items-center justify-center px-4 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold disabled:opacity-50 cursor-pointer transition-colors whitespace-nowrap"
             >
               <span>{uploading ? 'Uploading...' : 'Upload Print Template'}</span>
             </button>
@@ -424,7 +423,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
       {/* Filter Tabs & Uploaded Templates Grid */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-black dark:text-slate-400">
             Available Print Templates ({templates.length})
           </h2>
 
@@ -445,8 +444,8 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
                 className={`px-3 py-1 rounded-md transition-colors ${
                   activeTab === tab.id
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'bg-white dark:bg-slate-800 text-black dark:text-white shadow-xs font-bold'
+                    : 'text-black dark:text-slate-400 hover:text-black dark:hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -457,15 +456,15 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {loading ? (
-            <div className="col-span-full py-10 text-center text-xs text-slate-400">
+            <div className="col-span-full py-10 text-center text-xs text-black">
               Loading print templates...
             </div>
           ) : filteredTemplates.length === 0 ? (
             <div className="col-span-full bg-white dark:bg-slate-800 p-10 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
-              <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">
+              <h3 className="text-sm font-bold text-black dark:text-slate-200">
                 No Print Templates Found for Filter
               </h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+              <p className="text-xs text-black max-w-md mx-auto">
                 No templates currently match the selected filter tab. Try clicking "All" or editing a template's availability.
               </p>
             </div>
@@ -479,26 +478,26 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                   {/* Title & Badges */}
                   <div className="flex items-start justify-between gap-2 mb-2 min-h-[42px]">
                     <span
-                      className="font-bold text-sm text-slate-900 dark:text-white leading-snug line-clamp-2"
+                      className="font-bold text-sm text-black dark:text-white leading-snug line-clamp-2"
                       title={tpl.name}
                     >
                       {tpl.name}
                     </span>
-                    <div className="flex items-center space-x-1.5 shrink-0 pt-0.5">
+                    <div className="flex items-center space-x-2 shrink-0 pt-0.5">
                       {tpl.id.startsWith('builtin-') && (
-                        <span className="text-[10px] bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300 font-bold px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] text-black dark:text-slate-400 font-bold">
                           Built-in
                         </span>
                       )}
                       {tpl.is_default ? (
-                        <span className="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400 font-bold px-2 py-0.5 rounded-full inline-flex items-center shadow-xs">
+                        <span className="text-[10px] text-black dark:text-emerald-400 font-bold inline-flex items-center">
                           <span>Default</span>
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleSetDefault(tpl)}
-                          className="text-[10px] bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 dark:bg-slate-700 dark:hover:bg-emerald-950/60 dark:text-slate-200 dark:hover:text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-600 hover:border-emerald-300 transition-colors cursor-pointer"
+                          className="text-[10px] bg-slate-100 hover:bg-slate-100 text-black hover:text-black dark:bg-slate-700 dark:hover:bg-emerald-950/60 dark:text-slate-200 dark:hover:text-emerald-300 font-bold px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-600 hover:border-emerald-300 transition-colors cursor-pointer"
                           title="Click to set as default template"
                         >
                           Set Default
@@ -513,19 +512,19 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                   </div>
 
                   {viewingCompany && (
-                    <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-2 h-4 flex items-center">
+                    <div className="text-[10px] font-semibold text-black dark:text-slate-400 mb-2 h-4 flex items-center">
                       <span className="truncate">{viewingCompany.name}</span>
                     </div>
                   )}
 
-                  <div className="space-y-1.5 text-xs text-slate-500 dark:text-slate-400 mt-2">
+                  <div className="space-y-1.5 text-xs text-black dark:text-slate-400 mt-2">
                     <div className="flex justify-between">
                       <span>File Type:</span>
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">{tpl.file_type}</span>
+                      <span className="font-semibold text-black dark:text-slate-300">{tpl.file_type}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Paper Size:</span>
-                      <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      <span className="font-semibold text-black dark:text-slate-300">
                         {tpl.page_size} ({tpl.orientation})
                       </span>
                     </div>
@@ -533,7 +532,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                       <div className="flex justify-between items-center pt-1">
                         <span>Format File:</span>
                         <span
-                          className="text-[11px] font-mono text-slate-700 dark:text-slate-300 truncate max-w-[170px]"
+                          className="text-[11px] font-mono text-black dark:text-slate-300 truncate max-w-[170px]"
                           title={tpl.file_path}
                         >
                           {tpl.file_path.split(/[\\/]/).pop()}
@@ -543,7 +542,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     {tpl.stamp_template_id && (
                       <div className="flex justify-between items-center pt-1">
                         <span>Attached Stamp:</span>
-                        <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 truncate max-w-[170px]">
+                        <span className="text-[11px] font-semibold text-black dark:text-emerald-400 truncate max-w-[170px]">
                           {stampTemplates.find((s) => s.id === tpl.stamp_template_id)?.name || 'Attached'}
                         </span>
                       </div>
@@ -555,7 +554,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     <button
                       type="button"
                       onClick={() => window.open(api.getLetterheadFileUrl(viewingCompanyId, tpl.id), '_blank')}
-                      className="w-full inline-flex items-center justify-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                      className="w-full inline-flex items-center justify-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 hover:bg-slate-50 dark:hover:bg-slate-600 text-black dark:text-slate-100 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                       title="Open and check this blank template format file in a new tab"
                     >
                       <span>Open Template Format</span>
@@ -568,7 +567,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={() => handleOpenEditModal(tpl)}
-                    className="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 border border-slate-200 dark:border-slate-600 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                    className="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-black dark:text-slate-300 hover:text-black dark:hover:text-brand-400 border border-slate-200 dark:border-slate-600 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                     title="Change template name or set where it should be used"
                   >
                     <span>Edit Name &amp; Usage</span>
@@ -577,10 +576,10 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={() => handleDelete(tpl)}
-                    className="text-slate-400 hover:text-rose-600 p-1 transition-colors rounded hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
+                    className="text-black hover:text-black p-1 transition-colors rounded hover:bg-slate-100 dark:hover:bg-rose-950/30 cursor-pointer"
                     title="Delete Print Template"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <span className="text-xs font-semibold">Delete</span>
                   </button>
                 </div>
               </div>
@@ -597,17 +596,17 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
               {/* Modal Header */}
               <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
                 <div>
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                  <h3 className="font-bold text-sm text-black dark:text-white">
                     Edit Print Template
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] text-black dark:text-slate-400">
                     Change template name and configure where it is available.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setEditingTemplate(null)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  className="p-1 rounded-lg text-black hover:text-black hover:bg-slate-100 dark:hover:bg-slate-700"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -616,7 +615,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
               {/* Modal Body */}
               <div className="p-5 space-y-4 text-xs max-h-[72vh] overflow-y-auto">
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold text-black dark:text-slate-300 mb-1">
                     Template Display Name *
                   </label>
                   <input
@@ -624,15 +623,15 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
                     placeholder="Enter template name..."
-                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-900 font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-900 font-semibold text-black dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
-                  <p className="text-[10px] text-slate-400 mt-1">
+                  <p className="text-[10px] text-black mt-1">
                     This name will appear in the Print Template dropdowns.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  <label className="block font-semibold text-black dark:text-slate-300 mb-1.5">
                     Where should this template be available? *
                   </label>
                   <div className="space-y-2">
@@ -649,16 +648,16 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="INVOICE"
                         checked={editAppliesTo === 'INVOICE'}
                         onChange={() => setEditAppliesTo('INVOICE')}
-                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
+                        className="mt-0.5 text-black accent-slate-900 cursor-pointer"
                       />
                       <div>
-                        <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <div className="font-bold text-black dark:text-white flex items-center space-x-2">
                           <span>Invoices Only</span>
-                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] text-black dark:text-slate-400 font-bold">
                             Sales &amp; Tax Invoices
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-black dark:text-slate-400 mt-0.5">
                           Only available when creating and printing Sales &amp; Tax Invoices. Hidden from Commercial Quotations.
                         </p>
                       </div>
@@ -677,16 +676,16 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="QUOTATION"
                         checked={editAppliesTo === 'QUOTATION'}
                         onChange={() => setEditAppliesTo('QUOTATION')}
-                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
+                        className="mt-0.5 text-black accent-slate-900 cursor-pointer"
                       />
                       <div>
-                        <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <div className="font-bold text-black dark:text-white flex items-center space-x-2">
                           <span>Quotations Only</span>
-                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] text-black dark:text-slate-400 font-bold">
                             Quotations
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-black dark:text-slate-400 mt-0.5">
                           Only available when creating and printing Commercial Quotations. Hidden from Invoices.
                         </p>
                       </div>
@@ -705,16 +704,16 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="BOTH"
                         checked={editAppliesTo === 'BOTH'}
                         onChange={() => setEditAppliesTo('BOTH')}
-                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
+                        className="mt-0.5 text-black accent-slate-900 cursor-pointer"
                       />
                       <div>
-                        <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <div className="font-bold text-black dark:text-white flex items-center space-x-2">
                           <span>Both Invoices &amp; Quotations</span>
-                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] text-black dark:text-slate-400 font-bold">
                             Universal
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-black dark:text-slate-400 mt-0.5">
                           Available in both Commercial Quotations and Sales &amp; Tax Invoices.
                         </p>
                       </div>
@@ -733,16 +732,16 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="LETTERHEAD"
                         checked={editAppliesTo === 'LETTERHEAD'}
                         onChange={() => setEditAppliesTo('LETTERHEAD')}
-                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
+                        className="mt-0.5 text-black accent-slate-900 cursor-pointer"
                       />
                       <div>
-                        <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <div className="font-bold text-black dark:text-white flex items-center space-x-2">
                           <span>Letterhead</span>
-                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] text-black dark:text-slate-400 font-bold">
                             Print Background
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-black dark:text-slate-400 mt-0.5">
                           Listed under Letterheads so you can print any Invoice or Quotation on it (including softcopy PDFs).
                         </p>
                       </div>
@@ -761,16 +760,16 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="SLH"
                         checked={editAppliesTo === 'SLH'}
                         onChange={() => setEditAppliesTo('SLH')}
-                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
+                        className="mt-0.5 text-black accent-slate-900 cursor-pointer"
                       />
                       <div>
-                        <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <div className="font-bold text-black dark:text-white flex items-center space-x-2">
                           <span>SLH</span>
-                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] text-black dark:text-slate-400 font-bold">
                             Supporting Letterhead
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-black dark:text-slate-400 mt-0.5">
                           Categorized as Supporting Letterhead (SLH) for multi-page or supporting letterhead sheets.
                         </p>
                       </div>
@@ -789,16 +788,16 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="STAMP"
                         checked={editAppliesTo === 'STAMP'}
                         onChange={() => setEditAppliesTo('STAMP')}
-                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
+                        className="mt-0.5 text-black accent-slate-900 cursor-pointer"
                       />
                       <div>
-                        <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <div className="font-bold text-black dark:text-white flex items-center space-x-2">
                           <span>Stamps</span>
-                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] text-black dark:text-slate-400 font-bold">
                             Stamp &amp; Signature
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-[11px] text-black dark:text-slate-400 mt-0.5">
                           Categorized as Stamps for company rubber stamps and authorized signature sheets.
                         </p>
                       </div>
@@ -809,13 +808,13 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                 {/* Attached Stamp Selection (for Letterheads & Templates) */}
                 {editAppliesTo !== 'STAMP' && (
                   <div>
-                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">
                       Attached Company Stamp (Placed over Business Signature)
                     </label>
                     <select
                       value={editStampTemplateId}
                       onChange={(e) => setEditStampTemplateId(e.target.value)}
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-900 font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-900 font-semibold text-black dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     >
                       <option value="">-- No Stamp Attached --</option>
                       {stampTemplates.map((st) => (
@@ -824,7 +823,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         </option>
                       ))}
                     </select>
-                    <p className="text-[10px] text-slate-400 mt-1">
+                    <p className="text-[10px] text-black mt-1">
                       {stampTemplates.length > 0
                         ? 'Selected stamp will automatically appear on top of the business signature at the end of documents using this letterhead.'
                         : 'No stamps uploaded yet. Upload a stamp file above with "Where to Use" set to "Stamps (Company Stamp & Sign)".'}
@@ -833,16 +832,16 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                 )}
 
                 {/* File info summary */}
-                <div className="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1 text-[11px] text-slate-500">
+                <div className="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1 text-[11px] text-black">
                   <div className="flex justify-between">
                     <span>Format File:</span>
-                    <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="font-mono font-semibold text-black dark:text-slate-300">
                       {editingTemplate.file_path.split(/[\\/]/).pop()}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>File Type / Paper:</span>
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="font-semibold text-black dark:text-slate-300">
                       {editingTemplate.file_type} • {editingTemplate.page_size} ({editingTemplate.orientation})
                     </span>
                   </div>
@@ -857,16 +856,15 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     const deleted = await handleDelete(editingTemplate);
                     if (deleted) setEditingTemplate(null);
                   }}
-                  className="px-3.5 py-1.5 border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 rounded-lg text-xs font-semibold cursor-pointer transition-colors inline-flex items-center space-x-1.5"
+                  className="px-3.5 py-1.5 border border-slate-200 dark:border-rose-800 bg-slate-50 dark:bg-rose-950/40 hover:bg-slate-100 dark:hover:bg-rose-900/60 text-black dark:text-rose-300 rounded-lg text-xs font-semibold cursor-pointer transition-colors inline-flex items-center space-x-1.5"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
                   <span>Delete</span>
                 </button>
                 <div className="flex items-center space-x-2">
                   <button
                     type="button"
                     onClick={() => setEditingTemplate(null)}
-                    className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-semibold text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     Cancel
                   </button>

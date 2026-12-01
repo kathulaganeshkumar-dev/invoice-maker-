@@ -114,22 +114,22 @@ const getCustomerTypeBadge = (type?: string) => {
     case 'GOVERNMENT':
       return {
         label: 'Government',
-        className: 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-700',
+        className: 'text-black dark:text-blue-400',
       };
     case 'INFRASTRUCTURE':
       return {
         label: 'Infrastructure',
-        className: 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700',
+        className: 'text-black dark:text-amber-400',
       };
     case 'CORPORATE':
       return {
         label: 'Corporate',
-        className: 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700',
+        className: 'text-black dark:text-emerald-400',
       };
     case 'EDUCATION':
       return {
         label: 'Education',
-        className: 'bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-900/30 dark:text-sky-300 dark:border-sky-700',
+        className: 'text-black dark:text-sky-400',
       };
   }
 };
@@ -301,37 +301,37 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
       case 'ACCEPTED':
         return {
           label: 'Accepted',
-          className: 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+          className: 'text-black dark:text-emerald-400',
         };
       case 'CONVERTED':
         return {
           label: 'Converted to Invoice',
-          className: 'bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800',
+          className: 'text-black dark:text-blue-400',
         };
       case 'SENT':
         return {
           label: 'Sent to Client',
-          className: 'bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800',
+          className: 'text-black dark:text-indigo-400',
         };
       case 'DRAFT':
         return {
           label: 'Draft',
-          className: 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+          className: 'text-black dark:text-amber-400',
         };
       case 'REJECTED':
         return {
           label: 'Rejected',
-          className: 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+          className: 'text-black dark:text-rose-400',
         };
       case 'EXPIRED':
         return {
           label: 'Expired',
-          className: 'bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',
+          className: 'text-black dark:text-slate-400',
         };
       default:
         return {
           label: status || 'Draft',
-          className: 'bg-slate-50 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:text-slate-400',
+          className: 'text-black dark:text-slate-400',
         };
     }
   };
@@ -340,13 +340,13 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
     if (inv.status === 'CANCELLED') {
       return {
         label: 'Cancelled',
-        className: 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+        className: 'text-black dark:text-rose-400',
       };
     }
     if (inv.status === 'DRAFT') {
       return {
         label: 'Draft',
-        className: 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800',
+        className: 'text-black dark:text-amber-400',
       };
     }
     const balance = Number(inv.balance_amount || 0);
@@ -354,18 +354,18 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
     if (balance <= 0) {
       return {
         label: 'Completed / Paid',
-        className: 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800',
+        className: 'text-black dark:text-emerald-400',
       };
     }
     if (paid > 0) {
       return {
         label: 'Partially Paid',
-        className: 'bg-amber-50 text-amber-800 border border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-700',
+        className: 'text-black dark:text-amber-400',
       };
     }
     return {
       label: 'Unpaid',
-      className: 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800',
+      className: 'text-black dark:text-rose-400',
     };
   };
 
@@ -476,10 +476,10 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
             Customers & Accounts Receivable
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5">
             Manage corporate clients and retail buyers with live balance tracking
           </p>
         </div>
@@ -498,7 +498,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
               setReminderDaysInput('');
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
             <span>Add Customer</span>
           </button>
@@ -508,7 +508,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
       {/* Search & Filter */}
       <div className="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-black absolute left-3 top-2.5" />
           <input
             type="text"
             placeholder="Search customer name, mobile, GST Number..."
@@ -518,11 +518,11 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
           />
         </div>
         <div className="flex items-center space-x-2 w-full sm:w-auto">
-          <label className="text-xs text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">Customer Type:</label>
+          <label className="text-xs text-black dark:text-slate-400 font-medium whitespace-nowrap">Customer Type:</label>
           <select
             value={selectedTypeFilter}
             onChange={(e) => setSelectedTypeFilter(e.target.value)}
-            className="border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs rounded-lg px-2.5 py-1.5 outline-none focus:ring-2 focus:ring-brand-500"
+            className="border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-black dark:text-slate-200 text-xs rounded-lg px-2.5 py-1.5 outline-none focus:ring-2 focus:ring-brand-500"
           >
             <option value="ALL">All Types</option>
             {CUSTOMER_TYPE_OPTIONS.map((opt) => (
@@ -537,7 +537,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
       {/* Customer Table */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto shadow-xs">
         <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-xs border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px] z-10">
+          <thead className="sticky top-0 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-xs border-b border-slate-200 dark:border-slate-700 text-black dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px] z-10">
             <tr>
               <th className="py-3 px-4">Customer Name</th>
               <th className="py-3 px-4">Type</th>
@@ -552,7 +552,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-12 text-center text-slate-400 dark:text-slate-500">
+                <td colSpan={8} className="py-12 text-center text-black dark:text-slate-500">
                   No customers found. Click &quot;+ Add Customer&quot; to create your first client.
                 </td>
               </tr>
@@ -589,42 +589,41 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         e.stopPropagation();
                         handleOpenView(c);
                       }}
-                      className="text-left font-bold text-slate-900 dark:text-slate-100 hover:text-brand-600 dark:hover:text-brand-400 focus:outline-none cursor-pointer transition-colors"
+                      className="text-left font-bold text-black dark:text-slate-100 hover:text-black dark:hover:text-brand-400 focus:outline-none cursor-pointer transition-colors"
                       title="Click to view all quotations and invoices for this customer"
                     >
                       {c.name}
                     </button>
                     {c.company_name && (
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">{c.company_name}</div>
+                      <div className="text-[11px] text-black dark:text-slate-400 font-normal">{c.company_name}</div>
                     )}
                   </td>
                   <td className="py-3 px-4">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">
+                    <span className="font-medium text-black dark:text-slate-300">
                       {badge.label}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-slate-700 dark:text-slate-300">
-                    <div className="font-medium text-slate-800 dark:text-slate-200">{c.mobile || '-'}</div>
-                    {c.email && <div className="text-[11px] text-slate-400 truncate max-w-[160px]">{c.email}</div>}
+                  <td className="py-3 px-4 text-black dark:text-slate-300">
+                    <div className="font-medium text-black dark:text-slate-200">{c.mobile || '-'}</div>
+                    {c.email && <div className="text-[11px] text-black truncate max-w-[160px]">{c.email}</div>}
                   </td>
-                  <td className="py-3 px-4 font-mono text-[11px] tracking-wide text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 font-mono text-[11px] tracking-wide text-black dark:text-slate-300">
                     <div>{c.gstin || '-'}</div>
-                    {c.pan && <div className="text-[10px] text-slate-400">PAN: {c.pan}</div>}
+                    {c.pan && <div className="text-[10px] text-black">PAN: {c.pan}</div>}
                     {c.registration_year && (
-                      <div className="text-[10px] text-slate-400 font-sans">Reg: {c.registration_year}</div>
+                      <div className="text-[10px] text-black font-sans">Reg: {c.registration_year}</div>
                     )}
                   </td>
-                  <td className="py-3 px-4 text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 text-black dark:text-slate-300">
                     <div>{c.state || '-'}</div>
                     {c.bank_name && (
                       <div
-                        className="text-[10px] text-slate-400 flex items-center space-x-1 mt-0.5"
+                        className="text-[10px] text-black flex items-center space-x-1 mt-0.5"
                         title={`Bank: ${c.bank_name}${c.bank_account_no ? ` | A/c: ${c.bank_account_no}` : ''}${c.bank_ifsc ? ` | IFSC: ${c.bank_ifsc}` : ''}`}
                       >
-                        <Building className="w-2.5 h-2.5 text-slate-400 shrink-0" />
                         <span className="truncate max-w-[130px]">{c.bank_name}</span>
                         {c.additional_bank_accounts && c.additional_bank_accounts.length > 0 && (
-                          <span className="px-1 py-0.2 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-[9px] font-semibold">
+                          <span className="text-black dark:text-slate-400 text-[9px] font-semibold">
                             +{c.additional_bank_accounts.length}
                           </span>
                         )}
@@ -636,10 +635,10 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                       <span
                         className={`font-medium ${
                           urgent.countdown.daysLeft < 0
-                            ? 'text-rose-600 dark:text-rose-400'
+                            ? 'text-black dark:text-rose-400'
                             : urgent.countdown.daysLeft === 0
-                            ? 'text-amber-600 dark:text-amber-400'
-                            : 'text-slate-600 dark:text-slate-400'
+                            ? 'text-black dark:text-amber-400'
+                            : 'text-black dark:text-slate-400'
                         }`}
                         title={pendingInvoices
                           .map(
@@ -657,15 +656,15 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         </span>
                       </span>
                     ) : (
-                      <span className="text-slate-400 font-mono text-xs">-</span>
+                      <span className="text-black font-mono text-xs">-</span>
                     )}
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className={`font-mono text-xs font-bold tabular-nums ${Number(c.current_balance || 0) > 0 ? 'text-slate-900 dark:text-white' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                    <span className={`font-mono text-xs font-bold tabular-nums ${Number(c.current_balance || 0) > 0 ? 'text-black dark:text-white' : 'text-black dark:text-emerald-400'}`}>
                       {formatIndianCurrency(c.current_balance)}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                  <td className="py-3 px-4 text-black dark:text-slate-300 font-medium">
                     {c.city || '-'}
                   </td>
                 </tr>
@@ -690,57 +689,54 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   </div>
                   <div>
                     <div className="flex items-center space-x-2.5 flex-wrap">
-                      <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+                      <h2 className="text-base font-extrabold text-black dark:text-slate-100">
                         {viewingCustomer.name}
                       </h2>
                       {viewingCustomer.company_name && (
-                        <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        <span className="text-xs text-black dark:text-slate-400 font-medium">
                           ({viewingCustomer.company_name})
                         </span>
                       )}
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${getCustomerTypeBadge(viewingCustomer.customer_type).className}`}>
+                      <span className={`text-[10px] font-bold ${getCustomerTypeBadge(viewingCustomer.customer_type).className}`}>
                         {getCustomerTypeBadge(viewingCustomer.customer_type).label}
                       </span>
                     </div>
 
                     {/* Quick contacts & info bar */}
-                    <div className="flex items-center space-x-4 text-xs text-slate-500 dark:text-slate-400 mt-1 flex-wrap gap-y-1">
+                    <div className="flex items-center space-x-4 text-xs text-black dark:text-slate-400 mt-1 flex-wrap gap-y-1">
                       {viewingCustomer.mobile && (
                         <div className="flex items-center space-x-1">
-                          <Phone className="w-3.5 h-3.5 text-slate-400" />
-                          <span className="font-medium text-slate-700 dark:text-slate-300">{viewingCustomer.mobile}</span>
+                          <span className="font-medium text-black dark:text-slate-300">{viewingCustomer.mobile}</span>
                           <button
                             type="button"
                             onClick={() => handleCopy(viewingCustomer.mobile, 'phone')}
-                            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-0.5 cursor-pointer"
+                            className="text-black hover:text-black dark:hover:text-slate-200 ml-0.5 cursor-pointer"
                             title="Copy Phone"
                           >
-                            {copiedText === 'phone' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                            {copiedText === 'phone' ? 'Copied' : 'Copy'}
                           </button>
                         </div>
                       )}
                       {viewingCustomer.email && (
                         <div className="flex items-center space-x-1">
-                          <Mail className="w-3.5 h-3.5 text-slate-400" />
-                          <span className="text-slate-600 dark:text-slate-300">{viewingCustomer.email}</span>
+                          <span className="text-black dark:text-slate-300">{viewingCustomer.email}</span>
                           <button
                             type="button"
                             onClick={() => handleCopy(viewingCustomer.email!, 'email')}
-                            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 ml-0.5 cursor-pointer"
+                            className="text-black hover:text-black dark:hover:text-slate-200 ml-0.5 cursor-pointer"
                             title="Copy Email"
                           >
-                            {copiedText === 'email' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
+                            {copiedText === 'email' ? 'Copied' : 'Copy'}
                           </button>
                         </div>
                       )}
                       {viewingCustomer.gstin && (
                         <div className="flex items-center space-x-1 font-mono text-[11px]">
-                          <span className="font-semibold text-slate-600 dark:text-slate-300">GST: {viewingCustomer.gstin}</span>
+                          <span className="font-semibold text-black dark:text-slate-300">GST: {viewingCustomer.gstin}</span>
                         </div>
                       )}
                       {viewingCustomer.state && (
                         <div className="flex items-center space-x-1">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
                           <span>{viewingCustomer.city ? `${viewingCustomer.city}, ` : ''}{viewingCustomer.state}</span>
                         </div>
                       )}
@@ -753,7 +749,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(viewingCustomer)}
-                    className="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                    className="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-black dark:text-slate-200 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                     title="Edit Customer Profile & Settings"
                   >
                     <span>Edit Customer</span>
@@ -761,7 +757,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={() => setViewingCustomer(null)}
-                    className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                    className="p-1.5 text-black hover:text-black dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -771,49 +767,49 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
               {/* Summary Metrics Strip */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 bg-slate-50/50 dark:bg-slate-900/30 border-b border-slate-200 dark:border-slate-700 text-xs">
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
-                  <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
+                  <div className="flex items-center justify-between text-black dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Active Invoices</span>
                   </div>
-                  <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                  <div className="text-base font-extrabold text-black dark:text-white">
                     {viewingCustomerDocs.activeInvoices.length}
                   </div>
-                  <div className="text-[11px] font-semibold mt-0.5 text-slate-600 dark:text-slate-300">
+                  <div className="text-[11px] font-semibold mt-0.5 text-black dark:text-slate-300">
                     Due: {formatIndianCurrency(viewingCustomerDocs.totalOutstanding)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
-                  <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
+                  <div className="flex items-center justify-between text-black dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Quotations</span>
                   </div>
-                  <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                  <div className="text-base font-extrabold text-black dark:text-white">
                     {viewingCustomerDocs.customerQuotations.length}
                   </div>
-                  <div className="text-[11px] font-semibold mt-0.5 text-slate-600 dark:text-slate-300">
+                  <div className="text-[11px] font-semibold mt-0.5 text-black dark:text-slate-300">
                     Value: {formatIndianCurrency(viewingCustomerDocs.totalQuotationValue)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
-                  <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
+                  <div className="flex items-center justify-between text-black dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Completed Invoices</span>
                   </div>
-                  <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                  <div className="text-base font-extrabold text-black dark:text-white">
                     {viewingCustomerDocs.completedInvoices.length}
                   </div>
-                  <div className="text-[11px] font-semibold mt-0.5 text-slate-600 dark:text-slate-300">
+                  <div className="text-[11px] font-semibold mt-0.5 text-black dark:text-slate-300">
                     Settled: {formatIndianCurrency(viewingCustomerDocs.totalCompleted)}
                   </div>
                 </div>
 
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
-                  <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
+                  <div className="flex items-center justify-between text-black dark:text-slate-400 mb-1">
                     <span className="font-medium text-[11px] uppercase tracking-wider">Current Balance</span>
                   </div>
-                  <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                  <div className="text-base font-extrabold text-black dark:text-white">
                     {formatIndianCurrency(viewingCustomer.current_balance)}
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <div className="text-[11px] text-black dark:text-slate-400 mt-0.5">
                     Total Billed: {formatIndianCurrency(viewingCustomerDocs.totalInvoiced)}
                   </div>
                 </div>
@@ -826,15 +822,15 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setCustomerActiveTab('INVOICES')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     customerActiveTab === 'INVOICES'
-                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
-                      : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'border-slate-900 dark:border-white text-black dark:text-white'
+                      : 'border-transparent text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Invoices</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'INVOICES'
-                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                      ? 'bg-slate-200 text-black dark:bg-slate-700 dark:text-white'
+                      : 'bg-slate-100 text-black dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingCustomerDocs.activeInvoices.length}
                   </span>
@@ -845,15 +841,15 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setCustomerActiveTab('QUOTATIONS')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     customerActiveTab === 'QUOTATIONS'
-                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
-                      : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'border-slate-900 dark:border-white text-black dark:text-white'
+                      : 'border-transparent text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Quotations</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'QUOTATIONS'
-                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                      ? 'bg-slate-200 text-black dark:bg-slate-700 dark:text-white'
+                      : 'bg-slate-100 text-black dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingCustomerDocs.customerQuotations.length}
                   </span>
@@ -864,15 +860,15 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setCustomerActiveTab('COMPLETED')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     customerActiveTab === 'COMPLETED'
-                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
-                      : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'border-slate-900 dark:border-white text-black dark:text-white'
+                      : 'border-transparent text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Completed Invoices</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'COMPLETED'
-                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
-                      : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                      ? 'bg-slate-200 text-black dark:bg-slate-700 dark:text-white'
+                      : 'bg-slate-100 text-black dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingCustomerDocs.completedInvoices.length}
                   </span>
@@ -883,8 +879,8 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setCustomerActiveTab('PROFILE')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     customerActiveTab === 'PROFILE'
-                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
-                      : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
+                      ? 'border-slate-900 dark:border-white text-black dark:text-white'
+                      : 'border-transparent text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Customer Info & Bank</span>
@@ -897,24 +893,23 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 {customerActiveTab === 'INVOICES' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="font-bold text-slate-700 dark:text-slate-200">
+                      <div className="font-bold text-black dark:text-slate-200">
                         Active & Unpaid Invoices ({viewingCustomerDocs.activeInvoices.length})
                       </div>
-                      <div className="text-slate-500 dark:text-slate-400 text-[11px]">
-                        Pending Balance: <span className="font-bold text-slate-800 dark:text-slate-200">{formatIndianCurrency(viewingCustomerDocs.totalOutstanding)}</span>
+                      <div className="text-black dark:text-slate-400 text-[11px]">
+                        Pending Balance: <span className="font-bold text-black dark:text-slate-200">{formatIndianCurrency(viewingCustomerDocs.totalOutstanding)}</span>
                       </div>
                     </div>
 
                     {viewingCustomerDocs.activeInvoices.length === 0 ? (
-                      <div className="py-12 text-center text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
-                        <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto opacity-70" />
-                        <div className="font-semibold text-slate-600 dark:text-slate-300">No Pending Invoices!</div>
+                      <div className="py-12 text-center text-black border border-dashed border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
+                        <div className="font-semibold text-black dark:text-slate-300">No Pending Invoices!</div>
                         <div className="text-[11px]">All invoices for this customer are fully settled or none issued yet.</div>
                       </div>
                     ) : (
                       <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-x-auto shadow-2xs">
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wider">
+                          <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 font-semibold text-black dark:text-slate-400 text-[11px] uppercase tracking-wider">
                             <tr>
                               <th className="py-2.5 px-3">Invoice #</th>
                               <th className="py-2.5 px-3">Date</th>
@@ -931,10 +926,10 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                               const badge = getInvoiceStatusBadge(inv);
                               return (
                                 <tr key={inv.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-700/20">
-                                  <td className="py-2.5 px-3 font-bold font-mono text-slate-900 dark:text-slate-100">
+                                  <td className="py-2.5 px-3 font-bold font-mono text-black dark:text-slate-100">
                                     {inv.invoice_number}
                                   </td>
-                                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                                  <td className="py-2.5 px-3 text-black dark:text-slate-400">
                                     {formatDisplayDate(inv.invoice_date)}
                                   </td>
                                   <td className="py-2.5 px-3 whitespace-nowrap">
@@ -942,10 +937,10 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                                       <span
                                         className={`font-semibold ${
                                           countdown.daysLeft < 0
-                                            ? 'text-rose-600 dark:text-rose-400'
+                                            ? 'text-black dark:text-rose-400'
                                             : countdown.daysLeft === 0
-                                            ? 'text-amber-600 dark:text-amber-400'
-                                            : 'text-slate-600 dark:text-slate-300'
+                                            ? 'text-black dark:text-amber-400'
+                                            : 'text-black dark:text-slate-300'
                                         }`}
                                       >
                                         {countdown.daysLeft < 0
@@ -955,21 +950,21 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                                           : `${countdown.daysLeft}d left`}
                                       </span>
                                     ) : (
-                                      <span className="text-slate-400 font-mono">-</span>
+                                      <span className="text-black font-mono">-</span>
                                     )}
                                   </td>
                                   <td className="py-2.5 px-3">
-                                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${badge.className}`}>
+                                    <span className={`text-[10px] font-bold ${badge.className}`}>
                                       {badge.label}
                                     </span>
                                   </td>
-                                  <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
+                                  <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-slate-200">
                                     {formatIndianCurrency(inv.grand_total)}
                                   </td>
-                                  <td className="py-2.5 px-3 text-right font-mono text-slate-700 dark:text-slate-300">
+                                  <td className="py-2.5 px-3 text-right font-mono text-black dark:text-slate-300">
                                     {formatIndianCurrency(inv.paid_amount || '0')}
                                   </td>
-                                  <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
+                                  <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-slate-200">
                                     {formatIndianCurrency(inv.balance_amount)}
                                   </td>
                                 </tr>
@@ -986,24 +981,23 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 {customerActiveTab === 'QUOTATIONS' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="font-bold text-slate-700 dark:text-slate-200">
+                      <div className="font-bold text-black dark:text-slate-200">
                         Quotations for this Customer ({viewingCustomerDocs.customerQuotations.length})
                       </div>
-                      <div className="text-slate-500 dark:text-slate-400 text-[11px]">
-                        Active Quotes Value: <span className="font-bold text-slate-800 dark:text-slate-100">{formatIndianCurrency(viewingCustomerDocs.totalQuotationValue)}</span>
+                      <div className="text-black dark:text-slate-400 text-[11px]">
+                        Active Quotes Value: <span className="font-bold text-black dark:text-slate-100">{formatIndianCurrency(viewingCustomerDocs.totalQuotationValue)}</span>
                       </div>
                     </div>
 
                     {viewingCustomerDocs.customerQuotations.length === 0 ? (
-                      <div className="py-12 text-center text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
-                        <FileText className="w-8 h-8 text-indigo-400 mx-auto opacity-70" />
-                        <div className="font-semibold text-slate-600 dark:text-slate-300">No Quotations Found</div>
+                      <div className="py-12 text-center text-black border border-dashed border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
+                        <div className="font-semibold text-black dark:text-slate-300">No Quotations Found</div>
                         <div className="text-[11px]">No quotations have been created for this customer yet.</div>
                       </div>
                     ) : (
                       <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-x-auto shadow-2xs">
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wider">
+                          <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 font-semibold text-black dark:text-slate-400 text-[11px] uppercase tracking-wider">
                             <tr>
                               <th className="py-2.5 px-3">Quotation #</th>
                               <th className="py-2.5 px-3">Date</th>
@@ -1017,24 +1011,24 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                               const badge = getQuotationStatusBadge(q.status);
                               return (
                                 <tr key={q.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-700/20">
-                                  <td className="py-2.5 px-3 font-bold font-mono text-slate-900 dark:text-slate-100">
+                                  <td className="py-2.5 px-3 font-bold font-mono text-black dark:text-slate-100">
                                     {q.quotation_number}
                                     {q.revision_number > 0 && (
-                                      <span className="ml-1 text-[10px] text-slate-400">R{q.revision_number}</span>
+                                      <span className="ml-1 text-[10px] text-black">R{q.revision_number}</span>
                                     )}
                                   </td>
-                                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                                  <td className="py-2.5 px-3 text-black dark:text-slate-400">
                                     {formatDisplayDate(q.quotation_date)}
                                   </td>
-                                  <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                                  <td className="py-2.5 px-3 text-black dark:text-slate-400">
                                     {formatDisplayDate(q.valid_until_date)}
                                   </td>
                                   <td className="py-2.5 px-3">
-                                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${badge.className}`}>
+                                    <span className={`text-[10px] font-bold ${badge.className}`}>
                                       {badge.label}
                                     </span>
                                   </td>
-                                  <td className="py-2.5 px-3 text-right font-mono font-extrabold text-slate-900 dark:text-white">
+                                  <td className="py-2.5 px-3 text-right font-mono font-extrabold text-black dark:text-white">
                                     {formatIndianCurrency(q.grand_total)}
                                   </td>
                                 </tr>
@@ -1051,24 +1045,23 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 {customerActiveTab === 'COMPLETED' && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <div className="font-bold text-slate-700 dark:text-slate-200">
+                      <div className="font-bold text-black dark:text-slate-200">
                         Completed & Settled Invoices ({viewingCustomerDocs.completedInvoices.length})
                       </div>
-                      <div className="text-slate-500 dark:text-slate-400 text-[11px]">
-                        Total Settled: <span className="font-bold text-slate-800 dark:text-slate-200">{formatIndianCurrency(viewingCustomerDocs.totalCompleted)}</span>
+                      <div className="text-black dark:text-slate-400 text-[11px]">
+                        Total Settled: <span className="font-bold text-black dark:text-slate-200">{formatIndianCurrency(viewingCustomerDocs.totalCompleted)}</span>
                       </div>
                     </div>
 
                     {viewingCustomerDocs.completedInvoices.length === 0 ? (
-                      <div className="py-12 text-center text-slate-400 border border-dashed border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
-                        <CheckCircle2 className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-                        <div className="font-semibold text-slate-600 dark:text-slate-300">No Completed Invoices Yet</div>
+                      <div className="py-12 text-center text-black border border-dashed border-slate-200 dark:border-slate-700 rounded-xl space-y-1">
+                        <div className="font-semibold text-black dark:text-slate-300">No Completed Invoices Yet</div>
                         <div className="text-[11px]">Invoices will appear here once they are finalized and fully paid with ₹0 balance.</div>
                       </div>
                     ) : (
                       <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-x-auto shadow-2xs">
                         <table className="w-full text-left text-xs">
-                          <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 font-semibold text-slate-600 dark:text-slate-400 text-[11px] uppercase tracking-wider">
+                          <thead className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 font-semibold text-black dark:text-slate-400 text-[11px] uppercase tracking-wider">
                             <tr>
                               <th className="py-2.5 px-3">Invoice #</th>
                               <th className="py-2.5 px-3">Date</th>
@@ -1081,25 +1074,24 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {viewingCustomerDocs.completedInvoices.map((inv) => (
                               <tr key={inv.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-700/20">
-                                <td className="py-2.5 px-3 font-bold font-mono text-slate-900 dark:text-slate-100">
+                                <td className="py-2.5 px-3 font-bold font-mono text-black dark:text-slate-100">
                                   {inv.invoice_number}
                                 </td>
-                                <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                                <td className="py-2.5 px-3 text-black dark:text-slate-400">
                                   {formatDisplayDate(inv.invoice_date)}
                                 </td>
                                 <td className="py-2.5 px-3">
-                                  <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
-                                    <CheckCircle className="w-3 h-3" />
+                                  <span className="inline-flex items-center space-x-1 text-[10px] font-bold text-black dark:text-emerald-400">
                                     <span>Completed</span>
                                   </span>
                                 </td>
-                                <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
+                                <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-slate-200">
                                   {formatIndianCurrency(inv.grand_total)}
                                 </td>
-                                <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-800 dark:text-slate-200">
+                                <td className="py-2.5 px-3 text-right font-mono font-bold text-black dark:text-slate-200">
                                   {formatIndianCurrency(inv.paid_amount || inv.grand_total)}
                                 </td>
-                                <td className="py-2.5 px-3 text-right font-mono text-slate-400">
+                                <td className="py-2.5 px-3 text-right font-mono text-black">
                                   ₹0.00
                                 </td>
                               </tr>
@@ -1117,24 +1109,24 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Address & Identity */}
                       <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
-                        <div className="font-bold text-slate-800 dark:text-slate-100 text-xs">
+                        <div className="font-bold text-black dark:text-slate-100 text-xs">
                           <span>Address & Contact Information</span>
                         </div>
                         <div className="space-y-2 text-xs">
                           <div>
-                            <span className="text-slate-400 font-medium">Billing Address:</span>
-                            <div className="font-medium text-slate-800 dark:text-slate-200 mt-0.5 whitespace-pre-line">
+                            <span className="text-black font-medium">Billing Address:</span>
+                            <div className="font-medium text-black dark:text-slate-200 mt-0.5 whitespace-pre-line">
                               {viewingCustomer.billing_address || 'No billing address provided.'}
                             </div>
                           </div>
                           <div className="grid grid-cols-2 gap-2 pt-1">
                             <div>
-                              <span className="text-slate-400 font-medium">City:</span>
-                              <div className="font-semibold text-slate-800 dark:text-slate-200">{viewingCustomer.city || '-'}</div>
+                              <span className="text-black font-medium">City:</span>
+                              <div className="font-semibold text-black dark:text-slate-200">{viewingCustomer.city || '-'}</div>
                             </div>
                             <div>
-                              <span className="text-slate-400 font-medium">State & Code:</span>
-                              <div className="font-semibold text-slate-800 dark:text-slate-200">
+                              <span className="text-black font-medium">State & Code:</span>
+                              <div className="font-semibold text-black dark:text-slate-200">
                                 {viewingCustomer.state || '-'} {viewingCustomer.state_code ? `(${viewingCustomer.state_code})` : ''}
                               </div>
                             </div>
@@ -1144,31 +1136,31 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
 
                       {/* Tax & Registration */}
                       <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
-                        <div className="font-bold text-slate-800 dark:text-slate-100 text-xs">
+                        <div className="font-bold text-black dark:text-slate-100 text-xs">
                           <span>Tax & Payment Terms</span>
                         </div>
                         <div className="grid grid-cols-2 gap-3 text-xs">
                           <div>
-                            <span className="text-slate-400 font-medium">GSTIN:</span>
-                            <div className="font-mono font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+                            <span className="text-black font-medium">GSTIN:</span>
+                            <div className="font-mono font-bold text-black dark:text-slate-200 mt-0.5">
                               {viewingCustomer.gstin || '-'}
                             </div>
                           </div>
                           <div>
-                            <span className="text-slate-400 font-medium">PAN:</span>
-                            <div className="font-mono font-bold text-slate-800 dark:text-slate-200 mt-0.5">
+                            <span className="text-black font-medium">PAN:</span>
+                            <div className="font-mono font-bold text-black dark:text-slate-200 mt-0.5">
                               {viewingCustomer.pan || '-'}
                             </div>
                           </div>
                           <div>
-                            <span className="text-slate-400 font-medium">Year of Registration:</span>
-                            <div className="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
+                            <span className="text-black font-medium">Year of Registration:</span>
+                            <div className="font-semibold text-black dark:text-slate-200 mt-0.5">
                               {viewingCustomer.registration_year || '-'}
                             </div>
                           </div>
                           <div>
-                            <span className="text-slate-400 font-medium">Payment Reminder:</span>
-                            <div className="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
+                            <span className="text-black font-medium">Payment Reminder:</span>
+                            <div className="font-semibold text-black dark:text-slate-200 mt-0.5">
                               {viewingCustomer.payment_terms_days > 0 ? `${viewingCustomer.payment_terms_days} days after invoice` : 'None configured'}
                             </div>
                           </div>
@@ -1178,7 +1170,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
 
                     {/* Bank Accounts */}
                     <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
-                      <div className="font-bold text-slate-800 dark:text-slate-100 flex items-center justify-between text-xs">
+                      <div className="font-bold text-black dark:text-slate-100 flex items-center justify-between text-xs">
                         <span>Bank Account Details</span>
                       </div>
 
@@ -1186,32 +1178,32 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                       {viewingCustomer.bank_name || viewingCustomer.bank_account_no ? (
                         <div className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-slate-800 dark:text-slate-200">{viewingCustomer.bank_name || 'Primary Bank'}</span>
-                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-brand-50 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
+                            <span className="font-bold text-black dark:text-slate-200">{viewingCustomer.bank_name || 'Primary Bank'}</span>
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-50 text-black dark:bg-brand-950/50 dark:text-brand-300">
                               Primary Account
                             </span>
                           </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                            <div><span className="text-slate-400 font-sans text-xs">A/c: </span>{viewingCustomer.bank_account_no || '-'}</div>
-                            <div><span className="text-slate-400 font-sans text-xs">IFSC: </span>{viewingCustomer.bank_ifsc || '-'}</div>
-                            <div><span className="text-slate-400 font-sans text-xs">Branch: </span><span className="font-sans">{viewingCustomer.bank_branch || '-'}</span></div>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-[11px] text-black dark:text-slate-300">
+                            <div><span className="text-black font-sans text-xs">A/c: </span>{viewingCustomer.bank_account_no || '-'}</div>
+                            <div><span className="text-black font-sans text-xs">IFSC: </span>{viewingCustomer.bank_ifsc || '-'}</div>
+                            <div><span className="text-black font-sans text-xs">Branch: </span><span className="font-sans">{viewingCustomer.bank_branch || '-'}</span></div>
                           </div>
                         </div>
                       ) : (
-                        <div className="text-slate-400 text-xs py-2">No primary bank account configured.</div>
+                        <div className="text-black text-xs py-2">No primary bank account configured.</div>
                       )}
 
                       {/* Additional Bank Accounts */}
                       {viewingCustomer.additional_bank_accounts && viewingCustomer.additional_bank_accounts.length > 0 && (
                         <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-700">
-                          <span className="font-semibold text-slate-600 dark:text-slate-400 text-[11px]">Additional Bank Accounts:</span>
+                          <span className="font-semibold text-black dark:text-slate-400 text-[11px]">Additional Bank Accounts:</span>
                           {viewingCustomer.additional_bank_accounts.map((b, idx) => (
                             <div key={idx} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs space-y-1">
-                              <div className="font-bold text-slate-800 dark:text-slate-200">{b.bank_name || `Account #${idx + 1}`}</div>
-                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-[11px] text-slate-600 dark:text-slate-300">
-                                <div><span className="text-slate-400 font-sans text-xs">A/c: </span>{b.bank_account_no || '-'}</div>
-                                <div><span className="text-slate-400 font-sans text-xs">IFSC: </span>{b.bank_ifsc || '-'}</div>
-                                <div><span className="text-slate-400 font-sans text-xs">Branch: </span><span className="font-sans">{b.bank_branch || '-'}</span></div>
+                              <div className="font-bold text-black dark:text-slate-200">{b.bank_name || `Account #${idx + 1}`}</div>
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-[11px] text-black dark:text-slate-300">
+                                <div><span className="text-black font-sans text-xs">A/c: </span>{b.bank_account_no || '-'}</div>
+                                <div><span className="text-black font-sans text-xs">IFSC: </span>{b.bank_ifsc || '-'}</div>
+                                <div><span className="text-black font-sans text-xs">Branch: </span><span className="font-sans">{b.bank_branch || '-'}</span></div>
                               </div>
                             </div>
                           ))}
@@ -1222,8 +1214,8 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                     {/* Notes */}
                     {viewingCustomer.notes && (
                       <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/40 space-y-1">
-                        <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">Notes / Remarks:</span>
-                        <p className="text-slate-600 dark:text-slate-300 whitespace-pre-line text-xs">{viewingCustomer.notes}</p>
+                        <span className="font-bold text-black dark:text-slate-200 text-xs">Notes / Remarks:</span>
+                        <p className="text-black dark:text-slate-300 whitespace-pre-line text-xs">{viewingCustomer.notes}</p>
                       </div>
                     )}
 
@@ -1242,14 +1234,14 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
 
               {/* Modal Footer */}
               <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between">
-                <div className="text-slate-400 text-[11px]">
+                <div className="text-black text-[11px]">
                   Showing all recorded documents for {viewingCustomer.name}
                 </div>
                 <div className="flex items-center space-x-2">
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(viewingCustomer)}
-                    className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                    className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                   >
                     <span>Edit Customer</span>
                   </button>
@@ -1274,10 +1266,10 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-              <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+              <h2 className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
                 <span>{editingCustomer.id ? 'Customer Details & Settings' : 'Add New Customer'}</span>
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsModalOpen(false)} className="text-black hover:text-black">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1286,7 +1278,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Customer Type *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Customer Type *</label>
                   </div>
                   <SearchableSelect
                     options={customerTypeOptions}
@@ -1297,68 +1289,68 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Customer / Trade Name *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Customer / Trade Name *</label>
                   </div>
                   <input
                     type="text"
                     placeholder="Customer Name"
                     value={editingCustomer.name || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, name: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Mobile Phone *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Mobile Phone *</label>
                   </div>
                   <input
                     type="text"
                     placeholder="Mobile"
                     value={editingCustomer.mobile || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, mobile: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Email</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Email</label>
                   </div>
                   <input
                     type="email"
                     placeholder="accounts@client.com"
                     value={editingCustomer.email || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, email: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div className="col-span-2 grid grid-cols-3 gap-x-6 gap-y-4">
                   <div>
                     <div className="flex items-center justify-between h-6 mb-1.5">
-                      <label className="font-semibold text-slate-700 dark:text-slate-300">GST Number</label>
+                      <label className="font-semibold text-black dark:text-slate-300">GST Number</label>
                     </div>
                     <input
                       type="text"
                       placeholder="15-character GST Number"
                       value={editingCustomer.gstin || ''}
                       onChange={(e) => setEditingCustomer({ ...editingCustomer, gstin: e.target.value.toUpperCase() })}
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono uppercase bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono uppercase bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   </div>
                   <div>
                     <div className="flex items-center justify-between h-6 mb-1.5">
-                      <label className="font-semibold text-slate-700 dark:text-slate-300">PAN</label>
+                      <label className="font-semibold text-black dark:text-slate-300">PAN</label>
                     </div>
                     <input
                       type="text"
                       placeholder="10-digit PAN"
                       value={editingCustomer.pan || ''}
                       onChange={(e) => setEditingCustomer({ ...editingCustomer, pan: e.target.value.toUpperCase() })}
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono uppercase bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono uppercase bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   </div>
                   <div>
                     <div className="flex items-center justify-between h-6 mb-1.5">
-                      <label className="font-semibold text-slate-700 dark:text-slate-300">Year of Registration</label>
+                      <label className="font-semibold text-black dark:text-slate-300">Year of Registration</label>
                     </div>
                     <input
                       type="text"
@@ -1372,37 +1364,37 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                           registration_year: e.target.value.replace(/[^0-9]/g, '').slice(0, 4),
                         })
                       }
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   </div>
                 </div>
                 <div className="col-span-2">
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Billing Address</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Billing Address</label>
                   </div>
                   <textarea
                     rows={2}
                     placeholder="Street Address, Area"
                     value={editingCustomer.billing_address || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, billing_address: e.target.value })}
-                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg p-2.5 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg p-2.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">City</label>
+                    <label className="font-semibold text-black dark:text-slate-300">City</label>
                   </div>
                   <input
                     type="text"
                     placeholder="City"
                     value={editingCustomer.city || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, city: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">State & Code *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">State & Code *</label>
                   </div>
                   <SearchableSelect
                     options={stateOptions}
@@ -1420,7 +1412,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div className="col-span-2">
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="font-semibold text-black dark:text-slate-300">
                       <span>Payment Reminder (Days to Remind Customer)</span>
                     </label>
                   </div>
@@ -1435,9 +1427,9 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         const raw = e.target.value.replace(/[^0-9]/g, '');
                         setReminderDaysInput(raw);
                       }}
-                      className="w-36 h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-36 h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] text-black dark:text-slate-400">
                       Days after invoice date. Automatically sets Due Date, counts down remaining days, and alerts in Notifications 1 week before due date.
                     </span>
                   </div>
@@ -1446,17 +1438,17 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 {/* Bank Details section matching creating a company */}
                 <div className="col-span-2 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <div className="text-xs font-bold text-black dark:text-slate-200">
                       <span>Bank Account Details</span>
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-black mt-0.5">
                       Bank and settlement details for direct NEFT/RTGS payments, refunds, and record keeping
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleAddBankAccount}
-                    className="inline-flex items-center px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-300 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap"
                   >
                     <span>Add Another Bank Account</span>
                   </button>
@@ -1464,50 +1456,50 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
 
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Bank Name</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Bank Name</label>
                   </div>
                   <input
                     type="text"
                     value={editingCustomer.bank_name || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, bank_name: e.target.value })}
                     placeholder="Enter Bank Name"
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Bank Account Number</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Bank Account Number</label>
                   </div>
                   <input
                     type="text"
                     value={editingCustomer.bank_account_no || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, bank_account_no: e.target.value })}
                     placeholder="Account Number"
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">IFSC Code</label>
+                    <label className="font-semibold text-black dark:text-slate-300">IFSC Code</label>
                   </div>
                   <input
                     type="text"
                     value={editingCustomer.bank_ifsc || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, bank_ifsc: e.target.value.toUpperCase() })}
                     placeholder="Enter IFSC Code"
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono uppercase bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono uppercase bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Branch Details</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Branch Details</label>
                   </div>
                   <input
                     type="text"
                     value={editingCustomer.bank_branch || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, bank_branch: e.target.value })}
                     placeholder="e.g. Main Branch, MG Road"
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
 
@@ -1518,22 +1510,21 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                     className="col-span-2 p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 space-y-3"
                   >
                     <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-slate-700 pb-1.5">
-                      <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wide">
+                      <span className="text-[11px] font-bold text-black dark:text-slate-200 uppercase tracking-wide">
                         Additional Bank Account #{idx + 2}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleRemoveBankAccount(idx)}
-                        className="inline-flex items-center space-x-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700 px-1.5 py-0.5 rounded hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-colors"
+                        className="inline-flex items-center space-x-1 text-[11px] font-semibold text-black hover:text-black px-1.5 py-0.5 rounded hover:bg-slate-100 dark:hover:bg-rose-900/30 transition-colors"
                         title="Remove this bank account"
                       >
-                        <Trash2 className="w-3 h-3" />
                         <span>Remove</span>
                       </button>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Bank Name</label>
+                        <label className="block font-semibold text-black dark:text-slate-300 mb-1">Bank Name</label>
                         <input
                           type="text"
                           value={bank.bank_name || ''}
@@ -1543,7 +1534,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         />
                       </div>
                       <div>
-                        <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Bank Account Number</label>
+                        <label className="block font-semibold text-black dark:text-slate-300 mb-1">Bank Account Number</label>
                         <input
                           type="text"
                           value={bank.bank_account_no || ''}
@@ -1553,7 +1544,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         />
                       </div>
                       <div>
-                        <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">IFSC Code</label>
+                        <label className="block font-semibold text-black dark:text-slate-300 mb-1">IFSC Code</label>
                         <input
                           type="text"
                           value={bank.bank_ifsc || ''}
@@ -1563,7 +1554,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         />
                       </div>
                       <div>
-                        <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Branch Details</label>
+                        <label className="block font-semibold text-black dark:text-slate-300 mb-1">Branch Details</label>
                         <input
                           type="text"
                           value={bank.bank_branch || ''}
@@ -1578,7 +1569,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
 
                 {/* Notes / Extra Company Details */}
                 <div className="col-span-2 pt-3 border-t border-slate-200 dark:border-slate-700">
-                  <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label className="block font-semibold text-black dark:text-slate-300 mb-1">
                     Notes / Extra Company Details
                   </label>
                   <textarea
@@ -1603,9 +1594,8 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                         setIsModalOpen(false);
                       }
                     }}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg font-semibold transition-colors border border-rose-200 dark:border-rose-900/50"
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs text-black hover:text-black hover:bg-slate-100 dark:hover:bg-rose-950/40 rounded-lg font-semibold transition-colors border border-slate-200 dark:border-rose-900/50"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Customer</span>
                   </button>
                 )}
@@ -1621,7 +1611,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
+                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
                 >
                   Save Customer
                 </button>

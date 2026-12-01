@@ -375,10 +375,10 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
             Products & Services Catalogue
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5">
             Manage inventory items, HSN/SAC codes, GST tax rates, and selling prices
           </p>
         </div>
@@ -387,7 +387,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
           <button
             type="button"
             onClick={() => setIsCategoryModalOpen(true)}
-            className="inline-flex items-center space-x-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700"
+            className="inline-flex items-center space-x-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-black dark:bg-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700"
           >
             <span>Categories</span>
           </button>
@@ -413,7 +413,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
               setInlineCatName('');
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
             <span>New Item</span>
           </button>
@@ -429,8 +429,8 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
               onClick={() => setItemTypeFilter(t)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 itemTypeFilter === t
-                  ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
-                  : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                  ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
+                  : 'bg-white dark:bg-slate-800 text-black dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
               }`}
             >
               {t === 'ALL' ? 'All Items' : t === 'PRODUCT' ? 'Products' : 'Services'}
@@ -441,7 +441,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 outline-none"
+              className="border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 text-black dark:text-slate-300 outline-none"
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -452,7 +452,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
         </div>
 
         <div className="relative w-72">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-black absolute left-3 top-2.5" />
           <input
             type="text"
             placeholder="Search item name, SKU, HSN..."
@@ -466,7 +466,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
       {/* Products Table */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-black dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
             <tr>
               <th className="py-3 px-4">Item Name</th>
               <th className="py-3 px-4">Type</th>
@@ -481,7 +481,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-slate-400">
+                <td colSpan={8} className="py-8 text-center text-black">
                   No items found. Click "+ New Item" to populate your catalog.
                 </td>
               </tr>
@@ -506,20 +506,20 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                           e.stopPropagation();
                           handleOpenEdit(p);
                         }}
-                        className="text-left font-bold text-slate-900 dark:text-white focus:outline-none cursor-pointer"
+                        className="text-left font-bold text-black dark:text-white focus:outline-none cursor-pointer"
                         title="Click to view and edit details"
                       >
                         {p.name}
                       </button>
-                      {p.sku && <div className="text-[10px] text-slate-400 font-mono">SKU: {p.sku}</div>}
+                      {p.sku && <div className="text-[10px] text-black font-mono">SKU: {p.sku}</div>}
                       {p.custom_notes && p.custom_notes.length > 0 && (
                         <div className="mt-1 space-y-0.5">
                           {p.custom_notes.slice(0, 2).map((note, idx) => (
                             <div
                               key={idx}
-                              className="text-[10px] text-slate-500 dark:text-slate-400 flex items-start space-x-1"
+                              className="text-[10px] text-black dark:text-slate-400 flex items-start space-x-1"
                             >
-                              <span className="font-mono text-brand-600 dark:text-brand-400 font-semibold shrink-0">
+                              <span className="font-mono text-black dark:text-brand-400 font-semibold shrink-0">
                                 #{idx + 1}
                               </span>
                               <span className="truncate max-w-xs" title={note}>{note}</span>
@@ -527,7 +527,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                           ))}
                           {p.custom_notes.length > 2 && (
                             <div
-                              className="text-[10px] text-brand-600 dark:text-brand-400 font-semibold"
+                              className="text-[10px] text-black dark:text-brand-400 font-semibold"
                               title={p.custom_notes.map((n, i) => `#${i + 1}: ${n}`).join('\n')}
                             >
                               +{p.custom_notes.length - 2} more note{p.custom_notes.length - 2 > 1 ? 's' : ''}
@@ -537,20 +537,20 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       )}
                     </td>
                     <td className="py-3 px-4">
-                      <span className="font-medium text-slate-700 dark:text-slate-300">
+                      <span className="font-medium text-black dark:text-slate-300">
                         {p.item_type === 'SERVICE' ? 'Service' : 'Product'}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                    <td className="py-3 px-4 text-black dark:text-slate-400">
                       {p.category_name || '-'}
                     </td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                    <td className="py-3 px-4 font-mono text-[11px] text-black dark:text-slate-400">
                       {p.hsn_or_sac || '-'}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-slate-700 dark:text-slate-300">
+                    <td className="py-3 px-4 font-semibold text-black dark:text-slate-300">
                       {p.gst_rate}%
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
+                    <td className="py-3 px-4 text-right font-bold text-black dark:text-white">
                       {p.min_selling_price && p.max_selling_price ? (
                         <div>
                           {formatIndianCurrency(p.min_selling_price)} – {formatIndianCurrency(p.max_selling_price)}
@@ -565,19 +565,19 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                     </td>
                     <td className="py-3 px-4 text-right font-semibold">
                       {p.item_type === 'SERVICE' ? (
-                        <span className="text-slate-400 font-normal">N/A (Service)</span>
+                        <span className="text-black font-normal">N/A (Service)</span>
                       ) : (
-                        <span className={`inline-flex items-center space-x-1 ${isLowStock ? 'text-amber-600' : 'text-slate-800 dark:text-slate-200'}`}>
-                          {isLowStock && <AlertTriangle className="w-3.5 h-3.5 mr-0.5" />}
+                        <span className={`inline-flex items-center space-x-1 ${isLowStock ? 'text-black' : 'text-black dark:text-slate-200'}`}>
+                          
                           <span>{p.current_stock} {p.unit}</span>
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
+                    <td className="py-3 px-4 text-right font-bold text-black dark:text-white">
                       {Number(p.purchase_price) > 0 ? (
                         formatIndianCurrency(p.purchase_price)
                       ) : (
-                        <span className="text-slate-400 font-normal">₹ 0.00</span>
+                        <span className="text-black font-normal">₹ 0.00</span>
                       )}
                     </td>
                   </tr>
@@ -594,14 +594,14 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-              <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+              <h2 className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
                 <span>
                   {editingProduct.id
                     ? `${editingProduct.item_type === 'SERVICE' ? 'Service' : 'Product'} Details & Settings`
                     : 'New Product / Service'}
                 </span>
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsModalOpen(false)} className="text-black hover:text-black">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -610,12 +610,12 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Item Type *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Item Type *</label>
                   </div>
                   <select
                     value={editingProduct.item_type || 'PRODUCT'}
                     onChange={(e) => setEditingProduct({ ...editingProduct, item_type: e.target.value as any })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   >
                     <option value="PRODUCT">Physical Product (Track Stock)</option>
                     <option value="SERVICE">Professional Service (No Stock)</option>
@@ -623,14 +623,14 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Item Name *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Item Name *</label>
                     <button
                       type="button"
                       onClick={handleToggleNotesSection}
                       className={`inline-flex items-center space-x-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border transition-colors ${
                         showNotesSection
                           ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-slate-900 dark:border-slate-100'
-                          : 'text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-600'
+                          : 'text-black hover:text-black bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 border-slate-300 dark:border-slate-600'
                       }`}
                       title={showNotesSection ? 'Save & close notes section' : 'Add or edit custom notes for this item'}
                     >
@@ -650,7 +650,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                     placeholder="Product or Service Name"
                     value={editingProduct.name || ''}
                     onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
 
@@ -659,16 +659,16 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-700 pb-2">
                       <div className="flex items-center space-x-2">
                         <div>
-                          <div className="font-bold text-slate-800 dark:text-slate-100 text-xs">
+                          <div className="font-bold text-black dark:text-slate-100 text-xs">
                             Custom Product Notes
                           </div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[10px] text-black">
                             Enter number of products to create matching notes (e.g. warranty, hard disk / serial numbers)
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <label className="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                        <label className="flex items-center space-x-1.5 text-[11px] font-semibold text-black dark:text-slate-300">
                           <span>No. of Products:</span>
                           <input
                             type="number"
@@ -683,14 +683,14 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                         <button
                           type="button"
                           onClick={handleAddNote}
-                          className="inline-flex items-center space-x-1 px-2.5 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded text-[11px] font-semibold shadow-xs transition-colors"
+                          className="inline-flex items-center space-x-1 px-2.5 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded text-[11px] font-semibold shadow-xs transition-colors"
                         >
                           <span>Add Note</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleCloseNotesSection}
-                          className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors"
+                          className="p-1 text-black hover:text-black dark:hover:text-slate-200 rounded hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors"
                           title="Save & close notes"
                         >
                           <X className="w-4 h-4" />
@@ -699,14 +699,14 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                     </div>
 
                     {(editingProduct.custom_notes || []).length === 0 ? (
-                      <div className="text-center py-3 text-[11px] text-slate-400">
-                        Enter number of products above or click <span className="font-semibold text-brand-600">+ Add Note</span> to add notes.
+                      <div className="text-center py-3 text-[11px] text-black">
+                        Enter number of products above or click <span className="font-semibold text-black">+ Add Note</span> to add notes.
                       </div>
                     ) : (
                       <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                         {(editingProduct.custom_notes || []).map((note, idx) => (
                           <div key={idx} className="flex items-center space-x-2">
-                            <span className="w-8 shrink-0 text-center py-1 bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded font-mono text-[11px] font-bold">
+                            <span className="w-8 shrink-0 text-center py-1 bg-slate-200/80 dark:bg-slate-700 text-black dark:text-slate-200 rounded font-mono text-[11px] font-bold">
                               #{idx + 1}
                             </span>
                             <input
@@ -719,7 +719,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                             <button
                               type="button"
                               onClick={() => handleRemoveNote(idx)}
-                              className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-colors"
+                              className="p-1 text-black hover:text-black rounded hover:bg-slate-100 dark:hover:bg-rose-900/30 transition-colors"
                               title={`Remove Note #${idx + 1}`}
                             >
                               <X className="w-3.5 h-3.5" />
@@ -732,19 +732,19 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                 )}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">HSN or SAC Code *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">HSN or SAC Code *</label>
                   </div>
                   <input
                     type="text"
                     placeholder="e.g. 8517 or 9983"
                     value={editingProduct.hsn_or_sac || ''}
                     onChange={(e) => setEditingProduct({ ...editingProduct, hsn_or_sac: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Category</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Category</label>
                     <button
                       type="button"
                       onClick={() => {
@@ -757,8 +757,8 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       }}
                       className={`inline-flex items-center space-x-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border transition-colors ${
                         isInlineCatOpen
-                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-900 dark:border-white shadow-xs'
-                          : 'text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                          ? 'bg-white dark:bg-slate-800 text-black dark:text-white border-slate-900 dark:border-white shadow-xs'
+                          : 'text-black hover:text-black bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                       }`}
                       title={isInlineCatOpen ? 'Close new category input' : 'Create a new category and save it'}
                     >
@@ -772,7 +772,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                     placeholder="-- No Category --"
                   />
                   {isInlineCatOpen && (
-                    <div className="mt-2 flex items-center space-x-1.5 p-2 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg">
+                    <div className="mt-2 flex items-center space-x-1.5 p-2 bg-slate-50 dark:bg-emerald-950/30 border border-slate-200 dark:border-emerald-800 rounded-lg">
                       <input
                         type="text"
                         autoFocus
@@ -794,7 +794,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                         type="button"
                         disabled={creatingInlineCat || !inlineCatName.trim()}
                         onClick={handleCreateInlineCategory}
-                        className="px-2.5 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded text-[11px] font-bold disabled:opacity-50 transition-colors shrink-0"
+                        className="px-2.5 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded text-[11px] font-bold disabled:opacity-50 transition-colors shrink-0"
                       >
                         {creatingInlineCat ? 'Saving...' : 'Add'}
                       </button>
@@ -804,7 +804,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                           setIsInlineCatOpen(false);
                           setInlineCatName('');
                         }}
-                        className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded"
+                        className="p-1 text-black hover:text-black dark:hover:text-slate-200 rounded"
                         title="Cancel"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -814,8 +814,8 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Selling Price (₹) *</label>
-                    <span className="text-[10px] text-slate-400 font-normal">Min / Max Range</span>
+                    <label className="font-semibold text-black dark:text-slate-300">Selling Price (₹) *</label>
+                    <span className="text-[10px] text-black font-normal">Min / Max Range</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -827,7 +827,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       onChange={(e) =>
                         setEditingProduct({ ...editingProduct, min_selling_price: e.target.value })
                       }
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                     <input
                       type="number"
@@ -838,14 +838,14 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       onChange={(e) =>
                         setEditingProduct({ ...editingProduct, max_selling_price: e.target.value })
                       }
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   </div>
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Purchase Price (₹)</label>
-                    <span className="text-[10px] text-slate-400 font-normal">Cost of acquisition</span>
+                    <label className="font-semibold text-black dark:text-slate-300">Purchase Price (₹)</label>
+                    <span className="text-[10px] text-black font-normal">Cost of acquisition</span>
                   </div>
                   <input
                     type="number"
@@ -853,17 +853,17 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                     placeholder="0.00"
                     value={editingProduct.purchase_price ?? ''}
                     onChange={(e) => setEditingProduct({ ...editingProduct, purchase_price: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">GST Tax Rate (%)</label>
+                    <label className="font-semibold text-black dark:text-slate-300">GST Tax Rate (%)</label>
                   </div>
                   <select
                     value={editingProduct.gst_rate || '18.00'}
                     onChange={(e) => setEditingProduct({ ...editingProduct, gst_rate: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   >
                     {GST_RATES.map((rate) => (
                       <option key={rate} value={rate}>{rate}%</option>
@@ -872,7 +872,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Unit of Measure</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Unit of Measure</label>
                   </div>
                   <SearchableSelect
                     options={unitOptions}
@@ -883,10 +883,10 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="font-semibold text-black dark:text-slate-300">
                       {editingProduct.id ? 'Stock on Hand / Quantity' : 'Opening Stock'}
                     </label>
-                    <span className="text-[10px] text-slate-400 font-normal">
+                    <span className="text-[10px] text-black font-normal">
                       {editingProduct.id ? 'Current stock count' : 'Initial quantity'}
                     </span>
                   </div>
@@ -898,17 +898,17 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       placeholder="0"
                       value={editingProduct.current_stock ?? ''}
                       onChange={(e) => setEditingProduct({ ...editingProduct, current_stock: e.target.value })}
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   ) : (
-                    <div className="w-full h-9 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg px-3 flex items-center text-slate-400 text-xs italic bg-slate-50/50 dark:bg-slate-800/50">
+                    <div className="w-full h-9 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg px-3 flex items-center text-black text-xs italic bg-slate-50/50 dark:bg-slate-800/50">
                       Not applicable for services
                     </div>
                   )}
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Minimum Stock Alert</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Minimum Stock Alert</label>
                   </div>
                   {editingProduct.item_type === 'PRODUCT' ? (
                     <input
@@ -917,36 +917,36 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       placeholder="5"
                       value={editingProduct.minimum_stock ?? ''}
                       onChange={(e) => setEditingProduct({ ...editingProduct, minimum_stock: e.target.value })}
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   ) : (
-                    <div className="w-full h-9 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg px-3 flex items-center text-slate-400 text-xs italic bg-slate-50/50 dark:bg-slate-800/50">
+                    <div className="w-full h-9 border border-dashed border-slate-200 dark:border-slate-700 rounded-lg px-3 flex items-center text-black text-xs italic bg-slate-50/50 dark:bg-slate-800/50">
                       Not applicable for services
                     </div>
                   )}
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">SKU / Code</label>
+                    <label className="font-semibold text-black dark:text-slate-300">SKU / Code</label>
                   </div>
                   <input
                     type="text"
                     placeholder="e.g. PRD-1001"
                     value={editingProduct.sku || ''}
                     onChange={(e) => setEditingProduct({ ...editingProduct, sku: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Barcode / EAN</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Barcode / EAN</label>
                   </div>
                   <input
                     type="text"
                     placeholder="e.g. 8901234567890"
                     value={editingProduct.barcode || ''}
                     onChange={(e) => setEditingProduct({ ...editingProduct, barcode: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
               </div>
@@ -963,9 +963,8 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                         setIsModalOpen(false);
                       }
                     }}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg font-semibold transition-colors border border-rose-200 dark:border-rose-900/50"
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs text-black hover:text-black hover:bg-slate-100 dark:hover:bg-rose-950/40 rounded-lg font-semibold transition-colors border border-slate-200 dark:border-rose-900/50"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete {editingProduct.item_type === 'SERVICE' ? 'Service' : 'Product'}</span>
                   </button>
                 )}
@@ -981,7 +980,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
+                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
                 >
                   Save Item
                 </button>
@@ -998,10 +997,10 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-lg overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-              <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+              <h2 className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
                 <span>Manage Product Categories</span>
               </h2>
-              <button onClick={() => setIsCategoryModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsCategoryModalOpen(false)} className="text-black hover:text-black">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1009,7 +1008,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
             <div className="p-5 space-y-4 text-xs">
               {/* Add New Category */}
               <div className="p-3 bg-slate-50 dark:bg-slate-900/40 rounded-lg border border-slate-200 dark:border-slate-700 space-y-2">
-                <div className="font-semibold text-slate-700 dark:text-slate-300">Add New Category</div>
+                <div className="font-semibold text-black dark:text-slate-300">Add New Category</div>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -1021,7 +1020,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={handleCreateCategory}
-                    className="px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded font-bold cursor-pointer"
+                    className="px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded font-bold cursor-pointer"
                   >
                     Add
                   </button>
@@ -1030,23 +1029,23 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
 
               {/* Existing Categories List */}
               <div className="space-y-1.5 max-h-60 overflow-y-auto">
-                <div className="font-semibold text-slate-500 uppercase text-[10px]">Active Categories</div>
+                <div className="font-semibold text-black uppercase text-[10px]">Active Categories</div>
                 {categories.length === 0 ? (
-                  <div className="text-slate-400 py-3 text-center">No categories created yet.</div>
+                  <div className="text-black py-3 text-center">No categories created yet.</div>
                 ) : (
                   categories.map((cat) => (
                     <div
                       key={cat.id}
                       className="flex items-center justify-between p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
                     >
-                      <span className="font-semibold text-slate-800 dark:text-slate-200">{cat.name}</span>
+                      <span className="font-semibold text-black dark:text-slate-200">{cat.name}</span>
                       <button
                         type="button"
                         onClick={() => handleDeleteCategory(cat.id)}
-                        className="text-slate-400 hover:text-rose-600 p-1 transition-colors"
+                        className="text-black hover:text-black p-1 transition-colors"
                         title="Delete Category"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <span className="text-xs font-semibold">Delete</span>
                       </button>
                     </div>
                   ))

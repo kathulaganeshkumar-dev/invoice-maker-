@@ -500,8 +500,8 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
         onClick={handleToggleOpen}
         className={`relative p-1.5 rounded-md transition-colors ${
           isOpen
-            ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-            : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+            ? 'bg-slate-50 text-black dark:bg-brand-950/60 dark:text-brand-300'
+            : 'text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
         }`}
         title={
           visibleNotifications.length > 0
@@ -512,9 +512,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
         <Bell className="w-4 h-4" />
         {visibleNotifications.length > 0 && (
           <span
-            className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold text-white flex items-center justify-center shadow-sm ${
-              criticalCount > 0 ? 'bg-rose-600' : 'bg-amber-500'
-            }`}
+            className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-extrabold text-white bg-slate-900 flex items-center justify-center shadow-sm"
           >
             {visibleNotifications.length > 99 ? '99+' : visibleNotifications.length}
           </span>
@@ -526,11 +524,11 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
           {/* Header */}
           <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <h3 className="text-xs font-extrabold text-slate-800 dark:text-slate-100">
+              <h3 className="text-xs font-extrabold text-black dark:text-slate-100">
                 Notifications &amp; Reminders
               </h3>
               {visibleNotifications.length > 0 && (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-black dark:bg-slate-700 dark:text-slate-200">
                   {visibleNotifications.length}
                 </span>
               )}
@@ -540,7 +538,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                 <button
                   type="button"
                   onClick={handleDeleteAllForToday}
-                  className="px-2 py-1 text-[10px] font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 rounded transition-colors"
+                  className="px-2 py-1 text-[10px] font-semibold text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 rounded transition-colors"
                   title="Clear all notifications in this tab for today (they will return tomorrow if still pending)"
                 >
                   Clear Today
@@ -549,7 +547,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+                className="p-1 text-black hover:text-black dark:hover:text-slate-200 rounded hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
                 title="Close"
               >
                 <X className="w-4 h-4" />
@@ -575,8 +573,8 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                   onClick={() => setActiveCategory(tab.key)}
                   className={`px-2.5 py-1 rounded-md font-semibold whitespace-nowrap transition-colors ${
                     isActive
-                      ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
+                      : 'text-black dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {tab.label} ({counts[tab.key]})
@@ -588,15 +586,15 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
           {/* Notifications List */}
           <div className="max-h-[420px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
             {!companyId ? (
-              <div className="py-10 px-4 text-center text-xs text-slate-400">
+              <div className="py-10 px-4 text-center text-xs text-black">
                 Select a business profile to view notifications.
               </div>
             ) : filtered.length === 0 ? (
               <div className="py-10 px-4 text-center space-y-2">
-                <div className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                <div className="text-xs font-bold text-black dark:text-slate-200">
                   {deletedTodayActiveCount > 0 ? 'Cleared for today!' : 'All caught up!'}
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-[11px] text-black">
                   {deletedTodayActiveCount > 0
                     ? `${deletedTodayActiveCount} deleted reminder${deletedTodayActiveCount === 1 ? '' : 's'} will return automatically tomorrow until cleared.`
                     : 'No pending reminders in this category right now.'}
@@ -605,7 +603,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                   <button
                     type="button"
                     onClick={handleRestoreDeletedToday}
-                    className="mt-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    className="mt-1 text-[11px] font-semibold text-black dark:text-slate-300 hover:text-black dark:hover:text-white"
                   >
                     Restore deleted today ({deletedTodayActiveCount})
                   </button>
@@ -626,28 +624,28 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                     className="flex-1 min-w-0 text-left"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                      <div className="text-xs font-bold text-black dark:text-slate-100 truncate">
                         {n.title}
                       </div>
                       <span
-                        className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-semibold ${
+                        className={`shrink-0 text-[10px] font-semibold ${
                           n.severity === 'critical'
-                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
-                            : 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                            ? 'text-black dark:text-rose-400'
+                            : 'text-black dark:text-amber-400'
                         }`}
                       >
                         {n.badge}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                    <div className="text-[11px] text-black dark:text-slate-400 mt-0.5 truncate">
                       {n.subtitle}
                     </div>
                     {n.amount && (
                       <div className="flex items-center justify-between gap-2 mt-1">
-                        <span className="text-[11px] font-extrabold text-slate-800 dark:text-slate-200 font-mono">
+                        <span className="text-[11px] font-extrabold text-black dark:text-slate-200 font-mono">
                           Due Amount: {n.amount}
                         </span>
-                        <span className="text-[9px] font-semibold text-slate-400">
+                        <span className="text-[9px] font-semibold text-black">
                           Daily until cleared
                         </span>
                       </div>
@@ -656,7 +654,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                   <button
                     type="button"
                     onClick={(e) => handleDeleteForToday(n.id, e)}
-                    className="mt-0.5 px-2 py-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-[11px] font-medium rounded transition-colors shrink-0"
+                    className="mt-0.5 px-2 py-1 text-black hover:text-black dark:hover:text-slate-200 text-[11px] font-medium rounded transition-colors shrink-0"
                     title="Delete for today (will come back tomorrow if not cleared)"
                   >
                     Dismiss
@@ -667,14 +665,14 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
           </div>
 
           {/* Footer info */}
-          <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 text-[10px] text-slate-500 flex items-center justify-between gap-2">
+          <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 text-[10px] text-black flex items-center justify-between gap-2">
             <span>Deleted alerts return tomorrow until cleared</span>
             <div className="flex items-center space-x-2 shrink-0">
               {deletedTodayActiveCount > 0 && filtered.length > 0 && (
                 <button
                   type="button"
                   onClick={handleRestoreDeletedToday}
-                  className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold"
+                  className="text-black dark:text-slate-300 hover:text-black dark:hover:text-white font-semibold"
                   title="Restore alerts deleted earlier today"
                 >
                   Restore ({deletedTodayActiveCount})
@@ -684,7 +682,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                 <button
                   type="button"
                   onClick={handleEnableDesktopAlerts}
-                  className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold"
+                  className="text-black dark:text-slate-300 hover:text-black dark:hover:text-white font-semibold"
                   title="Enable local Windows desktop reminder popups"
                 >
                   Desktop Alerts
@@ -697,7 +695,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                     setIsOpen(false);
                     setShowDailyPopup(true);
                   }}
-                  className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-semibold"
+                  className="text-black dark:text-slate-300 hover:text-black dark:hover:text-white font-semibold"
                 >
                   Daily Summary
                 </button>
@@ -715,20 +713,20 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
             {/* Header */}
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-extrabold text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+                <h3 className="text-sm font-extrabold text-black dark:text-slate-100 flex items-center space-x-2">
                   <span>Daily Payment &amp; Stock Reminders</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">
+                  <span className="text-[10px] font-bold text-black dark:text-slate-300">
                     {visibleNotifications.length} Pending
                   </span>
                 </h3>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-[11px] text-black dark:text-slate-400 mt-0.5">
                   {formatDateDdMmYyyy(new Date())} • Reminds every day from 7 days before due date until cleared manually
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleDismissForToday}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
+                className="text-black hover:text-black dark:hover:text-slate-200 p-1"
                 title="Dismiss for today (will remind again tomorrow)"
               >
                 <X className="w-5 h-5" />
@@ -738,20 +736,20 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
             {/* Quick Totals Strip */}
             <div className="px-5 py-2.5 bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-800 grid grid-cols-3 gap-2 text-[11px]">
               <div className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
-                <div className="text-[10px] font-semibold text-slate-500">Vendor Due ({counts.VENDOR_DUE})</div>
-                <div className="font-extrabold text-rose-600 font-mono mt-0.5">
+                <div className="text-[10px] font-semibold text-black">Vendor Due ({counts.VENDOR_DUE})</div>
+                <div className="font-extrabold text-black font-mono mt-0.5">
                   {formatIndianCurrency(dailyTotals.vendorTotal)}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
-                <div className="text-[10px] font-semibold text-slate-500">Customer Due ({counts.CUSTOMER_DUE})</div>
-                <div className="font-extrabold text-sky-600 font-mono mt-0.5">
+                <div className="text-[10px] font-semibold text-black">Customer Due ({counts.CUSTOMER_DUE})</div>
+                <div className="font-extrabold text-black font-mono mt-0.5">
                   {formatIndianCurrency(dailyTotals.customerTotal)}
                 </div>
               </div>
               <div className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
-                <div className="text-[10px] font-semibold text-slate-500">Inventory Alerts</div>
-                <div className="font-extrabold text-amber-600 mt-0.5">
+                <div className="text-[10px] font-semibold text-black">Inventory Alerts</div>
+                <div className="font-extrabold text-black mt-0.5">
                   {counts.INVENTORY} Item{counts.INVENTORY === 1 ? '' : 's'}
                 </div>
               </div>
@@ -766,24 +764,24 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center flex-wrap gap-1.5">
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
+                      <span className="text-xs font-bold text-black dark:text-slate-100 truncate">
                         {n.title}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                        className={`text-[10px] font-semibold ${
                           n.severity === 'critical'
-                            ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800'
-                            : 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+                            ? 'text-black dark:text-rose-400'
+                            : 'text-black dark:text-amber-400'
                         }`}
                       >
                         {n.badge}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                    <div className="text-[11px] text-black dark:text-slate-400 mt-0.5 truncate">
                       {n.subtitle}
                     </div>
                     {n.amount && (
-                      <div className="text-xs font-extrabold text-slate-900 dark:text-white mt-0.5 font-mono">
+                      <div className="text-xs font-extrabold text-black dark:text-white mt-0.5 font-mono">
                         Pending: {n.amount}
                       </div>
                     )}
@@ -793,7 +791,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                     <button
                       type="button"
                       onClick={(e) => handleDeleteForToday(n.id, e)}
-                      className="px-2 py-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 text-xs font-semibold rounded transition-colors"
+                      className="px-2 py-1 text-black hover:text-black dark:hover:text-slate-200 text-xs font-semibold rounded transition-colors"
                       title="Dismiss for today (will come back tomorrow)"
                     >
                       Dismiss
@@ -804,7 +802,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                         handleDismissForToday();
                         onNavigate(n.targetTab);
                       }}
-                      className="px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-[11px] font-bold shadow-xs transition-colors"
+                      className="px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-[11px] font-bold shadow-xs transition-colors"
                     >
                       {n.category === 'INVENTORY' ? 'Check Stock' : 'Clear Payment'}
                     </button>
@@ -820,16 +818,16 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
                   <button
                     type="button"
                     onClick={handleEnableDesktopAlerts}
-                    className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                    className="text-[11px] font-semibold text-black dark:text-slate-300 hover:text-black dark:hover:text-white"
                   >
                     Enable Daily Desktop Notifications
                   </button>
                 ) : desktopNotifStatus === 'granted' ? (
-                  <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[11px] font-semibold text-black dark:text-emerald-400">
                     Daily Desktop Alerts Active
                   </span>
                 ) : (
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-black">
                     Alerts repeat daily until cleared manually
                   </span>
                 )}
@@ -838,7 +836,7 @@ export const NotificationsBell: React.FC<Props> = ({ companyId, onNavigate, hasE
               <button
                 type="button"
                 onClick={handleDismissForToday}
-                className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors"
+                className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors"
               >
                 Remind Me Tomorrow
               </button>

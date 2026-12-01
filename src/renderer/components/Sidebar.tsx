@@ -54,8 +54,8 @@ export const Sidebar: React.FC<Props> = ({
               onClick={() => onSelectTab(item.id)}
               className={`w-full text-left px-3.5 py-2 rounded-lg text-sm font-semibold transition-all flex items-center justify-between ${
                 isActive
-                  ? 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
+                  ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs'
+                  : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-black dark:hover:text-slate-100'
               }`}
             >
               <span className="truncate block">{item.label}</span>
@@ -70,7 +70,7 @@ export const Sidebar: React.FC<Props> = ({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 transition-all"
+            className="w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-black dark:hover:text-slate-100 transition-all"
             title="Settings & Preferences (Deployment, Network, Business Rules)"
           >
             <span className="truncate block">Settings &amp; Preferences</span>
@@ -79,8 +79,8 @@ export const Sidebar: React.FC<Props> = ({
       )}
 
       {/* Software Build Info */}
-      <div className="px-4 pt-2.5 text-[10px] text-slate-400 space-y-0.5">
-        <div className="font-semibold text-slate-600 dark:text-slate-400">Enterprise Management v2.0.0</div>
+      <div className="px-4 pt-2.5 text-[10px] text-black space-y-0.5">
+        <div className="font-semibold text-black dark:text-slate-400">Enterprise Management v2.0.0</div>
         <div>Offline Enterprise Edition</div>
       </div>
     </aside>

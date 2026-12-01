@@ -119,10 +119,10 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
             Office Staff &amp; Workstation Work Summary
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5">
             Tracks how many invoices, quotations, purchase bills, and payments each office computer created.
           </p>
         </div>
@@ -144,8 +144,8 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
                 onClick={() => setActivityRange(opt.id)}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
                   activityRange === opt.id
-                    ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
+                    ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold border border-slate-400 dark:border-slate-500 shadow-xs'
+                    : 'text-black dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700'
                 }`}
               >
                 {opt.label}
@@ -158,58 +158,58 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
       {/* KPI Metric Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-black dark:text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Workstations</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+          <div className="text-lg font-extrabold text-black dark:text-white mt-1">
             {staffActivity.length} Active
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-black dark:text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Invoices</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+          <div className="text-lg font-extrabold text-black dark:text-white mt-1">
             {totals.invoices_count}
           </div>
-          <div className="text-[10px] text-slate-500 font-mono mt-0.5">
+          <div className="text-[10px] text-black font-mono mt-0.5">
             {formatIndianCurrency(totals.invoices_total.toFixed(2))}
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-black dark:text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Quotations</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+          <div className="text-lg font-extrabold text-black dark:text-white mt-1">
             {totals.quotations_count}
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-black dark:text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Purchase Bills</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+          <div className="text-lg font-extrabold text-black dark:text-white mt-1">
             {totals.purchases_count}
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-black dark:text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Payments</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+          <div className="text-lg font-extrabold text-black dark:text-white mt-1">
             {totals.payments_count}
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-black dark:text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Total Docs</span>
           </div>
-          <div className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
+          <div className="text-lg font-extrabold text-black dark:text-white mt-1">
             {totals.total_documents}
           </div>
         </div>
@@ -218,7 +218,7 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
       {/* Detailed Work Summary Table */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-black dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
             <tr>
               <th className="py-3 px-4">Staff PC / Workstation</th>
               <th className="py-3 px-4 text-right">Invoices</th>
@@ -226,44 +226,44 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
               <th className="py-3 px-4 text-right">Quotations</th>
               <th className="py-3 px-4 text-right">Purchase Bills</th>
               <th className="py-3 px-4 text-right">Payments (AR/AP)</th>
-              <th className="py-3 px-4 text-right font-bold text-slate-800 dark:text-slate-100">Total Docs</th>
+              <th className="py-3 px-4 text-right font-bold text-black dark:text-slate-100">Total Docs</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {loading ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-slate-400">
+                <td colSpan={7} className="py-8 text-center text-black">
                   Loading staff activity...
                 </td>
               </tr>
             ) : staffActivity.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-8 text-center text-slate-400">
+                <td colSpan={7} className="py-8 text-center text-black">
                   No staff workstation activity recorded in this period yet.
                 </td>
               </tr>
             ) : (
               staffActivity.map((row) => (
                 <tr key={row.device_id}>
-                  <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
+                  <td className="py-3 px-4 font-bold text-black dark:text-white">
                     {row.device_name}
                   </td>
-                  <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 text-right font-semibold text-black dark:text-slate-300">
                     {row.invoices_count}
                   </td>
-                  <td className="py-3 px-4 text-right font-mono text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 text-right font-mono text-black dark:text-slate-300">
                     {formatIndianCurrency(row.invoices_total || 0)}
                   </td>
-                  <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 text-right font-semibold text-black dark:text-slate-300">
                     {row.quotations_count}
                   </td>
-                  <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 text-right font-semibold text-black dark:text-slate-300">
                     {row.purchases_count}
                   </td>
-                  <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-300">
+                  <td className="py-3 px-4 text-right font-semibold text-black dark:text-slate-300">
                     {(row.customer_payments_count || 0) + (row.supplier_payments_count || 0)}
                   </td>
-                  <td className="py-3 px-4 text-right font-extrabold text-slate-900 dark:text-white">
+                  <td className="py-3 px-4 text-right font-extrabold text-black dark:text-white">
                     {row.total_documents}
                   </td>
                 </tr>
@@ -271,7 +271,7 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
             )}
           </tbody>
           {staffActivity.length > 0 && (
-            <tfoot className="bg-slate-50/80 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-700 font-bold text-slate-900 dark:text-white">
+            <tfoot className="bg-slate-50/80 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-700 font-bold text-black dark:text-white">
               <tr>
                 <td className="py-3 px-4">All Staff Total ({staffActivity.length} PCs)</td>
                 <td className="py-3 px-4 text-right">{totals.invoices_count}</td>
@@ -279,7 +279,7 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
                 <td className="py-3 px-4 text-right">{totals.quotations_count}</td>
                 <td className="py-3 px-4 text-right">{totals.purchases_count}</td>
                 <td className="py-3 px-4 text-right">{totals.payments_count}</td>
-                <td className="py-3 px-4 text-right font-extrabold text-slate-900 dark:text-white">
+                <td className="py-3 px-4 text-right font-extrabold text-black dark:text-white">
                   {totals.total_documents}
                 </td>
               </tr>

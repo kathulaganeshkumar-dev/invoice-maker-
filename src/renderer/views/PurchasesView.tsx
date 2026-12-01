@@ -20,7 +20,6 @@ import {
   Package,
   Tags,
   Warehouse as WarehouseIcon,
-  Edit2,
   Clock,
 } from 'lucide-react';
 
@@ -799,10 +798,10 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-slate-800 dark:text-slate-100 tracking-tight">
+          <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
             Purchases & Vendor Invoices
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-black dark:text-slate-400 mt-0.5">
             Record supplier bills, inward stock movements, and accounts payable
           </p>
         </div>
@@ -814,7 +813,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
               setWhForm(null);
               setIsWarehouseManagerOpen(true);
             }}
-            className="inline-flex items-center px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-200 rounded-lg text-xs font-bold shadow-sm transition-all"
+            className="inline-flex items-center px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 text-black dark:text-slate-200 rounded-lg text-xs font-bold shadow-sm transition-all"
           >
             <span>Warehouses ({warehouses.length})</span>
           </button>
@@ -827,7 +826,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
               setOverallDiscountValue('');
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
+            className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
             <span>New Purchase Bill</span>
           </button>
@@ -837,7 +836,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
       {/* Search */}
       <div className="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-between">
         <div className="relative w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-black absolute left-3 top-2.5" />
           <input
             type="text"
             placeholder="Search bill #, vendor name..."
@@ -851,7 +850,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
       {/* Table */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto shadow-sm">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+          <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-black dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
             <tr>
               <th className="py-3 px-4">Bill #</th>
               <th className="py-3 px-4">Date</th>
@@ -868,7 +867,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-8 text-center text-slate-400">
+                <td colSpan={10} className="py-8 text-center text-black">
                   No purchase bills recorded. Click "+ New Purchase Bill" to log vendor purchases.
                 </td>
               </tr>
@@ -885,32 +884,32 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                     <button
                       type="button"
                       onClick={() => setViewingBill(b)}
-                      className="font-semibold text-slate-800 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                      className="font-semibold text-black dark:text-slate-200 hover:text-black dark:hover:text-white cursor-pointer"
                       title="Click to view purchase bill details"
                     >
                       {b.bill_number}
                     </button>
                   </td>
-                  <td className="py-3 px-4 text-slate-600 dark:text-slate-400">
+                  <td className="py-3 px-4 text-black dark:text-slate-400">
                     {isoToDisplayDate(b.bill_date) || b.bill_date}
                   </td>
-                  <td className="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">
+                  <td className="py-3 px-4 font-semibold text-black dark:text-slate-100">
                     {b.supplier_name}
                   </td>
-                  <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-200">
+                  <td className="py-3 px-4 text-right font-semibold text-black dark:text-slate-200">
                     {formatIndianCurrency(new Decimal(b.subtotal || 0).toFixed(2))}
                   </td>
-                  <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-200">
+                  <td className="py-3 px-4 text-right font-semibold text-black dark:text-slate-200">
                     <div>{formatIndianCurrency(totalAfterGst.toFixed(2))}</div>
                     {taxDec.gt(0) && (
-                      <div className="text-[10px] font-normal text-slate-500 dark:text-slate-400">
+                      <div className="text-[10px] font-normal text-black dark:text-slate-400">
                         GST: {formatIndianCurrency(taxDec.toFixed(2))}
                       </div>
                     )}
                   </td>
                   <td className="py-3 px-4 text-right font-semibold">
                     {discDec.gt(0) ? (
-                      <div className="text-emerald-600 dark:text-emerald-400">
+                      <div className="text-black dark:text-emerald-400">
                         <div>- {formatIndianCurrency(discDec.toFixed(2))}</div>
                         {b.overall_discount_type === 'PERCENTAGE' &&
                           new Decimal(b.overall_discount_percentage || 0).gt(0) && (
@@ -920,13 +919,13 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                           )}
                       </div>
                     ) : (
-                      <span className="text-slate-400">{formatIndianCurrency('0.00')}</span>
+                      <span className="text-black">{formatIndianCurrency('0.00')}</span>
                     )}
                   </td>
-                  <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-white">
+                  <td className="py-3 px-4 text-right font-bold text-black dark:text-white">
                     {formatIndianCurrency(b.grand_total)}
                   </td>
-                  <td className="py-3 px-4 text-right font-bold text-rose-600">
+                  <td className="py-3 px-4 text-right font-bold text-black">
                     <div>{formatIndianCurrency(b.balance_amount)}</div>
                     {Number(b.balance_amount) > 0 && (() => {
                       const sup = suppliers.find((s) => s.id === b.supplier_id);
@@ -937,14 +936,13 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                           <span
                             className={`inline-flex items-center space-x-1 font-medium text-[11px] ${
                               cd.daysLeft <= 0
-                                ? 'text-rose-600 dark:text-rose-400 font-semibold'
+                                ? 'text-black dark:text-rose-400 font-semibold'
                                 : cd.daysLeft <= 5
-                                  ? 'text-amber-600 dark:text-amber-400'
-                                  : 'text-slate-600 dark:text-slate-400'
+                                  ? 'text-black dark:text-amber-400'
+                                  : 'text-black dark:text-slate-400'
                             }`}
                             title={`Payment Due Date: ${isoToDisplayDate(cd.dueDateStr) || cd.dueDateStr}`}
                           >
-                            <Clock className="w-2.5 h-2.5" />
                             <span>
                               {cd.daysLeft < 0
                                 ? `Overdue ${Math.abs(cd.daysLeft)}d`
@@ -961,8 +959,8 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                     <span
                       className={`font-bold text-xs ${
                         b.is_finalized
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-amber-700 dark:text-amber-400'
+                          ? 'text-black dark:text-emerald-400'
+                          : 'text-black dark:text-amber-400'
                       }`}
                     >
                       {b.is_finalized ? 'RECEIVED & POSTED' : 'DRAFT'}
@@ -974,20 +972,19 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                         <button
                           type="button"
                           onClick={() => handleFinalizeBill(b.id)}
-                          className="inline-flex items-center space-x-1 px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded text-[11px] font-bold shadow-sm"
+                          className="inline-flex items-center space-x-1 px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded text-[11px] font-bold shadow-sm"
                           title="Confirm Goods Inward into Warehouse"
                         >
-                          <PackageCheck className="w-3.5 h-3.5" />
                           <span>Receive Stock</span>
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => handleDeleteBill(b)}
-                        className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                        className="p-1 text-black hover:text-black transition-colors"
                         title={b.is_finalized ? 'Delete Purchase Bill & Reverse Stock' : 'Delete Draft Purchase Bill'}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <span className="text-xs font-semibold">Delete</span>
                       </button>
                     </div>
                   </td>
@@ -1005,10 +1002,10 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3">
           <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-[96vw] max-w-7xl max-h-[92vh] flex flex-col overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-              <h2 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+              <h2 className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
                 <span>Record Supplier Purchase Bill</span>
               </h2>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setIsModalOpen(false)} className="text-black hover:text-black">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1017,11 +1014,11 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Supplier *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Supplier *</label>
                     <button
                       type="button"
                       onClick={() => setIsQuickAddSupplierOpen(true)}
-                      className="text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-semibold cursor-pointer"
+                      className="text-xs text-black hover:text-black dark:text-slate-300 dark:hover:text-white font-semibold cursor-pointer"
                       title="Quickly create a new vendor"
                     >
                       <span>+ New Supplier</span>
@@ -1042,14 +1039,14 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Receiving Warehouse *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Receiving Warehouse *</label>
                     <button
                       type="button"
                       onClick={() => {
                         setWhForm({ name: '', code: `WH${String(warehouses.length + 1).padStart(2, '0')}`, address: '', is_default: warehouses.length === 0 });
                         setIsWarehouseManagerOpen(true);
                       }}
-                      className="text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-semibold cursor-pointer"
+                      className="text-xs text-black hover:text-black dark:text-slate-300 dark:hover:text-white font-semibold cursor-pointer"
                     >
                       <span>+ Manage / New</span>
                     </button>
@@ -1057,7 +1054,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                   <select
                     value={selectedWarehouseId}
                     onChange={(e) => setSelectedWarehouseId(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   >
                     {warehouses.length === 0 && <option value="">-- Create Warehouse First --</option>}
                     {warehouses.map((w) => (
@@ -1067,31 +1064,30 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Vendor Bill # *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Vendor Bill # *</label>
                   </div>
                   <input
                     type="text"
                     placeholder="Enter vendor bill number"
                     value={billNumber}
                     onChange={(e) => setBillNumber(e.target.value)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 font-mono text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 font-mono text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Bill Date</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Bill Date</label>
                   </div>
                   <DateInput
                     value={billDate}
                     onChange={(val) => setBillDate(val)}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                   {(() => {
                     const sup = suppliers.find((s) => s.id === selectedSupplierId);
                     if (!sup || !sup.payment_terms_days || sup.payment_terms_days <= 0) return null;
                     return (
-                      <div className="mt-1 text-[10px] font-semibold text-brand-700 dark:text-brand-300 flex items-center space-x-1">
-                        <Clock className="w-3 h-3 shrink-0" />
+                      <div className="mt-1 text-[10px] font-semibold text-black dark:text-brand-300 flex items-center space-x-1">
                         <span>
                           Pay in {sup.payment_terms_days} days (Due: {isoToDisplayDate(dueDate)})
                         </span>
@@ -1104,7 +1100,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
               {/* Items */}
               <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-visible mt-3">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold">
+                  <thead className="bg-slate-100 dark:bg-slate-700 text-black dark:text-slate-300 font-semibold">
                     <tr>
                       <th className="p-2 min-w-[230px]">
                         <div className="flex items-center justify-between gap-2">
@@ -1112,7 +1108,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                           <button
                             type="button"
                             onClick={() => handleOpenQuickProduct(null)}
-                            className="inline-flex items-center space-x-0.5 text-[10px] font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60 dark:border-emerald-800 border border-emerald-200 rounded px-1.5 py-0.5 transition-colors shrink-0"
+                            className="inline-flex items-center space-x-0.5 text-[10px] font-bold text-black hover:text-black bg-slate-50 hover:bg-slate-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60 dark:border-emerald-800 border border-slate-200 rounded px-1.5 py-0.5 transition-colors shrink-0"
                             title="Create a new product and add it to this bill"
                           >
                             <span>New Product</span>
@@ -1151,7 +1147,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                               copy[idx].hsn_code = e.target.value;
                               setItems(copy);
                             }}
-                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                           />
                         </td>
                         <td className="p-2 align-middle">
@@ -1166,7 +1162,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                               copy[idx].quantity = e.target.value;
                               setItems(copy);
                             }}
-                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                           />
                         </td>
                         <td className="p-2 align-middle">
@@ -1195,7 +1191,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                               copy[idx].amount_override = undefined;
                               setItems(copy);
                             }}
-                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                           />
                         </td>
                         <td className="p-2 align-middle">
@@ -1233,7 +1229,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                               }
                               setItems(copy);
                             }}
-                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                            className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                             title="Enter total line amount before GST (auto-calculates Purchase Rate)"
                           />
                         </td>
@@ -1250,7 +1246,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                                 copy[idx].min_selling_price = e.target.value;
                                 setItems(copy);
                               }}
-                              className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                              className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                               title="Minimum Selling Price (₹)"
                             />
                             <input
@@ -1264,7 +1260,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                                 copy[idx].max_selling_price = e.target.value;
                                 setItems(copy);
                               }}
-                              className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
+                              className="w-full border border-slate-200 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                               title="Maximum Selling Price (₹)"
                             />
                           </div>
@@ -1288,9 +1284,9 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                           <button
                             type="button"
                             onClick={() => handleRemoveItem(idx)}
-                            className="text-slate-400 hover:text-rose-600"
+                            className="text-black hover:text-black"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <span className="text-xs font-semibold">Delete</span>
                           </button>
                         </td>
                       </tr>
@@ -1304,11 +1300,11 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={handleAddItem}
-                    className="inline-flex items-center space-x-1 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white font-bold cursor-pointer"
+                    className="inline-flex items-center space-x-1 text-black hover:text-black dark:text-slate-300 dark:hover:text-white font-bold cursor-pointer"
                     title="Add new product row (Shortcut: Ctrl +)"
                   >
                     <span>+ Add Item Row</span>
-                    <kbd className="ml-1 text-[10px] font-mono font-normal px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400">
+                    <kbd className="ml-1 text-[10px] font-mono font-normal px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-black dark:text-slate-400">
                       Ctrl +
                     </kbd>
                   </button>
@@ -1316,19 +1312,19 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
 
                 {/* Overall Bill Value & Overall Discount Summary */}
                 <div className="w-full md:w-96 p-3.5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
-                  <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                  <div className="flex items-center justify-between text-black dark:text-slate-400">
                     <span>Subtotal (Taxable):</span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="font-semibold text-black dark:text-slate-200">
                       {formatIndianCurrency(billTotals.subtotal)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                  <div className="flex items-center justify-between text-black dark:text-slate-400">
                     <span>Total GST:</span>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="font-semibold text-black dark:text-slate-200">
                       {formatIndianCurrency(billTotals.totalTax)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-slate-700 dark:text-slate-300 font-semibold pt-1.5 border-t border-slate-200/80 dark:border-slate-700/80">
+                  <div className="flex items-center justify-between text-black dark:text-slate-300 font-semibold pt-1.5 border-t border-slate-200/80 dark:border-slate-700/80">
                     <span>Overall Bill Value:</span>
                     <span>{formatIndianCurrency(billTotals.grossTotal)}</span>
                   </div>
@@ -1336,7 +1332,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                   {/* Overall Discount Input */}
                   <div className="pt-1.5 border-t border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <label className="font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">
+                      <label className="font-semibold text-black dark:text-slate-200 whitespace-nowrap">
                         Overall Discount
                       </label>
                       <div className="flex items-center space-x-1.5">
@@ -1349,8 +1345,8 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                             }}
                             className={`px-2 py-1 text-[11px] font-bold transition-colors ${
                               overallDiscountType === 'AMOUNT'
-                                ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold'
-                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold'
+                                : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
                             }`}
                             title="Flat discount amount in ₹"
                           >
@@ -1364,8 +1360,8 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                             }}
                             className={`px-2 py-1 text-[11px] font-bold transition-colors ${
                               overallDiscountType === 'PERCENTAGE'
-                                ? 'bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-bold'
-                                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+                                ? 'bg-slate-200 dark:bg-slate-700 text-black dark:text-slate-100 font-bold'
+                                : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
                             }`}
                             title="Percentage discount on overall bill"
                           >
@@ -1379,7 +1375,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                           placeholder={overallDiscountType === 'PERCENTAGE' ? '0%' : '0.00'}
                           value={overallDiscountValue}
                           onChange={(e) => setOverallDiscountValue(e.target.value)}
-                          className="w-28 text-right border border-slate-300 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 font-semibold text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 outline-none"
+                          className="w-28 text-right border border-slate-300 dark:border-slate-600 rounded px-2 py-1 bg-white dark:bg-slate-700 font-semibold text-black dark:text-slate-100 focus:ring-2 focus:ring-brand-500 outline-none"
                           title={
                             overallDiscountType === 'PERCENTAGE'
                               ? 'Enter overall bill discount percentage'
@@ -1390,7 +1386,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                     </div>
 
                     {billTotals.hasDiscount && (
-                      <div className="flex items-center justify-between text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                      <div className="flex items-center justify-between text-[11px] text-black dark:text-emerald-400 font-semibold">
                         <span>
                           Discount Applied
                           {overallDiscountType === 'PERCENTAGE' ? ` (${billTotals.discountPercentage}%)` : ''}:
@@ -1399,7 +1395,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                       </div>
                     )}
                     {billTotals.isDiscountCapped && (
-                      <div className="text-[10px] text-amber-600 dark:text-amber-400 text-right">
+                      <div className="text-[10px] text-black dark:text-amber-400 text-right">
                         {overallDiscountType === 'PERCENTAGE'
                           ? 'Capped at 100% of overall bill value'
                           : 'Capped at overall bill value'}
@@ -1407,9 +1403,9 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between font-extrabold text-sm text-slate-900 dark:text-white pt-2 border-t border-slate-300 dark:border-slate-600">
+                  <div className="flex items-center justify-between font-extrabold text-sm text-black dark:text-white pt-2 border-t border-slate-300 dark:border-slate-600">
                     <span>Net Grand Total:</span>
-                    <span className="text-brand-600 dark:text-brand-400">
+                    <span className="text-black dark:text-brand-400">
                       {formatIndianCurrency(billTotals.netTotal)}
                     </span>
                   </div>
@@ -1418,12 +1414,12 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
             </div>
 
             <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 flex flex-wrap items-center justify-between gap-3">
-              <label className="inline-flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+              <label className="inline-flex items-center space-x-2 text-xs font-semibold text-black dark:text-slate-200 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={receiveImmediately}
                   onChange={(e) => setReceiveImmediately(e.target.checked)}
-                  className="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer"
+                  className="w-4 h-4 text-black rounded border-slate-300 focus:ring-emerald-500 cursor-pointer"
                 />
                 <span>Receive stock into Inventory immediately</span>
               </label>
@@ -1441,7 +1437,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                   type="button"
                   disabled={saving}
                   onClick={handleCreateBill}
-                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded text-xs font-bold shadow-sm disabled:opacity-50"
+                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded text-xs font-bold shadow-sm disabled:opacity-50"
                 >
                   {saving
                     ? 'Saving...'
@@ -1462,13 +1458,13 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+              <h3 className="font-bold text-sm text-black dark:text-slate-100">
                 <span>Create New Product (Saves to Products &amp; Inventory)</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setIsQuickProductOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-black hover:text-black"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1478,7 +1474,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
               <div className="grid grid-cols-2 gap-x-6 gap-y-4">
                 <div className="col-span-2">
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Product Name *</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Product Name *</label>
                   </div>
                   <input
                     type="text"
@@ -1486,31 +1482,31 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                     placeholder="e.g. Seagate 1TB Hard Disk"
                     value={quickProduct.name}
                     onChange={(e) => setQuickProduct({ ...quickProduct, name: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">HSN Code</label>
+                    <label className="font-semibold text-black dark:text-slate-300">HSN Code</label>
                   </div>
                   <input
                     type="text"
                     placeholder="e.g. 8471"
                     value={quickProduct.hsn_or_sac}
                     onChange={(e) => setQuickProduct({ ...quickProduct, hsn_or_sac: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Category</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Category</label>
                     <button
                       type="button"
                       onClick={() => {
                         setIsQuickInlineCatOpen((prev) => !prev);
                         setQuickInlineCatName('');
                       }}
-                      className="inline-flex items-center text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200"
+                      className="inline-flex items-center text-[11px] font-semibold text-black hover:text-black bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200"
                     >
                       <span>{isQuickInlineCatOpen ? 'Close' : '+ New'}</span>
                     </button>
@@ -1534,12 +1530,12 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                             handleCreateQuickInlineCategory();
                           }
                         }}
-                        className="flex-1 min-w-0 border border-emerald-300 rounded px-2 py-1 text-xs bg-white dark:bg-slate-800"
+                        className="flex-1 min-w-0 border border-slate-300 rounded px-2 py-1 text-xs bg-white dark:bg-slate-800"
                       />
                       <button
                         type="button"
                         onClick={handleCreateQuickInlineCategory}
-                        className="px-2 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-[10px] font-semibold shadow-xs"
+                        className="px-2 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-[10px] font-semibold shadow-xs"
                       >
                         Add
                       </button>
@@ -1548,7 +1544,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Purchase Price (₹)</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Purchase Price (₹)</label>
                   </div>
                   <input
                     type="number"
@@ -1557,12 +1553,12 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                     placeholder="0.00"
                     value={quickProduct.purchase_price}
                     onChange={(e) => setQuickProduct({ ...quickProduct, purchase_price: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Selling Price (₹)</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Selling Price (₹)</label>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -1572,7 +1568,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                       placeholder="Min Price"
                       value={quickProduct.min_selling_price}
                       onChange={(e) => setQuickProduct({ ...quickProduct, min_selling_price: e.target.value })}
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                     <input
                       type="number"
@@ -1581,18 +1577,18 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                       placeholder="Max Price"
                       value={quickProduct.max_selling_price}
                       onChange={(e) => setQuickProduct({ ...quickProduct, max_selling_price: e.target.value })}
-                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                      className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                     />
                   </div>
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">GST Rate (%)</label>
+                    <label className="font-semibold text-black dark:text-slate-300">GST Rate (%)</label>
                   </div>
                   <select
                     value={quickProduct.gst_rate}
                     onChange={(e) => setQuickProduct({ ...quickProduct, gst_rate: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   >
                     {GST_RATES.map((rate) => (
                       <option key={rate} value={rate}>{rate}%</option>
@@ -1601,7 +1597,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Unit of Measure</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Unit of Measure</label>
                   </div>
                   <SearchableSelect
                     options={unitOptions}
@@ -1612,7 +1608,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">Minimum Stock Alert</label>
+                    <label className="font-semibold text-black dark:text-slate-300">Minimum Stock Alert</label>
                   </div>
                   <input
                     type="number"
@@ -1621,19 +1617,19 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                     placeholder="5"
                     value={quickProduct.minimum_stock}
                     onChange={(e) => setQuickProduct({ ...quickProduct, minimum_stock: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300">SKU / Code</label>
+                    <label className="font-semibold text-black dark:text-slate-300">SKU / Code</label>
                   </div>
                   <input
                     type="text"
                     placeholder="e.g. PRD-1001"
                     value={quickProduct.sku}
                     onChange={(e) => setQuickProduct({ ...quickProduct, sku: e.target.value })}
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
               </div>
@@ -1650,7 +1646,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
               <button
                 type="button"
                 onClick={handleSaveQuickProduct}
-                className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
+                className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
               >
                 Save Product &amp; Add to Bill
               </button>
@@ -1667,17 +1663,17 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
           <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
               <div>
-                <h2 className="font-extrabold text-base text-slate-800 dark:text-slate-100 flex items-center space-x-2">
+                <h2 className="font-extrabold text-base text-black dark:text-slate-100 flex items-center space-x-2">
                     <span>Purchase Bill: {viewingBill.bill_number}</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300">
-                      {viewingBill.is_finalized ? 'RECEIVED & POSTED' : 'DRAFT'}
+                    <span className="text-xs font-bold text-black dark:text-brand-300">
+                      ({viewingBill.is_finalized ? 'RECEIVED & POSTED' : 'DRAFT'})
                     </span>
                   </h2>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-xs text-black">
                     Bill Date: {isoToDisplayDate(viewingBill.bill_date) || viewingBill.bill_date} | Due Date: {isoToDisplayDate(viewingBill.due_date) || viewingBill.due_date}
                   </div>
                 </div>
-              <button onClick={() => setViewingBill(null)} className="text-slate-400 hover:text-slate-600 p-1">
+              <button onClick={() => setViewingBill(null)} className="text-black hover:text-black p-1">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -1685,31 +1681,31 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
             <div className="p-6 overflow-y-auto space-y-5 text-xs flex-1">
               <div className="p-4 bg-slate-50 dark:bg-slate-900/40 rounded-xl border border-slate-200 dark:border-slate-700 grid grid-cols-2 gap-4">
                 <div>
-                  <div className="font-semibold text-slate-400 uppercase text-[10px]">Vendor / Supplier</div>
-                  <div className="font-bold text-sm text-slate-800 dark:text-slate-200 mt-0.5">{viewingBill.supplier_name}</div>
+                  <div className="font-semibold text-black uppercase text-[10px]">Vendor / Supplier</div>
+                  <div className="font-bold text-sm text-black dark:text-slate-200 mt-0.5">{viewingBill.supplier_name}</div>
                   {viewingBill.supplier_gstin && (
-                    <div className="font-mono text-slate-500 mt-1">GST Number: {viewingBill.supplier_gstin}</div>
+                    <div className="font-mono text-black mt-1">GST Number: {viewingBill.supplier_gstin}</div>
                   )}
                 </div>
 
                 <div>
-                  <div className="font-semibold text-slate-400 uppercase text-[10px]">Accounts Payable Summary</div>
-                  <div className="mt-1 text-slate-700 dark:text-slate-300">
-                    <div>Balance Due: <span className="font-bold text-rose-600">{formatIndianCurrency(viewingBill.balance_amount)}</span></div>
-                    <div>Paid Amount: <span className="font-bold text-emerald-600">{formatIndianCurrency(viewingBill.paid_amount)}</span></div>
+                  <div className="font-semibold text-black uppercase text-[10px]">Accounts Payable Summary</div>
+                  <div className="mt-1 text-black dark:text-slate-300">
+                    <div>Balance Due: <span className="font-bold text-black">{formatIndianCurrency(viewingBill.balance_amount)}</span></div>
+                    <div>Paid Amount: <span className="font-bold text-black">{formatIndianCurrency(viewingBill.paid_amount)}</span></div>
                   </div>
                 </div>
                 {viewingBill.notes && (
                   <div className="col-span-2 pt-2 border-t border-slate-200 dark:border-slate-700">
-                    <div className="font-semibold text-slate-400 uppercase text-[10px]">Notes / Extra Details</div>
-                    <div className="text-slate-700 dark:text-slate-300 whitespace-pre-line mt-0.5">{viewingBill.notes}</div>
+                    <div className="font-semibold text-black uppercase text-[10px]">Notes / Extra Details</div>
+                    <div className="text-black dark:text-slate-300 whitespace-pre-line mt-0.5">{viewingBill.notes}</div>
                   </div>
                 )}
               </div>
 
               <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 font-semibold uppercase text-[10px]">
+                  <thead className="bg-slate-100 dark:bg-slate-900 text-black dark:text-slate-400 font-semibold uppercase text-[10px]">
                     <tr>
                       <th className="py-2.5 px-3">Item Name</th>
                       <th className="py-2.5 px-2">HSN</th>
@@ -1722,8 +1718,8 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {viewingBill.items?.map((it, idx) => (
                       <tr key={idx}>
-                        <td className="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">{it.item_name}</td>
-                        <td className="py-2.5 px-2 font-mono text-slate-500">{it.hsn_code || '-'}</td>
+                        <td className="py-2.5 px-3 font-semibold text-black dark:text-slate-200">{it.item_name}</td>
+                        <td className="py-2.5 px-2 font-mono text-black">{it.hsn_code || '-'}</td>
                         <td className="py-2.5 px-2 text-right">{it.quantity} {it.unit}</td>
                         <td className="py-2.5 px-2 text-right">{formatIndianCurrency(it.rate)}</td>
                         <td className="py-2.5 px-2 text-right">{it.gst_rate}%</td>
@@ -1736,17 +1732,17 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
 
               <div className="flex justify-end">
                 <div className="w-72 space-y-1.5 p-3.5 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
-                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                  <div className="flex justify-between text-black dark:text-slate-400">
                     <span>Subtotal:</span>
                     <span>{formatIndianCurrency(viewingBill.subtotal)}</span>
                   </div>
-                  <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                  <div className="flex justify-between text-black dark:text-slate-400">
                     <span>Total Tax:</span>
                     <span>{formatIndianCurrency(viewingBill.total_tax)}</span>
                   </div>
                   {Number(viewingBill.overall_discount_amount || 0) > 0 && (
                     <>
-                      <div className="flex justify-between text-slate-700 dark:text-slate-300 font-semibold pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
+                      <div className="flex justify-between text-black dark:text-slate-300 font-semibold pt-1 border-t border-slate-200/80 dark:border-slate-700/80">
                         <span>Overall Bill Value:</span>
                         <span>
                           {formatIndianCurrency(
@@ -1756,7 +1752,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                           )}
                         </span>
                       </div>
-                      <div className="flex justify-between text-emerald-700 dark:text-emerald-400 font-semibold">
+                      <div className="flex justify-between text-black dark:text-emerald-400 font-semibold">
                         <span>
                           Overall Discount
                           {viewingBill.overall_discount_type === 'PERCENTAGE' &&
@@ -1768,9 +1764,9 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                       </div>
                     </>
                   )}
-                  <div className="flex justify-between font-extrabold text-sm text-slate-900 dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
+                  <div className="flex justify-between font-extrabold text-sm text-black dark:text-white pt-2 border-t border-slate-200 dark:border-slate-700">
                     <span>Grand Total:</span>
-                    <span className="text-brand-600 dark:text-brand-400">{formatIndianCurrency(viewingBill.grand_total)}</span>
+                    <span className="text-black dark:text-brand-400">{formatIndianCurrency(viewingBill.grand_total)}</span>
                   </div>
                 </div>
               </div>
@@ -1781,9 +1777,8 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                 <button
                   type="button"
                   onClick={() => handleDeleteBill(viewingBill)}
-                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
+                  className="inline-flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold text-black hover:text-black hover:bg-slate-100 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
                 >
-                  <Trash2 className="w-4 h-4" />
                   <span>{viewingBill.is_finalized ? 'Delete Purchase & Reverse Stock' : 'Delete Draft Bill'}</span>
                 </button>
               </div>
@@ -1795,7 +1790,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                       await handleFinalizeBill(viewingBill.id);
                       setViewingBill(null);
                     }}
-                    className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
+                    className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-xs font-semibold shadow-xs"
                   >
                     Receive Stock & Post Inward
                   </button>
@@ -1803,7 +1798,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                 <button
                   type="button"
                   onClick={() => setViewingBill(null)}
-                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 rounded text-xs font-semibold hover:bg-slate-100"
+                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 text-black dark:text-slate-300 rounded text-xs font-semibold hover:bg-slate-100"
                 >
                   Close
                 </button>
@@ -1820,7 +1815,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden text-xs">
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
-              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
+              <h3 className="font-bold text-sm text-black dark:text-slate-100">
                 <span>Manage Receiving Warehouses</span>
               </h3>
               <button
@@ -1828,7 +1823,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                   setIsWarehouseManagerOpen(false);
                   setWhForm(null);
                 }}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-black hover:text-black"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1836,8 +1831,8 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
 
             <div className="p-5 overflow-y-auto space-y-4 flex-1">
               {whForm ? (
-                <div className="p-4 border border-brand-200 dark:border-slate-700 rounded-xl bg-brand-50/40 dark:bg-slate-900/40 space-y-3">
-                  <div className="font-bold text-slate-800 dark:text-slate-100">
+                <div className="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-900/40 space-y-3">
+                  <div className="font-bold text-black dark:text-slate-100">
                     {whForm.id ? 'Edit Warehouse' : 'Create New Warehouse'}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
@@ -1891,7 +1886,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                     <button
                       type="button"
                       onClick={handleSaveWarehouse}
-                      className="px-3.5 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded font-semibold text-xs shadow-xs"
+                      className="px-3.5 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded font-semibold text-xs shadow-xs"
                     >
                       Save Warehouse
                     </button>
@@ -1909,7 +1904,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                         is_default: warehouses.length === 0,
                       })
                     }
-                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded font-bold cursor-pointer"
+                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded font-bold cursor-pointer"
                   >
                     <span>New Warehouse</span>
                   </button>
@@ -1918,7 +1913,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
 
               <div className="border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden">
                 <table className="w-full text-left">
-                  <thead className="bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 font-semibold uppercase text-[10px]">
+                  <thead className="bg-slate-100 dark:bg-slate-900 text-black dark:text-slate-400 font-semibold uppercase text-[10px]">
                     <tr>
                       <th className="py-2 px-3">Name</th>
                       <th className="py-2 px-3">Code</th>
@@ -1930,19 +1925,19 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {warehouses.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-6 text-center text-slate-400">
+                        <td colSpan={5} className="py-6 text-center text-black">
                           No warehouses created yet. Click "+ New Warehouse" above.
                         </td>
                       </tr>
                     ) : (
                       warehouses.map((w) => (
                         <tr key={w.id}>
-                          <td className="py-2 px-3 font-bold text-slate-800 dark:text-slate-100">{w.name}</td>
+                          <td className="py-2 px-3 font-bold text-black dark:text-slate-100">{w.name}</td>
                           <td className="py-2 px-3 font-mono">{w.code}</td>
-                          <td className="py-2 px-3 text-slate-500">{w.address || '-'}</td>
+                          <td className="py-2 px-3 text-black">{w.address || '-'}</td>
                           <td className="py-2 px-3 text-center">
                             {w.is_default ? (
-                              <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-[10px] font-bold">
+                              <span className="text-black dark:text-emerald-400 text-[10px] font-bold">
                                 Default
                               </span>
                             ) : (
@@ -1952,7 +1947,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                                   await api.updateWarehouse(companyId, w.id, { is_default: true });
                                   await loadMaster();
                                 }}
-                                className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white font-semibold"
+                                className="text-black hover:text-black dark:text-slate-400 dark:hover:text-white font-semibold"
                               >
                                 Make Default
                               </button>
@@ -1963,18 +1958,18 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
                               <button
                                 type="button"
                                 onClick={() => setWhForm({ ...w })}
-                                className="p-1 text-slate-500 hover:text-brand-600"
+                                className="px-2 py-0.5 text-xs font-semibold text-black hover:text-black"
                                 title="Edit Warehouse"
                               >
-                                <Edit2 className="w-3.5 h-3.5" />
+                                <span>Edit</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteWarehouse(w)}
-                                className="p-1 text-slate-400 hover:text-rose-600"
+                                className="p-1 text-black hover:text-black"
                                 title="Delete Warehouse"
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <span className="text-xs font-semibold">Delete</span>
                               </button>
                             </div>
                           </td>
