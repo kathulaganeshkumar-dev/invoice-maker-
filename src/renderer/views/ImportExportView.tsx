@@ -356,8 +356,7 @@ export const ImportExportView: React.FC<Props> = ({ companyId }) => {
       {/* GST Returns Export (Excel & Portal JSON) */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center space-x-2">
-            <FileDown className="w-4 h-4 text-brand-600" />
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
             <span>GST Returns Export (GSTR-1 Excel &amp; Portal JSON)</span>
           </h2>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">

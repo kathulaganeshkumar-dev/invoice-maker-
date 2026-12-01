@@ -1071,7 +1071,7 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
           </table>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="bg-rose-50/70 dark:bg-slate-900/50 border-b border-rose-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
+            <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="py-3 px-4">Payment Voucher #</th>
                 <th className="py-3 px-4">Payment Date</th>
@@ -1668,9 +1668,8 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                           <button
                             type="button"
                             onClick={handleAutoAllocate}
-                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 font-semibold transition-colors"
+                            className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 font-semibold transition-colors"
                           >
-                            <Wand2 className="w-3 h-3" />
                             <span>Auto-Allocate</span>
                           </button>
                         )}
@@ -1807,9 +1806,8 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                           <button
                             type="button"
                             onClick={handleAutoAllocate}
-                            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 font-semibold transition-colors"
+                            className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 font-semibold transition-colors"
                           >
-                            <Wand2 className="w-3 h-3" />
                             <span>Auto-Allocate</span>
                           </button>
                         )}

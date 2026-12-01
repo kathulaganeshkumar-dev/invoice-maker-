@@ -44,6 +44,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
   const [editingTemplate, setEditingTemplate] = useState<LetterheadTemplate | null>(null);
   const [editName, setEditName] = useState<string>('');
   const [editAppliesTo, setEditAppliesTo] = useState<TemplateAppliesTo>('BOTH');
+  const [editStampTemplateId, setEditStampTemplateId] = useState<string>('');
   const [isSavingEdit, setIsSavingEdit] = useState<boolean>(false);
 
   useEffect(() => {
@@ -159,6 +160,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
     setEditingTemplate(tpl);
     setEditName(tpl.name);
     setEditAppliesTo(tpl.applies_to || 'BOTH');
+    setEditStampTemplateId(tpl.stamp_template_id || '');
   };
 
   const handleSaveEdit = async () => {
@@ -174,6 +176,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
       await api.updateLetterhead(viewingCompanyId, editingTemplate.id, {
         name: trimmed,
         applies_to: editAppliesTo,
+        stamp_template_id: editAppliesTo === 'STAMP' ? null : (editStampTemplateId || null),
       });
       setSuccessMsg(`Template "${trimmed}" updated successfully.`);
       setEditingTemplate(null);
@@ -209,6 +212,11 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
     }
     return templates;
   }, [templates, activeTab]);
+
+  const stampTemplates = useMemo(
+    () => templates.filter((t) => t.applies_to === 'STAMP'),
+    [templates]
+  );
 
   const countInvoice = templates.filter((t) => t.applies_to === 'INVOICE').length;
   const countQuotation = templates.filter((t) => t.applies_to === 'QUOTATION').length;
@@ -454,9 +462,6 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
             </div>
           ) : filteredTemplates.length === 0 ? (
             <div className="col-span-full bg-white dark:bg-slate-800 p-10 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
-              <div className="w-11 h-11 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto text-slate-400">
-                <FileText className="w-5 h-5" />
-              </div>
               <h3 className="text-sm font-bold text-slate-700 dark:text-slate-200">
                 No Print Templates Found for Filter
               </h3>
@@ -535,6 +540,14 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         </span>
                       </div>
                     )}
+                    {tpl.stamp_template_id && (
+                      <div className="flex justify-between items-center pt-1">
+                        <span>Attached Stamp:</span>
+                        <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 truncate max-w-[170px]">
+                          {stampTemplates.find((s) => s.id === tpl.stamp_template_id)?.name || 'Attached'}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   {/* Prominent Open Template Format Button */}
@@ -601,7 +614,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
               </div>
 
               {/* Modal Body */}
-              <div className="p-5 space-y-4 text-xs">
+              <div className="p-5 space-y-4 text-xs max-h-[72vh] overflow-y-auto">
                 <div>
                   <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Template Display Name *
@@ -792,6 +805,32 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     </label>
                   </div>
                 </div>
+
+                {/* Attached Stamp Selection (for Letterheads & Templates) */}
+                {editAppliesTo !== 'STAMP' && (
+                  <div>
+                    <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Attached Company Stamp (Placed over Business Signature)
+                    </label>
+                    <select
+                      value={editStampTemplateId}
+                      onChange={(e) => setEditStampTemplateId(e.target.value)}
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-900 font-semibold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                    >
+                      <option value="">-- No Stamp Attached --</option>
+                      {stampTemplates.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name} ({st.file_type})
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      {stampTemplates.length > 0
+                        ? 'Selected stamp will automatically appear on top of the business signature at the end of documents using this letterhead.'
+                        : 'No stamps uploaded yet. Upload a stamp file above with "Where to Use" set to "Stamps (Company Stamp & Sign)".'}
+                    </p>
+                  </div>
+                )}
 
                 {/* File info summary */}
                 <div className="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1 text-[11px] text-slate-500">

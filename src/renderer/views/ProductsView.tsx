@@ -658,7 +658,6 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                   <div className="col-span-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg p-3.5 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-700 pb-2">
                       <div className="flex items-center space-x-2">
-                        <StickyNote className="w-4 h-4 text-brand-600 shrink-0" />
                         <div>
                           <div className="font-bold text-slate-800 dark:text-slate-100 text-xs">
                             Custom Product Notes
@@ -763,7 +762,6 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       }`}
                       title={isInlineCatOpen ? 'Close new category input' : 'Create a new category and save it'}
                     >
-                      <Tags className="w-3 h-3" />
                       <span>{isInlineCatOpen ? 'Close' : '+ New Category'}</span>
                     </button>
                   </div>

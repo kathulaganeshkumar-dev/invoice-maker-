@@ -45,10 +45,16 @@ export class DocumentArchiveService {
         ? await this.letterheadService.getTemplateById(companyId, (invoice as any).letterhead_background_id)
         : null;
 
+      const stampTemplateId = letterheadTemplate?.stamp_template_id || template?.stamp_template_id || null;
+      const stampTemplate = stampTemplateId
+        ? await this.letterheadService.getTemplateById(companyId, stampTemplateId)
+        : null;
+
       const pdfBytes = await PdfEngine.generateInvoicePdf(invoice, {
         mode: 'DIGITAL_LETTERHEAD',
         template: template || undefined,
         letterheadTemplate: letterheadTemplate || undefined,
+        stampTemplate: stampTemplate || undefined,
         company,
         branch,
       });
@@ -121,10 +127,16 @@ export class DocumentArchiveService {
         ? await this.letterheadService.getTemplateById(companyId, (quotation as any).letterhead_background_id)
         : null;
 
+      const stampTemplateId = letterheadTemplate?.stamp_template_id || template?.stamp_template_id || null;
+      const stampTemplate = stampTemplateId
+        ? await this.letterheadService.getTemplateById(companyId, stampTemplateId)
+        : null;
+
       const pdfBytes = await PdfEngine.generateQuotationPdf(quotation, {
         mode: 'DIGITAL_LETTERHEAD',
         template: template || undefined,
         letterheadTemplate: letterheadTemplate || undefined,
+        stampTemplate: stampTemplate || undefined,
         company,
         branch,
       } as any);

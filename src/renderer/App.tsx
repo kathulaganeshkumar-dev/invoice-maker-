@@ -462,9 +462,6 @@ export const App: React.FC = () => {
               <BackupRestoreView />
             ) : savedServerIp ? (
               <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center">
-                <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center mb-4 shadow-sm animate-pulse">
-                  <Building2 className="w-8 h-8 text-emerald-600" />
-                </div>
                 <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
                   Connecting to Server at {savedServerIp}...
                 </h2>
@@ -490,9 +487,6 @@ export const App: React.FC = () => {
               </div>
             ) : (
               <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center">
-                <div className="w-16 h-16 rounded-2xl bg-brand-50 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 flex items-center justify-center mb-4 shadow-sm">
-                  <Building2 className="w-8 h-8 text-brand-600" />
-                </div>
                 <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">No Business Profile Selected</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mt-2">
                   Create your company profile to start managing GST invoices, quotations, purchases, warehouses, payments, and print templates.

@@ -335,7 +335,7 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
               onClick={() => onNavigate('reports')}
               className="text-slate-800 dark:text-slate-200 font-bold hover:text-slate-900 dark:hover:text-white"
             >
-              View Full GST & Business Reports →
+              View Full GST &amp; Business Reports
             </button>
           </div>
         </div>

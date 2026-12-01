@@ -844,8 +844,7 @@ export const InventoryView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2">
-              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
-                <ArrowRightLeft className="w-4 h-4 text-sky-600" />
+              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
                 <span>Inter-Warehouse Stock Transfer</span>
               </h3>
               <button onClick={() => setIsTransferModalOpen(false)} className="text-slate-400 hover:text-slate-600">
@@ -949,8 +948,7 @@ export const InventoryView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
           <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-md p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-1.5">
-                <Sliders className="w-4 h-4 text-brand-600" />
+              <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
                 <span>Manual Stock Adjustment</span>
               </h3>
               <button onClick={() => setIsAdjustModalOpen(false)} className="text-slate-400 hover:text-slate-600">
@@ -1037,18 +1035,13 @@ export const InventoryView: React.FC<Props> = ({ companyId }) => {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200">
             <div className="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
-                <div className="flex items-center space-x-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/60 flex items-center justify-center text-brand-600 dark:text-brand-400">
-                    <Pencil className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
-                      Update Stock on Hand
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Syncs immediately across inventory, catalog &amp; billing
-                    </p>
-                  </div>
+                <div>
+                  <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
+                    Update Stock on Hand
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Syncs immediately across inventory, catalog &amp; billing
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -1211,18 +1204,13 @@ export const InventoryView: React.FC<Props> = ({ companyId }) => {
             <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-700 overflow-hidden animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col">
               {/* Header */}
               <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50/70 dark:bg-slate-900/50">
-                <div className="flex items-center space-x-2.5">
-                  <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-                    <Package className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                      Create New Product
-                    </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Add a product and initialize stock balance in a warehouse
-                    </p>
-                  </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                    Create New Product
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Add a product and initialize stock balance in a warehouse
+                  </p>
                 </div>
                 <button
                   type="button"
