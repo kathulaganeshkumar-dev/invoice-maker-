@@ -166,8 +166,46 @@ export interface PdfGenerationOptions {
   mode: 'DIGITAL_LETTERHEAD' | 'PREPRINTED_STATIONERY';
   template?: LetterheadTemplate;
   letterheadTemplate?: LetterheadTemplate;
+  stampTemplate?: LetterheadTemplate;
   company: Company;
   branch?: Branch;
+}
+
+/**
+ * Extracts the company display name from a letterhead template name, e.g.
+ * "Shree Sowjanya Infra Projects — Letterhead" -> "Shree Sowjanya Infra Projects"
+ */
+export function extractCompanyNameFromLetterhead(tpl?: LetterheadTemplate | null): string {
+  const raw = (tpl?.name || '').trim();
+  if (!raw) return '';
+  let base = raw.split(/\s+[—–]\s+/)[0].trim();
+  base = base
+    .replace(/\s*\((?:PDF|JPG|PNG|Built-in|Print On|Vijayawada)\)\s*/gi, ' ')
+    .replace(/\s+(?:Letterhead|Supporting Letterhead|SLH|Stamp\s*&\s*Signature|Stamp)$/i, '')
+    .trim();
+  return base || raw;
+}
+
+/**
+ * Resolves the "For <Company Name>" sign-off string:
+ * 1. Explicit document sign_off_company if provided
+ * 2. Company name derived from the selected letterhead (when a letterhead is active)
+ * 3. Uploaded/configured company legal_name or name
+ */
+export function resolveSignOffCompanyName(
+  docSignOff?: string | null,
+  company?: Partial<Company> | null,
+  activeBgTemplate?: LetterheadTemplate | null
+): string {
+  if (docSignOff && docSignOff.trim()) {
+    return docSignOff.trim();
+  }
+  const lhName = extractCompanyNameFromLetterhead(activeBgTemplate);
+  if (lhName) {
+    return lhName.toUpperCase();
+  }
+  const compName = (company?.legal_name || company?.name || '').trim();
+  return compName ? compName.toUpperCase() : '';
 }
 
 export class PdfEngine {
@@ -213,6 +251,70 @@ export class PdfEngine {
       // Background overlay fallback ignored
     }
     return false;
+  }
+
+  /**
+   * Draws an attached company stamp / signature image or PDF centered on top of the business signature block.
+   */
+  private static async drawSignatureStamp(
+    pdfDoc: PDFDocument,
+    page: PDFPage,
+    stampTemplate: LetterheadTemplate | undefined,
+    centerX: number,
+    centerY: number,
+    maxBoxSize: number = 74
+  ): Promise<void> {
+    if (!stampTemplate?.file_path || !fs.existsSync(stampTemplate.file_path)) {
+      return;
+    }
+    try {
+      const tplPath = stampTemplate.file_path;
+      const ext = tplPath.toLowerCase();
+      const stampBytes = fs.readFileSync(tplPath);
+
+      if (stampTemplate.file_type === 'PDF' || ext.endsWith('.pdf')) {
+        const stampDoc = await PDFDocument.load(stampBytes, { ignoreEncryption: true });
+        if (stampDoc.getPageCount() > 0) {
+          const srcPage = stampDoc.getPages()[0];
+          const { width: sw, height: sh } = srcPage.getSize();
+          const scale = Math.min(maxBoxSize / Math.max(sw, 1), maxBoxSize / Math.max(sh, 1));
+          const drawW = sw * scale;
+          const drawH = sh * scale;
+          const [embeddedPage] = await pdfDoc.embedPages([srcPage]);
+          page.drawPage(embeddedPage, {
+            x: centerX - drawW / 2,
+            y: centerY - drawH / 2,
+            width: drawW,
+            height: drawH,
+            opacity: 0.88,
+          });
+        }
+      } else if (
+        stampTemplate.file_type === 'PNG' ||
+        stampTemplate.file_type === 'JPG' ||
+        ext.endsWith('.png') ||
+        ext.endsWith('.jpg') ||
+        ext.endsWith('.jpeg')
+      ) {
+        const embeddedImg =
+          stampTemplate.file_type === 'PNG' || ext.endsWith('.png')
+            ? await pdfDoc.embedPng(stampBytes)
+            : await pdfDoc.embedJpg(stampBytes);
+        const { width: iw, height: ih } = embeddedImg.scale(1);
+        const scale = Math.min(maxBoxSize / Math.max(iw, 1), maxBoxSize / Math.max(ih, 1));
+        const drawW = iw * scale;
+        const drawH = ih * scale;
+        page.drawImage(embeddedImg, {
+          x: centerX - drawW / 2,
+          y: centerY - drawH / 2,
+          width: drawW,
+          height: drawH,
+          opacity: 0.88,
+        });
+      }
+    } catch {
+      // Stamp overlay fallback ignored
+    }
   }
   /**
    * Generates a vector-accurate PDF invoice supporting both Digital letterhead backgrounds
@@ -989,6 +1091,14 @@ export class PdfEngine {
         color: rgb(0.45, 0.5, 0.55),
       });
 
+      await this.drawSignatureStamp(
+        pdfDoc,
+        page,
+        options.stampTemplate,
+        width - 125,
+        toPdfY(totalsY + 106)
+      );
+
       // Bottom computer generated footnote
       page.drawText('This is a computer generated document and does not require a physical signature.', {
         x: leftX,
@@ -1167,7 +1277,7 @@ export class PdfEngine {
     // 4. Instructions in the Center
     const centerY = (topGuideY + botGuideY) / 2;
 
-    page.drawText('VARUN SYSTEMS', {
+    page.drawText((options.company?.name || 'ENTERPRISE MANAGEMENT').toUpperCase(), {
       x: 230,
       y: centerY + 130,
       size: 16,
@@ -1332,9 +1442,9 @@ export class PdfEngine {
       templateId === 'builtin-varun-invoice-normal-gst' ||
       templateName.includes('normal gst');
 
-    const companyGstin = (options.company?.gstin || options.branch?.gstin || '36APLPV0118G1ZU').trim();
-    const companyState = (options.company?.state || options.branch?.state || 'Telangana').trim();
-    const companyStateCode = (options.company?.state_code || options.branch?.state_code || (companyGstin.length >= 2 ? companyGstin.substring(0, 2) : '36')).trim();
+    const companyGstin = (options.company?.gstin || options.branch?.gstin || '').trim();
+    const companyState = (options.company?.state || options.branch?.state || '').trim();
+    const companyStateCode = (options.company?.state_code || options.branch?.state_code || (companyGstin.length >= 2 ? companyGstin.substring(0, 2) : '')).trim();
 
     const customerGstin = (invoice.customer_gstin || '').trim();
     const gstinStateCode = customerGstin.length >= 2 ? customerGstin.substring(0, 2) : '';
@@ -1343,7 +1453,7 @@ export class PdfEngine {
       invoice.place_of_supply_state ||
       (invoice as any).customer_state ||
       companyState ||
-      'Telangana'
+      ''
     ).trim();
 
     const receiverStateCode = (
@@ -1351,7 +1461,7 @@ export class PdfEngine {
       (invoice as any).customer_state_code ||
       gstinStateCode ||
       companyStateCode ||
-      '36'
+      ''
     ).trim();
 
     const isInterState = isNormalGstTemplate
@@ -2035,10 +2145,10 @@ export class PdfEngine {
       (options.branch.bank_name || options.branch.bank_account_no);
     const bankSource: any = branchBank ? options.branch : options.company;
 
-    const bName = bankSource?.bank_name || (invoice as any).bank_name || 'State Bank of India';
-    const bBranch = bankSource?.bank_branch || (invoice as any).bank_branch || 'Erragadda, Hyderabad';
-    const bAcc = bankSource?.bank_account_no || (invoice as any).bank_account_no || (isNormalGstTemplate ? '42562273668' : '34624302309');
-    const bIfsc = (bankSource?.bank_ifsc || (invoice as any).bank_ifsc || 'SBIN0013272').toUpperCase();
+    const bName = (bankSource?.bank_name || (invoice as any).bank_name || '').trim();
+    const bBranch = (bankSource?.bank_branch || (invoice as any).bank_branch || '').trim();
+    const bAcc = (bankSource?.bank_account_no || (invoice as any).bank_account_no || '').trim();
+    const bIfsc = (bankSource?.bank_ifsc || (invoice as any).bank_ifsc || '').trim().toUpperCase();
 
     const bankRows = [
       { label: 'Bank Name', val: bName },
@@ -2063,12 +2173,16 @@ export class PdfEngine {
 
     // --- Sign-Off Block (bottom right) ---
     const signY = currentY + 16;
-    const signCompany = invoice.sign_off_company || (options.company?.name ? options.company.name.toUpperCase() : 'VARUN SYSTEMS');
+    const signCompany = resolveSignOffCompanyName(
+      invoice.sign_off_company,
+      options.company,
+      activeBgTemplate || null
+    );
     let signClean = signCompany.trim();
     if (signClean.toLowerCase().startsWith('for ')) {
       signClean = signClean.substring(4).trim();
     }
-    if (!signClean.endsWith('.')) {
+    if (signClean && !signClean.endsWith('.')) {
       signClean = `${signClean}.`;
     }
 
@@ -2116,6 +2230,14 @@ export class PdfEngine {
         color: rgb(0, 0, 0),
       });
     }
+
+    await this.drawSignatureStamp(
+      pdfDoc,
+      page,
+      options.stampTemplate,
+      rightAlignX - Math.max(forW, 80) / 2,
+      toPdfY(signY + 16)
+    );
 
     return await pdfDoc.save();
   }
@@ -2183,16 +2305,26 @@ export class PdfEngine {
     const yScale = hasBgOverlay ? 0.90 : 1;
     const yOffset = hasBgOverlay ? 46 : 0;
 
-    const companyName = (options.company?.legal_name || options.company?.name || 'VARUN SHREE INFOTECH PVT LTD.').trim();
-    const companyGstin = (options.company?.gstin || options.branch?.gstin || '36AAKCV1634J1Z3').trim();
-    const companyPan = (options.company?.pan || (companyGstin.length >= 12 ? companyGstin.substring(2, 12) : 'AAKCV1634J')).trim();
-    const companyCin = ((options.company as any)?.cin || 'U47411TS2024PTC185327').trim();
-    const companyTan = ((options.company as any)?.tan || 'HYDV26494G').trim();
+    const branchBank =
+      options.branch &&
+      !options.branch.use_company_bank &&
+      (options.branch.bank_name || options.branch.bank_account_no);
+    const bankSource: any = branchBank ? options.branch : options.company;
 
-    const bankName = (options.company?.bank_name || 'STATE BANK OF INDIA').trim();
-    const bankBranch = (options.company?.bank_branch || 'ERRAGADDA, HYDERABAD,').trim();
-    const bankAccNo = (options.company?.bank_account_no || '43167049390').trim();
-    const bankIfsc = (options.company?.bank_ifsc || 'SBIN0013272').trim();
+    const companyName = resolveSignOffCompanyName(
+      invoice.sign_off_company,
+      options.company,
+      hasBgOverlay ? activeBgTemplate : null
+    );
+    const companyGstin = (options.company?.gstin || options.branch?.gstin || '').trim();
+    const companyPan = (options.company?.pan || (companyGstin.length >= 12 ? companyGstin.substring(2, 12) : '')).trim();
+    const companyCin = ((options.company as any)?.cin || '').trim();
+    const companyTan = ((options.company as any)?.tan || '').trim();
+
+    const bankName = (bankSource?.bank_name || (invoice as any).bank_name || '').trim();
+    const bankBranch = (bankSource?.bank_branch || (invoice as any).bank_branch || '').trim();
+    const bankAccNo = (bankSource?.bank_account_no || (invoice as any).bank_account_no || '').trim();
+    const bankIfsc = (bankSource?.bank_ifsc || (invoice as any).bank_ifsc || '').trim().toUpperCase();
 
     const customerGstin = (invoice.customer_gstin || '').trim();
     const gstinStateCode = customerGstin.length >= 2 ? customerGstin.substring(0, 2) : '';
@@ -3353,7 +3485,7 @@ export class PdfEngine {
       '1. Goods once sold will not be taken back.',
       '2. All disputes are subjected to Hyderabad jurisdiction',
       '3. Cheque Bounce Will Be Charged Rs.500/-+Taxes',
-      '4. All payments Chqes/DD Payable to VARUN SHREE INFOTECH PVT LTD.',
+      `4. All payments Chqes/DD Payable to ${companyName || 'the Company'}.`,
       '5. Warranty as per manufacturers standard warranty policy and shall be directly provided by the company.',
       '6. Payments should be made within14days other wise interest will be charged @24% P.A.',
       'Thanking you and assuring of our best services and attention at all times.',
@@ -3485,6 +3617,15 @@ export class PdfEngine {
       font: fontBold,
       color: rgb(0, 0, 0),
     });
+
+    await this.drawSignatureStamp(
+      pdfDoc,
+      page,
+      options.stampTemplate,
+      (bottomDividers[1] + rightX) / 2,
+      toPdfY(signBoxTopY + 34),
+      66
+    );
 
     // Outer border surrounding the entire document
     page.drawRectangle({
@@ -4251,16 +4392,18 @@ export class PdfEngine {
       bankItemY += 12.5;
     }
 
-    // Sign-Off Block (Yours truly, For VARUN SYSTEMS.)
+    // Sign-Off Block
     // Positioned on the same side (right side) but below the bank details
-    const rawSignCompany =
-      quotation.sign_off_company ||
-      (options.company?.name ? options.company.name.toUpperCase() : 'VARUN SYSTEMS');
+    const rawSignCompany = resolveSignOffCompanyName(
+      quotation.sign_off_company,
+      options.company,
+      hasBgOverlay ? activeBgTemplate : null
+    );
     let companyClean = rawSignCompany.trim();
     if (companyClean.toLowerCase().startsWith('for ')) {
       companyClean = companyClean.substring(4).trim();
     }
-    if (!companyClean.endsWith('.')) {
+    if (companyClean && !companyClean.endsWith('.')) {
       companyClean = `${companyClean}.`;
     }
 
@@ -4311,6 +4454,14 @@ export class PdfEngine {
         color: rgb(0, 0, 0),
       });
     }
+
+    await this.drawSignatureStamp(
+      pdfDoc,
+      page,
+      options.stampTemplate,
+      signX + Math.max(totalSignW, 110) / 2,
+      toPdfY(signY + 18)
+    );
 
     return await pdfDoc.save();
   }

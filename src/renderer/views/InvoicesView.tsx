@@ -55,11 +55,11 @@ export const DEFAULT_VARUN_INVOICE_TERMS = `1. Goods once sold will not be taken
 Thanking you and assuring of our best services and attention at all times.`;
 
 export const DEFAULT_VARUN_SHREE_INVOICE_TERMS = `1. Goods once sold will not be taken back.
-2. All disputes are subjected to Hyderabad jurisdiction
+2. All disputes are subjected to local jurisdiction.
 3. Cheque Bounce Will Be Charged Rs.500/-+Taxes
-4. All payments Chqes/DD Payable to VARUN SHREE INFOTECH PVT LTD.
+4. All payments Chqes/DD Payable to the Company.
 5. Warranty as per manufacturers standard warranty policy and shall be directly provided by the company.
-6. Payments should be made within14days other wise interest will be charged @24% P.A.
+6. Payments should be made within 14 days otherwise interest will be charged @24% P.A.
 Thanking you and assuring of our best services and attention at all times.`;
 
 export const isVarunShreeTemplateId = (id?: string) => {
@@ -2503,9 +2503,8 @@ export const InvoicesView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handleAddItem(false)}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition-all shadow-xs"
+                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition-all shadow-xs"
                   >
-                    <Plus className="w-3.5 h-3.5" />
                     <span>Add Item Row</span>
                   </button>
                 </div>

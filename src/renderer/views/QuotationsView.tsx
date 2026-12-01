@@ -1614,7 +1614,19 @@ export const QuotationsView: React.FC<Props> = ({
                     <div>Yours truly,</div>
                     <div>
                       <div className="font-extrabold text-sm text-slate-900 dark:text-slate-100 tracking-wide">
-                        {viewingQuotation.sign_off_company || (companyInfo?.name ? `For ${companyInfo.name.toUpperCase()}.` : 'For VARUN SYSTEMS.')}
+                        {(() => {
+                          if (viewingQuotation.sign_off_company) return viewingQuotation.sign_off_company;
+                          const lh = templates.find((t) => t.id === viewingQuotation.letterhead_background_id);
+                          const lhName = lh?.name
+                            ? lh.name
+                                .split(/\s+[—–]\s+/)[0]
+                                .replace(/\s*\((?:PDF|JPG|PNG|Built-in|Print On|Vijayawada)\)\s*/gi, ' ')
+                                .replace(/\s+(?:Letterhead|Supporting Letterhead|SLH|Stamp\s*&\s*Signature|Stamp)$/i, '')
+                                .trim()
+                            : '';
+                          const resolved = lhName || companyInfo?.legal_name || companyInfo?.name || '';
+                          return resolved ? `For ${resolved.toUpperCase()}.` : '';
+                        })()}
                       </div>
                       <div className="text-[10px] text-slate-400 font-sans">[ Authorized Signatory ]</div>
                     </div>
@@ -2040,10 +2052,9 @@ export const QuotationsView: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => handleAddItem(false)}
-                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer"
+                    className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold transition-all shadow-xs cursor-pointer"
                     title="Add new item row (Shortcut: Ctrl +)"
                   >
-                    <Plus className="w-3.5 h-3.5" />
                     <span>Add Item Row</span>
                     <kbd className="ml-1 text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400">
                       Ctrl +
