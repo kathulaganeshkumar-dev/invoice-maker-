@@ -207,8 +207,8 @@ if (!gotSingleLock) {
 function loadSavedSoftwareIcon() {
   try {
     const candidatePaths = [
-      path.join(resolvedDataDir, 'icons', 'software_icon.png'),
-      path.join(app.getPath('userData'), 'data', 'icons', 'software_icon.png'),
+      path.join(app.getAppPath(), 'assets', 'icons', 'icon.png'),
+      path.join(process.resourcesPath || '', 'assets', 'icons', 'icon.png'),
     ];
     for (const iconPath of candidatePaths) {
       if (fs.existsSync(iconPath)) {
@@ -219,7 +219,7 @@ function loadSavedSoftwareIcon() {
       }
     }
   } catch (err) {
-    console.warn('[Electron] Could not load saved software icon:', err);
+    console.warn('[Electron] Could not load default software icon:', err);
   }
   return undefined;
 }

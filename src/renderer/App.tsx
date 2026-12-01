@@ -39,13 +39,7 @@ export const App: React.FC = () => {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
   const [initializing, setInitializing] = useState<boolean>(true);
   const [dbMode, setDbMode] = useState<any>(null);
-  const [softwareIcon, setSoftwareIcon] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('eim_software_icon') || null;
-    } catch {
-      return null;
-    }
-  });
+  const [softwareIcon, setSoftwareIcon] = useState<string | null>(null);
   const [savedServerIp, setSavedServerIp] = useState<string>(() => {
     try {
       return localStorage.getItem('eim_lan_host_ip') || '';

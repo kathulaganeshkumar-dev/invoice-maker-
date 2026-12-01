@@ -316,8 +316,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       if (
         !companyId &&
         activeCategory !== 'Deployment_Mode' &&
-        activeCategory !== 'Factory_Reset' &&
-        activeCategory !== 'Software_Icon'
+        activeCategory !== 'Factory_Reset'
       ) {
         setActiveCategory('Deployment_Mode');
       }
@@ -1436,7 +1435,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 {[
                   { id: 'Business_Settings', label: 'Document Settings' },
                   { id: 'Business_Currency', label: 'Currency & Numbering' },
-                  { id: 'Software_Icon', label: 'Software Icon' },
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -1585,7 +1583,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               </div>
             ) : activeCategory !== 'Deployment_Mode' &&
               activeCategory !== 'Factory_Reset' &&
-              activeCategory !== 'Software_Icon' &&
               (!companySettings || !company) ? (
               <div className="h-full flex flex-col items-center justify-center p-8 text-center max-w-md mx-auto">
                 <Building2 className="w-12 h-12 text-slate-400 mb-3" />

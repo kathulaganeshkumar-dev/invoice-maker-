@@ -81,17 +81,9 @@ export const Navbar: React.FC<Props> = ({
       {/* Left: Brand logo & Active Business Selector */}
       <div className="flex items-center space-x-3">
         <div className="flex items-center space-x-2 text-brand-900 dark:text-white font-extrabold text-base tracking-tight">
-          {softwareIcon ? (
-            <img
-              src={softwareIcon}
-              alt="Software Icon"
-              className="w-8 h-8 rounded-lg object-cover shadow-sm shrink-0"
-            />
-          ) : (
-            <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white shadow-sm font-bold text-lg shrink-0">
-              Σ
-            </div>
-          )}
+          <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white shadow-sm font-bold text-lg shrink-0">
+            Σ
+          </div>
           <span className="hidden sm:inline">Enterprise Management</span>
         </div>
 
