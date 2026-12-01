@@ -232,9 +232,8 @@ export function createApiRouter(db: Knex): Router {
       // Authorization: Allow loopback requests OR require valid MD / Admin PIN
       const isLoopback = isLoopbackRequest(req);
       const suppliedPin = String(req.headers['x-eim-admin-pin'] || req.body?.admin_pin || '').trim();
-      const hasCustomPin = await workstationService.isCustomAdminPinSet();
 
-      if (!isLoopback && hasCustomPin) {
+      if (!isLoopback) {
         if (!suppliedPin) {
           return res.status(403).json({ error: 'MD / Admin PIN is required to authorize factory data reset from this computer.' });
         }
@@ -970,6 +969,9 @@ export function createApiRouter(db: Knex): Router {
 
   router.delete('/companies/:companyId', async (req: Request, res: Response) => {
     try {
+      if (!(await isHostOrAdmin(req))) {
+        return res.status(403).json({ error: 'Permission denied. Only the Host computer or Admin Owner can delete companies.' });
+      }
       const { companyId } = getParams(req);
       await companyService.deleteCompany(companyId);
       res.json({ success: true });
@@ -1000,6 +1002,9 @@ export function createApiRouter(db: Knex): Router {
 
   router.delete('/companies/:companyId/branches/:branchId', async (req: Request, res: Response) => {
     try {
+      if (!(await isHostOrAdmin(req))) {
+        return res.status(403).json({ error: 'Permission denied. Only the Host computer or Admin Owner can delete branches.' });
+      }
       const { companyId, branchId } = getParams(req);
       await companyService.deleteBranch(companyId, branchId);
       res.json({ success: true });
@@ -1409,6 +1414,8 @@ export function createApiRouter(db: Knex): Router {
 
   router.post('/workstations/admin-pin', pinRateLimiter, async (req: Request, res: Response) => {
     try {
+      const authorized = await requireAdminAuthorization(req, res);
+      if (!authorized) return;
       const newPin = String(req.body?.new_pin || '').trim();
       if (!/^\d{4}$/.test(newPin)) {
         return res.status(400).json({ error: 'MD / Admin PIN must be exactly 4 numeric digits (0-9).' });
@@ -1523,6 +1530,7 @@ export function createApiRouter(db: Knex): Router {
       await db('invoices')
         .where({ company_id: companyId, id: invoiceId })
         .update({ created_by_device_name: creatorName, updated_at: new Date().toISOString() });
+      const meta = getRequestDeviceMeta(req);
       const updated = await invoiceService.getInvoiceById(companyId, invoiceId);
       broadcastDataChange('invoices', 'update', updated);
       activityService.recordActivity({
@@ -1550,7 +1558,7 @@ export function createApiRouter(db: Knex): Router {
         return res.status(403).json({ error: 'Permission denied. Only the Host computer or Admin Owner can edit invoices.' });
       }
       const { companyId, invoiceId } = getParams(req);
-      const meta = extractWorkstationMeta(req);
+      const meta = getRequestDeviceMeta(req);
       const invoice = await invoiceService.updateInvoice(companyId, invoiceId, req.body);
       const archiveResult = await documentArchiveService.archiveInvoice(companyId, invoice.id).catch(() => null);
       broadcastDataChange('invoices', 'update', invoice);
@@ -1832,6 +1840,7 @@ export function createApiRouter(db: Knex): Router {
         .where({ company_id: companyId, id: quotationId })
         .update({ created_by_device_name: creatorName, updated_at: new Date().toISOString() });
       const updated = await quotationService.getQuotationById(companyId, quotationId);
+      const meta = getRequestDeviceMeta(req);
       broadcastDataChange('quotations', 'update', updated);
       activityService.recordActivity({
         companyId,
@@ -1858,7 +1867,7 @@ export function createApiRouter(db: Knex): Router {
         return res.status(403).json({ error: 'Permission denied. Only the Host computer or Admin Owner can edit quotations.' });
       }
       const { companyId, quotationId } = getParams(req);
-      const meta = extractWorkstationMeta(req);
+      const meta = getRequestDeviceMeta(req);
       const q = await quotationService.updateQuotation(companyId, quotationId, req.body);
       const archiveResult = await documentArchiveService.archiveQuotation(companyId, q.id).catch(() => null);
       broadcastDataChange('quotations', 'update', q);
@@ -1898,6 +1907,7 @@ export function createApiRouter(db: Knex): Router {
   router.post('/companies/:companyId/quotations/:quotationId/convert-to-invoice', async (req: Request, res: Response) => {
     try {
       const { companyId, quotationId } = getParams(req);
+      const meta = getRequestDeviceMeta(req);
       const invoice = await quotationService.convertToInvoice(companyId, quotationId);
       documentArchiveService.archiveInvoice(companyId, invoice.id).catch(() => {});
       documentArchiveService.archiveQuotation(companyId, quotationId).catch(() => {});

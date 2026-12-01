@@ -361,10 +361,11 @@ export const InvoicesView: React.FC<Props> = ({
       loadMasterData();
     };
 
-    // Live silent auto-sync every 3.5 seconds so newly created invoices from staff show up automatically!
+    // Live silent auto-sync fallback every 30 seconds (SSE triggers instant reload on change)
     const syncTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       loadInvoicesSilently();
-    }, 3500);
+    }, 30000);
 
     window.addEventListener('eim-data-changed', onDataChanged);
     window.addEventListener('eim-data-sync', onDataChanged);

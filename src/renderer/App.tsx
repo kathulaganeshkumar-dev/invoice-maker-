@@ -215,12 +215,13 @@ export const App: React.FC = () => {
       }
     };
 
-    // Auto-sync timer every 2.5 seconds as network fallback
+    // Auto-sync fallback timer every 30 seconds (SSE pushes real-time changes immediately)
     const syncTimer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       syncLiveLanData();
       loadMyPermissions();
       checkSystemStatus();
-    }, 2500);
+    }, 30000);
 
     // Live Server-Sent Events (SSE) listener for instantaneous multi-PC synchronization
     let sseSource: EventSource | null = null;
@@ -232,7 +233,9 @@ export const App: React.FC = () => {
           const payload = JSON.parse(event.data);
           if (payload?.type === 'data-changed') {
             window.dispatchEvent(new CustomEvent('eim-data-changed', { detail: payload }));
-            window.dispatchEvent(new CustomEvent('eim-data-sync', { detail: payload }));
+            if (payload?.entity === 'workstations' || payload?.entity === 'settings') {
+              onPermissionsChanged();
+            }
           }
         } catch {
           // ignore parsing error
@@ -244,7 +247,6 @@ export const App: React.FC = () => {
 
     window.addEventListener('eim-software-icon-changed', onIconChanged);
     window.addEventListener('eim-permissions-changed', onPermissionsChanged);
-    window.addEventListener('eim-data-sync', onPermissionsChanged);
     window.addEventListener('focus', onPermissionsChanged);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('wheel', onWheel, { passive: true });

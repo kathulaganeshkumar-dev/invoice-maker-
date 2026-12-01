@@ -81,7 +81,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "font-src 'self' data:",
-        "connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:* http://192.168.*:* ws://192.168.*:* http://10.*:* ws://10.*:* http://172.*:* ws://172.*:*",
+        "connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*",
         "object-src 'self' blob:",
         "frame-ancestors 'none'",
         "base-uri 'self'",
@@ -301,7 +301,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
   let lastIndexSignature = '';
   try {
     if (fs.existsSync(indexHtmlPath)) {
-      lastIndexSignature = fs.readFileSync(indexHtmlPath, 'utf8');
+      lastIndexSignature = String(fs.statSync(indexHtmlPath).mtimeMs);
     }
   } catch {
     // ignore
@@ -319,9 +319,9 @@ export async function startServer(port = 4200): Promise<express.Express> {
       }
       try {
         if (!fs.existsSync(indexHtmlPath)) return;
-        const currentContent = fs.readFileSync(indexHtmlPath, 'utf8');
-        if (currentContent && currentContent !== lastIndexSignature) {
-          lastIndexSignature = currentContent;
+        const currentSig = String(fs.statSync(indexHtmlPath).mtimeMs);
+        if (currentSig && currentSig !== lastIndexSignature) {
+          lastIndexSignature = currentSig;
           for (const client of sseClients) {
             try {
               client.write('data: reload\n\n');
@@ -333,7 +333,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
       } catch {
         // file may be mid-write by vite build --watch; retry on next tick
       }
-    }, 600);
+    }, 2000);
   };
 
   app.get('/api/dev-reload', (req, res) => {

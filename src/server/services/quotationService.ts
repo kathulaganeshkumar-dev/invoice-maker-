@@ -39,8 +39,20 @@ export class QuotationService {
     }
 
     const quotes = await query.orderBy('created_at', 'desc');
+    if (quotes.length === 0) return quotes;
+
+    const quoteIds = quotes.map((q: any) => q.id);
+    const allItems = await this.db('quotation_items')
+      .whereIn('quotation_id', quoteIds)
+      .orderBy('sort_order', 'asc');
+    const itemsMap = new Map<string, any[]>();
+    for (const item of allItems) {
+      const arr = itemsMap.get(item.quotation_id);
+      if (arr) arr.push(item);
+      else itemsMap.set(item.quotation_id, [item]);
+    }
     for (const q of quotes) {
-      q.items = await this.db('quotation_items').where({ quotation_id: q.id }).orderBy('sort_order', 'asc');
+      q.items = itemsMap.get(q.id) || [];
       q.reverse_charge = Boolean(q.reverse_charge);
       q.print_letterhead_overlay = Boolean(q.print_letterhead_overlay);
       q.is_gst = q.is_gst !== undefined ? Boolean(q.is_gst) : true;

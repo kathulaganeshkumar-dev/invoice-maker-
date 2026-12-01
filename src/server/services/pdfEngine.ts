@@ -1281,7 +1281,7 @@ export class PdfEngine {
     // 4. Instructions in the Center
     const centerY = (topGuideY + botGuideY) / 2;
 
-    page.drawText((options.company?.name || 'ENTERPRISE MANAGEMENT').toUpperCase(), {
+    page.drawText('ENTERPRISE MANAGEMENT', {
       x: 230,
       y: centerY + 130,
       size: 16,

@@ -20,9 +20,18 @@ export class PaymentService {
       query = query.andWhere({ customer_id: customerId });
     }
     const payments = await query.orderBy('payment_date', 'desc');
+    if (payments.length === 0) return payments;
 
+    const paymentIds = payments.map((p: any) => p.id);
+    const allAllocs = await this.db('payment_allocations').whereIn('payment_id', paymentIds);
+    const allocMap = new Map<string, any[]>();
+    for (const a of allAllocs) {
+      const arr = allocMap.get(a.payment_id);
+      if (arr) arr.push(a);
+      else allocMap.set(a.payment_id, [a]);
+    }
     for (const p of payments) {
-      p.allocations = await this.db('payment_allocations').where({ payment_id: p.id });
+      p.allocations = allocMap.get(p.id) || [];
     }
     return payments;
   }
@@ -158,8 +167,18 @@ export class PaymentService {
       query = query.andWhere({ supplier_id: supplierId });
     }
     const payments = await query.orderBy('payment_date', 'desc');
+    if (payments.length === 0) return payments;
+
+    const paymentIds = payments.map((p: any) => p.id);
+    const allAllocs = await this.db('payment_allocations').whereIn('payment_id', paymentIds);
+    const allocMap = new Map<string, any[]>();
+    for (const a of allAllocs) {
+      const arr = allocMap.get(a.payment_id);
+      if (arr) arr.push(a);
+      else allocMap.set(a.payment_id, [a]);
+    }
     for (const p of payments) {
-      p.allocations = await this.db('payment_allocations').where({ payment_id: p.id });
+      p.allocations = allocMap.get(p.id) || [];
     }
     return payments;
   }

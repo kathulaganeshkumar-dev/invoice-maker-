@@ -54,10 +54,21 @@ export class InvoiceService {
     }
 
     const invoices = await query.orderBy('created_at', 'desc');
+    if (invoices.length === 0) return invoices;
 
-    // Attach items
+    // Batch-load items in 1 query instead of N+1
+    const invoiceIds = invoices.map((inv: any) => inv.id);
+    const allItems = await this.db('invoice_items')
+      .whereIn('invoice_id', invoiceIds)
+      .orderBy('sort_order', 'asc');
+    const itemsMap = new Map<string, any[]>();
+    for (const item of allItems) {
+      const arr = itemsMap.get(item.invoice_id);
+      if (arr) arr.push(item);
+      else itemsMap.set(item.invoice_id, [item]);
+    }
     for (const inv of invoices) {
-      inv.items = await this.db('invoice_items').where({ invoice_id: inv.id }).orderBy('sort_order', 'asc');
+      inv.items = itemsMap.get(inv.id) || [];
     }
 
     return invoices;

@@ -12,8 +12,17 @@ export class PurchaseService {
   // ===================== PURCHASE ORDERS =====================
   async getPurchaseOrders(companyId: string): Promise<PurchaseOrder[]> {
     const pos = await this.db('purchase_orders').where({ company_id: companyId }).orderBy('created_at', 'desc');
+    if (pos.length === 0) return pos;
+    const poIds = pos.map((po: any) => po.id);
+    const allItems = await this.db('purchase_order_items').whereIn('purchase_order_id', poIds);
+    const itemsMap = new Map<string, any[]>();
+    for (const item of allItems) {
+      const arr = itemsMap.get(item.purchase_order_id);
+      if (arr) arr.push(item);
+      else itemsMap.set(item.purchase_order_id, [item]);
+    }
     for (const po of pos) {
-      po.items = await this.db('purchase_order_items').where({ purchase_order_id: po.id });
+      po.items = itemsMap.get(po.id) || [];
     }
     return pos;
   }
@@ -117,8 +126,17 @@ export class PurchaseService {
   // ===================== PURCHASE INVOICES (BILLS) =====================
   async getPurchaseInvoices(companyId: string): Promise<PurchaseInvoice[]> {
     const bills = await this.db('purchase_invoices').where({ company_id: companyId }).orderBy('created_at', 'desc');
+    if (bills.length === 0) return bills;
+    const billIds = bills.map((b: any) => b.id);
+    const allItems = await this.db('purchase_invoice_items').whereIn('purchase_invoice_id', billIds);
+    const itemsMap = new Map<string, any[]>();
+    for (const item of allItems) {
+      const arr = itemsMap.get(item.purchase_invoice_id);
+      if (arr) arr.push(item);
+      else itemsMap.set(item.purchase_invoice_id, [item]);
+    }
     for (const b of bills) {
-      b.items = await this.db('purchase_invoice_items').where({ purchase_invoice_id: b.id });
+      b.items = itemsMap.get(b.id) || [];
     }
     return bills;
   }
