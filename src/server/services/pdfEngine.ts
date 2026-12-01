@@ -197,14 +197,18 @@ export function resolveSignOffCompanyName(
   company?: Partial<Company> | null,
   activeBgTemplate?: LetterheadTemplate | null
 ): string {
-  if (docSignOff && docSignOff.trim()) {
-    return docSignOff.trim();
-  }
+  // If a letterhead is active, always use the company name from the letterhead
   const lhName = extractCompanyNameFromLetterhead(activeBgTemplate);
   if (lhName) {
     return lhName.toUpperCase();
   }
+  const trimmedDoc = (docSignOff || '').trim();
   const compName = (company?.legal_name || company?.name || '').trim();
+  // Ignore legacy hardcoded 'For VARUN SYSTEMS.' default if the active company is different
+  const isLegacyDefault = /^for\s+varun\s+systems\.?$/i.test(trimmedDoc);
+  if (trimmedDoc && (!isLegacyDefault || !compName || /varun\s+systems/i.test(compName))) {
+    return trimmedDoc;
+  }
   return compName ? compName.toUpperCase() : '';
 }
 

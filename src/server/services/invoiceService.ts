@@ -288,7 +288,7 @@ export class InvoiceService {
         left_margin_mm: input.left_margin_mm !== undefined ? Number(input.left_margin_mm) : 15.0,
         right_margin_mm: input.right_margin_mm !== undefined ? Number(input.right_margin_mm) : 15.0,
         print_letterhead_overlay: Boolean(input.print_letterhead_overlay),
-        sign_off_company: input.sign_off_company || 'For VARUN SYSTEMS.',
+        sign_off_company: input.sign_off_company || '',
         created_by_device_id: input.created_by_device_id || null,
         created_by_device_name: input.created_by_device_name || null,
         created_at: now,

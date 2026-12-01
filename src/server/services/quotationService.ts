@@ -276,7 +276,7 @@ export class QuotationService {
         salutation: input.salutation || 'Dear Sir,',
         opening_text: input.opening_text || 'With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following.',
         closing_text: input.closing_text || 'Thanking you and assuring of our best services and attention at all times.',
-        sign_off_company: input.sign_off_company || 'For VARUN SYSTEMS.',
+        sign_off_company: input.sign_off_company || '',
         letterhead_template_id: input.letterhead_template_id || undefined,
         letterhead_background_id: input.letterhead_background_id || undefined,
         notes: input.notes || undefined,

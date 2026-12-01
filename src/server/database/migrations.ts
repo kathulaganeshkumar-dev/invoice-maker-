@@ -453,7 +453,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       table.string('salutation').defaultTo('Dear Sir,');
       table.text('opening_text').defaultTo('With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following.');
       table.text('closing_text').defaultTo('Thanking you and assuring of our best services and attention at all times.');
-      table.string('sign_off_company').defaultTo('For VARUN SYSTEMS.');
+      table.string('sign_off_company').defaultTo('');
       table.text('notes').nullable();
       table.text('terms_conditions').nullable();
       table.text('terms_and_conditions').nullable();
@@ -958,6 +958,13 @@ export async function runMigrations(db: Knex): Promise<void> {
         table.string('applies_to').defaultTo('BOTH');
       });
     }
+
+    const hasStampTemplateId = await db.schema.hasColumn('letterhead_templates', 'stamp_template_id');
+    if (!hasStampTemplateId) {
+      await db.schema.alterTable('letterhead_templates', (table) => {
+        table.string('stamp_template_id').nullable();
+      });
+    }
   }
 
   // Letterhead Template Overrides (allows company-level renaming and scope customization for built-in & custom templates)
@@ -967,12 +974,20 @@ export async function runMigrations(db: Knex): Promise<void> {
       table.string('template_id').notNullable();
       table.string('name').nullable();
       table.string('applies_to').nullable();
+      table.string('stamp_template_id').nullable();
       table.boolean('is_default').nullable();
       table.boolean('is_active').defaultTo(true);
       table.string('updated_at').notNullable();
       table.primary(['company_id', 'template_id']);
       table.index(['company_id']);
     });
+  } else {
+    const hasOvStampId = await db.schema.hasColumn('letterhead_template_overrides', 'stamp_template_id');
+    if (!hasOvStampId) {
+      await db.schema.alterTable('letterhead_template_overrides', (table) => {
+        table.string('stamp_template_id').nullable();
+      });
+    }
   }
 
   const purchaseHasNotes = await db.schema.hasColumn('purchase_invoices', 'notes');
@@ -1091,7 +1106,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       { name: 'salutation', type: 'string', defaultVal: 'Dear Sir,' },
       { name: 'opening_text', type: 'text', defaultVal: 'With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following.' },
       { name: 'closing_text', type: 'text', defaultVal: 'Thanking you and assuring of our best services and attention at all times.' },
-      { name: 'sign_off_company', type: 'string', defaultVal: 'For VARUN SYSTEMS.' },
+      { name: 'sign_off_company', type: 'string', defaultVal: '' },
       { name: 'contact_person', type: 'string' },
       { name: 'contact_phone', type: 'string' },
       { name: 'contact_email', type: 'string' },
@@ -1169,7 +1184,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       { name: 'right_margin_mm', type: 'float', defaultVal: 15.0 },
       { name: 'print_letterhead_overlay', type: 'boolean', defaultVal: false },
       { name: 'letterhead_background_id', type: 'string' },
-      { name: 'sign_off_company', type: 'string', defaultVal: 'For VARUN SYSTEMS.' },
+      { name: 'sign_off_company', type: 'string', defaultVal: '' },
     ];
 
     for (const c of invCols) {

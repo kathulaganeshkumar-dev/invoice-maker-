@@ -1615,7 +1615,6 @@ export const QuotationsView: React.FC<Props> = ({
                     <div>
                       <div className="font-extrabold text-sm text-slate-900 dark:text-slate-100 tracking-wide">
                         {(() => {
-                          if (viewingQuotation.sign_off_company) return viewingQuotation.sign_off_company;
                           const lh = templates.find((t) => t.id === viewingQuotation.letterhead_background_id);
                           const lhName = lh?.name
                             ? lh.name
@@ -1624,8 +1623,14 @@ export const QuotationsView: React.FC<Props> = ({
                                 .replace(/\s+(?:Letterhead|Supporting Letterhead|SLH|Stamp\s*&\s*Signature|Stamp)$/i, '')
                                 .trim()
                             : '';
-                          const resolved = lhName || companyInfo?.legal_name || companyInfo?.name || '';
-                          return resolved ? `For ${resolved.toUpperCase()}.` : '';
+                          if (lhName) return `For ${lhName.toUpperCase()}.`;
+                          const docSign = (viewingQuotation.sign_off_company || '').trim();
+                          const compName = (companyInfo?.legal_name || companyInfo?.name || '').trim();
+                          const isLegacyDefault = /^for\s+varun\s+systems\.?$/i.test(docSign);
+                          if (docSign && (!isLegacyDefault || !compName || /varun\s+systems/i.test(compName))) {
+                            return docSign;
+                          }
+                          return compName ? `For ${compName.toUpperCase()}.` : '';
                         })()}
                       </div>
                       <div className="text-[10px] text-slate-400 font-sans">[ Authorized Signatory ]</div>
