@@ -247,6 +247,20 @@ export function getSystemQuotationTemplates(): LetterheadTemplate[] {
       updated_at: '2026-01-01T00:00:00.000Z',
     },
     {
+      id: 'builtin-onestar-technology-stamp',
+      company_id: '',
+      name: 'Onestar Technology — Stamp & Signature',
+      file_path: getSystemTemplatePath('ONESTAR_TECHNOLOGY_STAMP_SIGNATURE.pdf'),
+      file_type: 'PDF',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'STAMP',
+      layout_config: getDefaultLayoutConfig('builtin-onestar-technology-stamp'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
       id: 'builtin-varun-systems-letterhead-pdf',
       company_id: '',
       name: 'Varun Systems — Letterhead (PDF)',
@@ -285,6 +299,20 @@ export function getSystemQuotationTemplates(): LetterheadTemplate[] {
       is_default: false,
       applies_to: 'LETTERHEAD',
       layout_config: getDefaultLayoutConfig('builtin-shree-sowjanya-infra-letterhead'),
+      created_at: '2026-01-01T00:00:00.000Z',
+      updated_at: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      id: 'builtin-shree-sowjanya-infra-stamp',
+      company_id: '',
+      name: 'Shree Sowjanya Infra Projects — Stamp & Signature',
+      file_path: getSystemTemplatePath('SHREE_SOWJANYA_INFRA_PROJECTS_STAMP_SIGNATURE.png'),
+      file_type: 'PNG',
+      page_size: 'A4',
+      orientation: 'PORTRAIT',
+      is_default: false,
+      applies_to: 'STAMP',
+      layout_config: getDefaultLayoutConfig('builtin-shree-sowjanya-infra-stamp'),
       created_at: '2026-01-01T00:00:00.000Z',
       updated_at: '2026-01-01T00:00:00.000Z',
     },
@@ -357,6 +385,7 @@ export class LetterheadService {
               ...tpl,
               name: ov.name && ov.name.trim() ? ov.name.trim() : tpl.name,
               applies_to: ov.applies_to ? ov.applies_to : tpl.applies_to,
+              stamp_template_id: ov.stamp_template_id !== undefined ? ov.stamp_template_id : tpl.stamp_template_id,
               is_default: ov.is_default !== null && ov.is_default !== undefined ? Boolean(ov.is_default) : tpl.is_default,
             };
           });
@@ -459,6 +488,7 @@ export class LetterheadService {
           const up: any = { updated_at: now };
           if (data.name !== undefined && data.name.trim()) up.name = data.name.trim();
           if (data.applies_to !== undefined) up.applies_to = data.applies_to;
+          if (data.stamp_template_id !== undefined) up.stamp_template_id = data.stamp_template_id || null;
           if (data.is_default !== undefined) up.is_default = Boolean(data.is_default);
           await this.db('letterhead_template_overrides')
             .where({ company_id: companyId, template_id: templateId })
@@ -469,6 +499,7 @@ export class LetterheadService {
             template_id: templateId,
             name: data.name?.trim() || null,
             applies_to: data.applies_to || null,
+            stamp_template_id: data.stamp_template_id || null,
             is_default: data.is_default !== undefined ? Boolean(data.is_default) : null,
             is_active: true,
             updated_at: now,
@@ -481,6 +512,7 @@ export class LetterheadService {
     const updatePayload: any = { updated_at: now };
     if (data.name) updatePayload.name = data.name.trim();
     if (data.applies_to) updatePayload.applies_to = data.applies_to;
+    if (data.stamp_template_id !== undefined) updatePayload.stamp_template_id = data.stamp_template_id || null;
     if (data.file_path) {
       this.validateFilePathInsideUploadDir(companyId, data.file_path);
       updatePayload.file_path = data.file_path;
