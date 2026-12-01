@@ -2205,35 +2205,13 @@ export class PdfEngine {
       color: rgb(0, 0, 0),
     });
 
-    if (fontHandwriting) {
-      const compW = fontHandwriting.widthOfTextAtSize(signClean, 11);
-      const prefixW = fontBold.widthOfTextAtSize('For ', 9.5);
-      const totalW = prefixW + compW;
-      const startSignX = rightAlignX - totalW;
-
-      page.drawText('For ', {
-        x: startSignX,
-        y: toPdfY(signY + 28),
-        size: 9.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
-      page.drawText(signClean, {
-        x: startSignX + prefixW,
-        y: toPdfY(signY + 28),
-        size: 11,
-        font: fontHandwriting,
-        color: rgb(0, 0, 0),
-      });
-    } else {
-      page.drawText(forCompanyText, {
-        x: rightAlignX - forW,
-        y: toPdfY(signY + 28),
-        size: 9.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
-    }
+    page.drawText(forCompanyText, {
+      x: rightAlignX - forW,
+      y: toPdfY(signY + 28),
+      size: 9.5,
+      font: fontBold,
+      color: rgb(0, 0, 0),
+    });
 
     await this.drawSignatureStamp(
       pdfDoc,
@@ -4412,9 +4390,7 @@ export class PdfEngine {
     }
 
     const forPrefix = 'For ';
-    const compW = fontHandwriting
-      ? fontHandwriting.widthOfTextAtSize(companyClean, 11)
-      : fontBold.widthOfTextAtSize(companyClean, 9.5);
+    const compW = fontBold.widthOfTextAtSize(companyClean, 9.5);
     const forW = fontBold.widthOfTextAtSize(forPrefix, 9.5);
     const totalSignW = forW + compW;
     const signX = Math.max(leftX + 150, rightX - Math.max(totalSignW, 140));
@@ -4434,30 +4410,13 @@ export class PdfEngine {
     });
 
     // Space for physical rubber stamp and signature (~36 pt)
-    if (fontHandwriting) {
-      page.drawText(forPrefix, {
-        x: signX,
-        y: toPdfY(signY + 36),
-        size: 9.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
-      page.drawText(companyClean, {
-        x: signX + forW,
-        y: toPdfY(signY + 36),
-        size: 11,
-        font: fontHandwriting,
-        color: rgb(0, 0, 0),
-      });
-    } else {
-      page.drawText(`For ${companyClean}`, {
-        x: signX,
-        y: toPdfY(signY + 36),
-        size: 9.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
-    }
+    page.drawText(`For ${companyClean}`, {
+      x: signX,
+      y: toPdfY(signY + 36),
+      size: 9.5,
+      font: fontBold,
+      color: rgb(0, 0, 0),
+    });
 
     await this.drawSignatureStamp(
       pdfDoc,
