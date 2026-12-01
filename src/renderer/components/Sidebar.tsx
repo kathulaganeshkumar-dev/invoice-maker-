@@ -21,6 +21,7 @@ export const Sidebar: React.FC<Props> = ({
   const allMenuItems = [
     { id: 'dashboard', label: 'Dashboard' },
     ...(isOwnerOrHost ? [{ id: 'activity', label: 'Activity' }] : []),
+    { id: 'work_summary', label: 'Work Summary' },
     { id: 'invoices', label: 'Invoices (Sales)' },
     { id: 'invoices_other', label: 'Invoices (Other)' },
     { id: 'quotations', label: 'Quotations' },
@@ -32,7 +33,6 @@ export const Sidebar: React.FC<Props> = ({
     { id: 'payments', label: 'Payments (AR/AP)' },
     { id: 'letterheads', label: 'Print Templates' },
     { id: 'reports', label: 'Reports & GST' },
-    { id: 'work_summary', label: 'Work Summary' },
     { id: 'import_export', label: 'Excel Import/Export' },
     { id: 'backup_restore', label: 'Backup & Restore' },
   ];
@@ -43,7 +43,7 @@ export const Sidebar: React.FC<Props> = ({
       : allMenuItems;
 
   return (
-    <aside className="w-60 border-r border-slate-200 bg-white dark:bg-slate-900 dark:border-slate-800 flex flex-col py-3 select-none flex-shrink-0">
+    <aside className="w-60 bg-white dark:bg-slate-900 flex flex-col py-3 select-none flex-shrink-0">
       <nav className="flex-1 space-y-1 px-2.5 overflow-y-auto">
         {menuItems.map((item) => {
           const isActive = activeTab === item.id;

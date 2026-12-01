@@ -1358,8 +1358,7 @@ export const InventoryView: React.FC<Props> = ({ companyId }) => {
 
                 {/* Initial Stock & Warehouse */}
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700/60 space-y-3">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
-                    <Boxes className="w-3.5 h-3.5 text-brand-600" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
                     <span>Inventory Initialization</span>
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -179,8 +179,7 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
 
             {/* Basic Information */}
             <div className="space-y-3">
-              <div className="flex items-center space-x-2 pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
-                <Building2 className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
                 <span>Vendor Details</span>
               </div>
 
@@ -269,8 +268,7 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
 
             {/* Tax & GST Information */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center space-x-2 pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
-                <FileText className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
                 <span>Tax & GST Details</span>
               </div>
 
@@ -308,8 +306,7 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
 
             {/* Address & State */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center space-x-2 pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
-                <MapPin className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
                 <span>Address & Location</span>
               </div>
 
@@ -370,8 +367,7 @@ export const QuickAddSupplierModal: React.FC<QuickAddSupplierModalProps> = ({
 
             {/* Payment Terms & Bank Details */}
             <div className="space-y-3 pt-2">
-              <div className="flex items-center space-x-2 pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
-                <Landmark className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+              <div className="pb-1 border-b border-slate-100 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
                 <span>Payment Terms & Bank Details</span>
               </div>
 

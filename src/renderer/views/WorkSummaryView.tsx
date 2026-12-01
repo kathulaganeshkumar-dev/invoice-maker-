@@ -205,11 +205,11 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-brand-200 dark:border-brand-800 shadow-xs bg-brand-50/20">
-          <div className="flex items-center justify-between text-brand-700 dark:text-brand-300">
+        <div className="bg-white dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xs">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider">Total Docs</span>
           </div>
-          <div className="text-lg font-extrabold text-brand-700 dark:text-brand-400 mt-1">
+          <div className="text-lg font-extrabold text-slate-900 dark:text-white mt-1">
             {totals.total_documents}
           </div>
         </div>
@@ -263,7 +263,7 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
                   <td className="py-3 px-4 text-right font-semibold text-slate-700 dark:text-slate-300">
                     {(row.customer_payments_count || 0) + (row.supplier_payments_count || 0)}
                   </td>
-                  <td className="py-3 px-4 text-right font-extrabold text-brand-600 dark:text-brand-400">
+                  <td className="py-3 px-4 text-right font-extrabold text-slate-900 dark:text-white">
                     {row.total_documents}
                   </td>
                 </tr>
@@ -279,7 +279,7 @@ export const WorkSummaryView: React.FC<Props> = ({ companyId }) => {
                 <td className="py-3 px-4 text-right">{totals.quotations_count}</td>
                 <td className="py-3 px-4 text-right">{totals.purchases_count}</td>
                 <td className="py-3 px-4 text-right">{totals.payments_count}</td>
-                <td className="py-3 px-4 text-right font-extrabold text-brand-600 dark:text-brand-400">
+                <td className="py-3 px-4 text-right font-extrabold text-slate-900 dark:text-white">
                   {totals.total_documents}
                 </td>
               </tr>

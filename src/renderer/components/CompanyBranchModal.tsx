@@ -6,7 +6,7 @@ import { api } from '../services/api';
 import { SearchableSelect } from './SearchableSelect';
 import { ModalPortal } from './ModalPortal';
 import { getIndianFinancialYear } from '../../server/services/numberingService';
-import { Plus, Edit2, Trash2, Check, Building2, GitBranch, X, Globe, Phone, Mail, Landmark, ChevronDown } from 'lucide-react';
+import { Plus, Edit2, Trash2, Check, GitBranch, X, Globe, Phone, Mail, Landmark, ChevronDown } from 'lucide-react';
 
 interface Props {
   isOpen: boolean;
@@ -469,7 +469,6 @@ export const CompanyBranchModal: React.FC<Props> = ({
         {/* Modal Window Header */}
         <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/80">
           <div className="flex items-center space-x-2">
-            <Building2 className="w-5 h-5 text-brand-600" />
             <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Select Business & Branch</h2>
           </div>
           <button

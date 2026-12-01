@@ -2085,8 +2085,7 @@ export const InvoicesView: React.FC<Props> = ({
                 {/* Print Template Selector */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                      <FileText className="w-3.5 h-3.5 text-brand-600" />
+                    <label className="font-semibold text-slate-700 dark:text-slate-300">
                       <span>Print Template</span>
                     </label>
                   </div>
@@ -2112,8 +2111,7 @@ export const InvoicesView: React.FC<Props> = ({
                 {/* Letterhead Selector (for Softcopy / Digital PDF) */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                      <FileText className="w-3.5 h-3.5 text-purple-600" />
+                    <label className="font-semibold text-slate-700 dark:text-slate-300">
                       <span>Letterhead (Print On)</span>
                     </label>
                   </div>
@@ -2128,8 +2126,7 @@ export const InvoicesView: React.FC<Props> = ({
                 {/* Payment Status Selection on Create */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                      <CreditCard className="w-3.5 h-3.5 text-emerald-600" />
+                    <label className="font-semibold text-slate-700 dark:text-slate-300">
                       <span>Invoice Status & Payment Collection</span>
                     </label>
                   </div>
@@ -2148,8 +2145,7 @@ export const InvoicesView: React.FC<Props> = ({
                 {/* Created By (Staff / Owner) */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                      <User className="w-3.5 h-3.5 text-sky-600" />
+                    <label className="font-semibold text-slate-700 dark:text-slate-300">
                       <span>Created By (Staff / Owner)</span>
                       {!isOwnerOrHost && (
                         <span className="text-[10px] text-slate-400 font-normal ml-1">

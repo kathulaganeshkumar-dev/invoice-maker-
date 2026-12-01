@@ -174,7 +174,7 @@ export const ImportExportView: React.FC<Props> = ({ companyId }) => {
       </div>
 
       {/* Configured Local Drive Saving Folder Banner */}
-      {excelSavePath ? (
+      {excelSavePath && (
         <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 flex items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center space-x-2 min-w-0">
             <span className="font-semibold text-slate-500 dark:text-slate-400 shrink-0">Local Drive Export &amp; Import Folder:</span>
@@ -183,10 +183,6 @@ export const ImportExportView: React.FC<Props> = ({ companyId }) => {
           <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
             Auto-mirror enabled on download &amp; import
           </span>
-        </div>
-      ) : (
-        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between gap-3">
-          <span>Local drive auto-saving folder is not set. You can configure a designated save folder in <strong>Settings &gt; Local Drive Saving Paths</strong>.</span>
         </div>
       )}
 

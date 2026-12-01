@@ -758,8 +758,8 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       }}
                       className={`inline-flex items-center space-x-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border transition-colors ${
                         isInlineCatOpen
-                          ? 'bg-emerald-600 text-white border-emerald-700 hover:bg-emerald-700'
-                          : 'text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 border-emerald-200 dark:border-emerald-700'
+                          ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-900 dark:border-white shadow-xs'
+                          : 'text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                       }`}
                       title={isInlineCatOpen ? 'Close new category input' : 'Create a new category and save it'}
                     >

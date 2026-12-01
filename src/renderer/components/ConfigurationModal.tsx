@@ -3134,10 +3134,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                             permMenuCatalog.length > 0 ? permMenuCatalog.map((m) => m.id) : []
                                           );
                                         }}
-                                        className={`px-2.5 py-1 rounded font-semibold transition-all ${
+                                        className={`px-2.5 py-1 rounded font-semibold transition-all border ${
                                           hostNewStaffIsAdmin
-                                            ? 'bg-amber-600 text-white shadow-xs'
-                                            : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 hover:bg-amber-100'
+                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-900 dark:border-white shadow-xs'
+                                            : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600'
                                         }`}
                                       >
                                         Owner / Full Admin (All 15 Access)
@@ -3163,7 +3163,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 12
-                                            ? 'bg-brand-600 text-white'
+                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
                                         }`}
                                       >
@@ -3183,7 +3183,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 5
-                                            ? 'bg-brand-600 text-white'
+                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
                                         }`}
                                       >
@@ -3207,7 +3207,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 9
-                                            ? 'bg-brand-600 text-white'
+                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
                                         }`}
                                       >
@@ -3221,7 +3221,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 3
-                                            ? 'bg-brand-600 text-white'
+                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
                                         }`}
                                       >
@@ -3239,7 +3239,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
                                           !hostNewStaffIsAdmin && hostNewStaffMenus.length === 3 && hostNewStaffMenus.includes('dashboard')
-                                            ? 'bg-brand-600 text-white'
+                                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-900 dark:border-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300'
                                         }`}
                                       >

@@ -339,8 +339,7 @@ export const QuickAddCustomerModal: React.FC<QuickAddCustomerModalProps> = ({
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between h-6 mb-1.5">
-                  <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                    <MapPin className="w-3.5 h-3.5 text-brand-600" />
+                  <label className="font-semibold text-slate-700 dark:text-slate-300">
                     <span>Billing Address</span>
                   </label>
                 </div>

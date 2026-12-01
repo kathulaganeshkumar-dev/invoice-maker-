@@ -337,9 +337,9 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                     auto_backup_frequency: e.target.value as 'DAILY' | 'EVERY_N_DAYS',
                   }))
                 }
-                className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-2.5 py-1.5 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-medium outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full border border-slate-300 dark:border-slate-600 rounded-md pl-2.5 pr-8 py-1.5 text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-medium outline-none focus:ring-1 focus:ring-brand-500"
               >
-                <option value="DAILY">Daily (Every 24 Hours) — Default</option>
+                <option value="DAILY">Daily (Every 24h) — Default</option>
                 <option value="EVERY_N_DAYS">Custom Interval (Every N Days)</option>
               </select>
 
@@ -417,39 +417,14 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
             </div>
           </div>
 
-          {/* Folder Path Input */}
-          <div className="border border-slate-200 dark:border-slate-700 rounded-lg p-3 bg-slate-50/50 dark:bg-slate-900/30">
-            <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 mb-1">
-              Backup Destination Folder (Local Drive Path):
-            </label>
-            <div className="flex items-center space-x-2">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  placeholder="e.g. D:\Backups\InvoiceManager or C:\Users\YourUser\Documents\BusinessBackups"
-                  value={autoSettings.backup_save_path || ''}
-                  onChange={(e) =>
-                    setAutoSettings((prev) => ({ ...prev, backup_save_path: e.target.value }))
-                  }
-                  className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 text-xs font-mono bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={savingAuto}
-                className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-md text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer shadow-xs"
-              >
-                <span>{savingAuto ? 'Saving...' : 'Save Settings'}</span>
-              </button>
-            </div>
-            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-              <span>Enter an absolute path on your computer (e.g. D:\Backups or external USB drive).</span>
-              {autoSettings.resolved_backup_dir && (
-                <span className="font-mono text-slate-600 dark:text-slate-300">
-                  Target: <span className="font-bold">{autoSettings.resolved_backup_dir}</span>
-                </span>
-              )}
-            </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={savingAuto}
+              className="inline-flex items-center px-4 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-md text-xs font-semibold transition-all disabled:opacity-50 cursor-pointer shadow-xs"
+            >
+              <span>{savingAuto ? 'Saving...' : 'Save Settings'}</span>
+            </button>
           </div>
         </form>
       </div>

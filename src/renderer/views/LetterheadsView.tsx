@@ -364,7 +364,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                   setTemplateName(f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim());
                 }
               }}
-              className="w-full h-9 border border-dashed border-brand-400 rounded-lg px-2 py-1 text-[11px] bg-brand-50/40 dark:bg-slate-900 cursor-pointer"
+              className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 cursor-pointer"
             />
           </div>
 
@@ -422,83 +422,28 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
 
           {/* Availability Scope Filter Tabs */}
           <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 space-x-1 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setActiveTab('ALL')}
-              className={`px-3 py-1 rounded-md transition-colors ${
-                activeTab === 'ALL'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              All ({templates.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('INVOICE')}
-              className={`px-3 py-1 rounded-md transition-colors ${
-                activeTab === 'INVOICE'
-                  ? 'bg-purple-600 text-white shadow-xs font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Invoices Only ({countInvoice})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('QUOTATION')}
-              className={`px-3 py-1 rounded-md transition-colors ${
-                activeTab === 'QUOTATION'
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Quotations Only ({countQuotation})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('BOTH')}
-              className={`px-3 py-1 rounded-md transition-colors ${
-                activeTab === 'BOTH'
-                  ? 'bg-blue-600 text-white shadow-xs font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Both ({countBoth})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('LETTERHEAD')}
-              className={`px-3 py-1 rounded-md transition-colors ${
-                activeTab === 'LETTERHEAD'
-                  ? 'bg-emerald-600 text-white shadow-xs font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Letterheads ({countLetterhead})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('SLH')}
-              className={`px-3 py-1 rounded-md transition-colors ${
-                activeTab === 'SLH'
-                  ? 'bg-cyan-600 text-white shadow-xs font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              SLH ({countSLH})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('STAMP')}
-              className={`px-3 py-1 rounded-md transition-colors ${
-                activeTab === 'STAMP'
-                  ? 'bg-rose-600 text-white shadow-xs font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Stamps ({countStamp})
-            </button>
+            {[
+              { id: 'ALL', label: `All (${templates.length})` },
+              { id: 'INVOICE', label: `Invoices Only (${countInvoice})` },
+              { id: 'QUOTATION', label: `Quotations Only (${countQuotation})` },
+              { id: 'BOTH', label: `Both (${countBoth})` },
+              { id: 'LETTERHEAD', label: `Letterheads (${countLetterhead})` },
+              { id: 'SLH', label: `SLH (${countSLH})` },
+              { id: 'STAMP', label: `Stamps (${countStamp})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                className={`px-3 py-1 rounded-md transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs font-bold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -681,7 +626,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     <label
                       className={`flex items-start space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                         editAppliesTo === 'INVOICE'
-                          ? 'bg-purple-50/70 border-purple-400 dark:bg-purple-950/40 dark:border-purple-700'
+                          ? 'bg-slate-100/70 border-slate-900 dark:bg-slate-800 dark:border-slate-400'
                           : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                       }`}
                     >
@@ -691,12 +636,12 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="INVOICE"
                         checked={editAppliesTo === 'INVOICE'}
                         onChange={() => setEditAppliesTo('INVOICE')}
-                        className="mt-0.5 text-purple-600 cursor-pointer"
+                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
                       />
                       <div>
                         <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                           <span>Invoices Only</span>
-                          <span className="text-[9px] bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-300 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
                             Sales &amp; Tax Invoices
                           </span>
                         </div>
@@ -709,7 +654,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     <label
                       className={`flex items-start space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                         editAppliesTo === 'QUOTATION'
-                          ? 'bg-amber-50/70 border-amber-400 dark:bg-amber-950/40 dark:border-amber-700'
+                          ? 'bg-slate-100/70 border-slate-900 dark:bg-slate-800 dark:border-slate-400'
                           : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                       }`}
                     >
@@ -719,12 +664,12 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="QUOTATION"
                         checked={editAppliesTo === 'QUOTATION'}
                         onChange={() => setEditAppliesTo('QUOTATION')}
-                        className="mt-0.5 text-amber-600 cursor-pointer"
+                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
                       />
                       <div>
                         <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                           <span>Quotations Only</span>
-                          <span className="text-[9px] bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
                             Quotations
                           </span>
                         </div>
@@ -737,7 +682,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     <label
                       className={`flex items-start space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                         editAppliesTo === 'BOTH'
-                          ? 'bg-blue-50/70 border-blue-400 dark:bg-blue-950/40 dark:border-blue-700'
+                          ? 'bg-slate-100/70 border-slate-900 dark:bg-slate-800 dark:border-slate-400'
                           : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                       }`}
                     >
@@ -747,12 +692,12 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="BOTH"
                         checked={editAppliesTo === 'BOTH'}
                         onChange={() => setEditAppliesTo('BOTH')}
-                        className="mt-0.5 text-blue-600 cursor-pointer"
+                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
                       />
                       <div>
                         <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                           <span>Both Invoices &amp; Quotations</span>
-                          <span className="text-[9px] bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
                             Universal
                           </span>
                         </div>
@@ -765,7 +710,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     <label
                       className={`flex items-start space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                         editAppliesTo === 'LETTERHEAD'
-                          ? 'bg-emerald-50/70 border-emerald-400 dark:bg-emerald-950/40 dark:border-emerald-700'
+                          ? 'bg-slate-100/70 border-slate-900 dark:bg-slate-800 dark:border-slate-400'
                           : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                       }`}
                     >
@@ -775,12 +720,12 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="LETTERHEAD"
                         checked={editAppliesTo === 'LETTERHEAD'}
                         onChange={() => setEditAppliesTo('LETTERHEAD')}
-                        className="mt-0.5 text-emerald-600 cursor-pointer"
+                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
                       />
                       <div>
                         <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                           <span>Letterhead</span>
-                          <span className="text-[9px] bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
                             Print Background
                           </span>
                         </div>
@@ -793,7 +738,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     <label
                       className={`flex items-start space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                         editAppliesTo === 'SLH'
-                          ? 'bg-cyan-50/70 border-cyan-400 dark:bg-cyan-950/40 dark:border-cyan-700'
+                          ? 'bg-slate-100/70 border-slate-900 dark:bg-slate-800 dark:border-slate-400'
                           : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                       }`}
                     >
@@ -803,12 +748,12 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="SLH"
                         checked={editAppliesTo === 'SLH'}
                         onChange={() => setEditAppliesTo('SLH')}
-                        className="mt-0.5 text-cyan-600 cursor-pointer"
+                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
                       />
                       <div>
                         <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                           <span>SLH</span>
-                          <span className="text-[9px] bg-cyan-100 text-cyan-800 dark:bg-cyan-900/60 dark:text-cyan-300 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
                             Supporting Letterhead
                           </span>
                         </div>
@@ -821,7 +766,7 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                     <label
                       className={`flex items-start space-x-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                         editAppliesTo === 'STAMP'
-                          ? 'bg-rose-50/70 border-rose-400 dark:bg-rose-950/40 dark:border-rose-700'
+                          ? 'bg-slate-100/70 border-slate-900 dark:bg-slate-800 dark:border-slate-400'
                           : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/60'
                       }`}
                     >
@@ -831,12 +776,12 @@ export const LetterheadsView: React.FC<Props> = ({ companyId }) => {
                         value="STAMP"
                         checked={editAppliesTo === 'STAMP'}
                         onChange={() => setEditAppliesTo('STAMP')}
-                        className="mt-0.5 text-rose-600 cursor-pointer"
+                        className="mt-0.5 text-slate-900 accent-slate-900 cursor-pointer"
                       />
                       <div>
                         <div className="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
                           <span>Stamps</span>
-                          <span className="text-[9px] bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300 font-bold px-1.5 py-0.2 rounded">
+                          <span className="text-[9px] bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded">
                             Stamp &amp; Signature
                           </span>
                         </div>

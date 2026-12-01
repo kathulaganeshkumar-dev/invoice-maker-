@@ -824,14 +824,14 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setSupplierActiveTab('PENDING')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     supplierActiveTab === 'PENDING'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Pending Purchases</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     supplierActiveTab === 'PENDING'
-                      ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
+                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingSupplierDocs.pendingBills.length + viewingSupplierDocs.pendingOrders.length}
@@ -843,14 +843,14 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setSupplierActiveTab('OLD')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     supplierActiveTab === 'OLD'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Old Purchases</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     supplierActiveTab === 'OLD'
-                      ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingSupplierDocs.oldBills.length}
@@ -862,14 +862,14 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setSupplierActiveTab('RECEIPTS')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     supplierActiveTab === 'RECEIPTS'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Paid Receipts</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     supplierActiveTab === 'RECEIPTS'
-                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingSupplierDocs.allPayments.length}
@@ -881,14 +881,14 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setSupplierActiveTab('HISTORY')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     supplierActiveTab === 'HISTORY'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Purchase History</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     supplierActiveTab === 'HISTORY'
-                      ? 'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300'
+                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingSupplierDocs.historyLedger.length}
@@ -900,7 +900,7 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setSupplierActiveTab('PROFILE')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     supplierActiveTab === 'PROFILE'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
@@ -1543,8 +1543,7 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div className="col-span-2">
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
-                      <Clock className="w-3.5 h-3.5 text-brand-600" />
+                    <label className="font-semibold text-slate-700 dark:text-slate-300">
                       <span>Payment Reminder (Days to Pay Vendor)</span>
                     </label>
                   </div>
@@ -1574,8 +1573,7 @@ export const SuppliersView: React.FC<Props> = ({ companyId }) => {
                 {/* Bank Details section matching creating a company */}
                 <div className="col-span-2 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
-                      <Building className="w-3.5 h-3.5 text-brand-600" />
+                    <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
                       <span>Bank Account Details</span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">

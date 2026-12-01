@@ -826,14 +826,14 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setCustomerActiveTab('INVOICES')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     customerActiveTab === 'INVOICES'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Invoices</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'INVOICES'
-                      ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingCustomerDocs.activeInvoices.length}
@@ -845,14 +845,14 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setCustomerActiveTab('QUOTATIONS')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     customerActiveTab === 'QUOTATIONS'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Quotations</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'QUOTATIONS'
-                      ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingCustomerDocs.customerQuotations.length}
@@ -864,14 +864,14 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setCustomerActiveTab('COMPLETED')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     customerActiveTab === 'COMPLETED'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
                   <span>Completed Invoices</span>
                   <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                     customerActiveTab === 'COMPLETED'
-                      ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
+                      ? 'bg-slate-200 text-slate-900 dark:bg-slate-700 dark:text-white'
                       : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
                   }`}>
                     {viewingCustomerDocs.completedInvoices.length}
@@ -883,7 +883,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   onClick={() => setCustomerActiveTab('PROFILE')}
                   className={`py-3 px-3.5 font-bold border-b-2 flex items-center space-x-2 whitespace-nowrap transition-colors cursor-pointer ${
                     customerActiveTab === 'PROFILE'
-                      ? 'border-brand-600 text-brand-600 dark:text-brand-400'
+                      ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white'
                       : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
                   }`}
                 >
@@ -1420,8 +1420,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 </div>
                 <div className="col-span-2">
                   <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
-                      <Clock className="w-3.5 h-3.5 text-brand-600" />
+                    <label className="font-semibold text-slate-700 dark:text-slate-300">
                       <span>Payment Reminder (Days to Remind Customer)</span>
                     </label>
                   </div>
@@ -1447,8 +1446,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                 {/* Bank Details section matching creating a company */}
                 <div className="col-span-2 pt-3 border-t border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
                   <div>
-                    <div className="flex items-center space-x-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
-                      <Building className="w-3.5 h-3.5 text-brand-600" />
+                    <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
                       <span>Bank Account Details</span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-0.5">

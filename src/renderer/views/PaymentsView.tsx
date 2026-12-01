@@ -1340,18 +1340,18 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                                     onClick={() => setSelectedVendorBankAccount(vb.value)}
                                     className={`text-left px-2 py-1 rounded border text-[10px] transition-colors ${
                                       active
-                                        ? 'bg-rose-600 text-white border-rose-700 font-bold shadow-xs'
-                                        : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-rose-200 dark:border-slate-600 hover:bg-rose-50'
+                                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-900 dark:border-white font-bold shadow-xs'
+                                        : 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-100'
                                     }`}
                                   >
                                     <span className="font-semibold">{vb.label}</span>
                                     {vb.sublabel && (
-                                      <span className={active ? 'text-rose-100 ml-1.5' : 'text-slate-500 ml-1.5'}>
+                                      <span className="text-slate-500 dark:text-slate-400 ml-1.5">
                                         {vb.sublabel}
                                       </span>
                                     )}
                                     {vb.code && (
-                                      <span className={`font-mono ml-1.5 ${active ? 'text-white' : 'text-slate-500'}`}>
+                                      <span className={`font-mono ml-1.5 ${active ? 'text-slate-900 dark:text-white' : 'text-slate-500'}`}>
                                         [{vb.code}]
                                       </span>
                                     )}
@@ -1406,8 +1406,8 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                           onClick={() => setShowMoreInvoices((prev) => !prev)}
                           className={`inline-flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded border transition-colors ${
                             showMoreInvoices
-                              ? 'bg-brand-600 text-white border-brand-700 hover:bg-brand-700'
-                              : 'text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 dark:bg-brand-900/30 dark:text-brand-300 border-brand-200 dark:border-brand-700'
+                              ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-900 dark:border-white shadow-xs'
+                              : 'text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                           }`}
                           title="Show all existing invoices for this party to select or split payment"
                         >
@@ -1442,14 +1442,14 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                     <label className="font-semibold text-slate-700 dark:text-slate-300">
                       {activeTab === 'customer' ? 'Amount Received (₹) *' : 'Amount Paid to Supplier (₹) *'}
                     </label>
-                    <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-600 overflow-hidden text-[10px] font-bold">
+                    <div className="inline-flex rounded-md border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-900 p-0.5 text-[10px] font-bold">
                       <button
                         type="button"
                         onClick={() => handlePaymentTypeChange('FULL')}
-                        className={`px-2 py-0.5 transition-colors ${
+                        className={`px-2 py-0.5 rounded transition-colors ${
                           paymentType === 'FULL'
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50'
+                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         Full Amount
@@ -1457,10 +1457,10 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                       <button
                         type="button"
                         onClick={() => handlePaymentTypeChange('PARTIAL')}
-                        className={`px-2 py-0.5 transition-colors border-l border-slate-200 dark:border-slate-600 ${
+                        className={`px-2 py-0.5 rounded transition-colors ${
                           paymentType === 'PARTIAL'
-                            ? 'bg-amber-500 text-white'
-                            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50'
+                            ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         Partial Amount
@@ -1508,8 +1508,7 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                 {paymentMethod !== 'CASH' ? (
                   <div>
                     <div className="flex items-center justify-between h-6 mb-1.5">
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                        <Landmark className="w-3.5 h-3.5 text-brand-600" />
+                      <label className="font-semibold text-slate-700 dark:text-slate-300">
                         <span>
                           {activeTab === 'customer' ? 'Company Bank Account (Received In)' : 'Company Bank Account (Paid From)'}
                         </span>
@@ -1552,8 +1551,7 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                 {activeTab === 'supplier' && paymentMethod !== 'CASH' && (
                   <div className="col-span-2">
                     <div className="flex items-center justify-between h-6 mb-1.5">
-                      <label className="font-semibold text-slate-700 dark:text-slate-300 flex items-center space-x-1">
-                        <Landmark className="w-3.5 h-3.5 text-rose-600" />
+                      <label className="font-semibold text-slate-700 dark:text-slate-300">
                         <span>Select Vendor Bank Account (Paid To)</span>
                       </label>
                     </div>
@@ -1755,8 +1753,8 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                                     onClick={() => handleInvoiceOrBillSelect(inv.id)}
                                     className={`px-2 py-0.5 rounded text-[10px] font-semibold border transition-colors ${
                                       isPicked
-                                        ? 'bg-brand-600 text-white border-brand-700'
-                                        : 'bg-brand-50 hover:bg-brand-100 text-brand-700 border-brand-200'
+                                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-900 dark:border-white shadow-xs font-bold'
+                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-600'
                                     }`}
                                   >
                                     {isPicked ? 'Selected' : 'Select'}
@@ -1868,8 +1866,8 @@ export const PaymentsView: React.FC<Props> = ({ companyId }) => {
                                     onClick={() => handleInvoiceOrBillSelect(bill.id)}
                                     className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${
                                       isPicked
-                                        ? 'bg-rose-600 text-white border-rose-700'
-                                        : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-900 dark:border-white shadow-xs font-bold'
+                                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-600'
                                     }`}
                                   >
                                     {isPicked ? 'Selected' : 'Select'}
