@@ -496,7 +496,7 @@ export interface Quotation {
   salutation?: string; // default "Dear Sir,"
   opening_text?: string; // default "With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following."
   closing_text?: string; // default "Thanking you and assuring of our best services and attention at all times."
-  sign_off_company?: string; // default "For VARUN SYSTEMS."
+  sign_off_company?: string;
   notes?: string;
   terms_conditions?: string;
   terms_and_conditions?: string;
@@ -811,6 +811,7 @@ export interface LetterheadTemplate {
   orientation: 'PORTRAIT' | 'LANDSCAPE';
   is_default: boolean;
   applies_to?: TemplateAppliesTo;
+  stamp_template_id?: string | null;
   layout_config: LayoutConfiguration;
   created_at: string;
   updated_at: string;

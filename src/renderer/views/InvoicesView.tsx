@@ -2555,8 +2555,8 @@ export const InvoicesView: React.FC<Props> = ({
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-700 dark:text-slate-300">
                       {isVarunShreeTemplateId(selectedTemplateId)
-                        ? 'Terms & Conditions (Varun Shree Infotech)'
-                        : 'Terms & Conditions (Varun Systems)'}
+                        ? 'Terms & Conditions (Compact Format)'
+                        : 'Terms & Conditions (Standard)'}
                     </label>
                     <button
                       type="button"

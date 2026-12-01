@@ -1678,11 +1678,17 @@ export function createApiRouter(db: Knex): Router {
         letterheadTemplate = await letterheadService.getTemplateById(companyId, requestedLetterheadId);
       }
 
+      const stampTemplateId = letterheadTemplate?.stamp_template_id || template?.stamp_template_id || null;
+      const stampTemplate = stampTemplateId
+        ? await letterheadService.getTemplateById(companyId, stampTemplateId)
+        : null;
+
       const mode = (req.query.mode as any) || 'DIGITAL_LETTERHEAD';
       const pdfBytes = await PdfEngine.generateInvoicePdf(invoice, {
         mode,
         template: template || undefined,
         letterheadTemplate: letterheadTemplate || undefined,
+        stampTemplate: stampTemplate || undefined,
         company: company!,
         branch,
       });
@@ -1714,7 +1720,7 @@ export function createApiRouter(db: Knex): Router {
     try {
       const pdfBytes = await PdfEngine.generateLetterheadCalibrationPdf();
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'inline; filename="Varun_Systems_Letterhead_Ruler_Calibration.pdf"');
+      res.setHeader('Content-Disposition', 'inline; filename="Letterhead_Ruler_Calibration.pdf"');
       res.send(Buffer.from(pdfBytes));
     } catch (err: any) {
       sendInternalError(res, err, 'Failed to generate calibration PDF.');
@@ -1725,7 +1731,7 @@ export function createApiRouter(db: Knex): Router {
     try {
       const pdfBytes = await PdfEngine.generateLetterheadCalibrationPdf();
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', 'inline; filename="Varun_Systems_Letterhead_Ruler_Calibration.pdf"');
+      res.setHeader('Content-Disposition', 'inline; filename="Letterhead_Ruler_Calibration.pdf"');
       res.send(Buffer.from(pdfBytes));
     } catch (err: any) {
       sendInternalError(res, err, 'Failed to generate calibration PDF.');
@@ -1970,11 +1976,17 @@ export function createApiRouter(db: Knex): Router {
 
       const showOverlay = req.query.overlay === 'true' || Boolean(quotation.print_letterhead_overlay) || Boolean(letterheadTemplate);
 
+      const stampTemplateId = letterheadTemplate?.stamp_template_id || template?.stamp_template_id || null;
+      const stampTemplate = stampTemplateId
+        ? await letterheadService.getTemplateById(companyId, stampTemplateId)
+        : null;
+
       const mode = (req.query.mode as any) || 'DIGITAL_LETTERHEAD';
       const pdfBytes = await PdfEngine.generateQuotationPdf(quotation, {
         mode,
         template: template || undefined,
         letterheadTemplate: letterheadTemplate || undefined,
+        stampTemplate: stampTemplate || undefined,
         company: company!,
         branch,
         showOverlay,
@@ -2557,7 +2569,9 @@ export function createApiRouter(db: Knex): Router {
       const appliesTo =
         req.body?.applies_to === 'INVOICE' ||
         req.body?.applies_to === 'QUOTATION' ||
-        req.body?.applies_to === 'LETTERHEAD'
+        req.body?.applies_to === 'LETTERHEAD' ||
+        req.body?.applies_to === 'SLH' ||
+        req.body?.applies_to === 'STAMP'
           ? req.body.applies_to
           : 'BOTH';
 

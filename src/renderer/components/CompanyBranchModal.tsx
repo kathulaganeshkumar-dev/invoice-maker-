@@ -886,7 +886,7 @@ export const CompanyBranchModal: React.FC<Props> = ({
                           <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Bank Name</label>
                           <input
                             type="text"
-                            placeholder="e.g. State Bank of India"
+                            placeholder="Enter Bank Name"
                             disabled={branchFormData.use_company_bank ?? true}
                             value={branchFormData.bank_name || ''}
                             onChange={(e) => setBranchFormData({ ...branchFormData, bank_name: e.target.value })}
@@ -916,7 +916,7 @@ export const CompanyBranchModal: React.FC<Props> = ({
                           <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">IFSC Code</label>
                           <input
                             type="text"
-                            placeholder="e.g. SBIN0001234"
+                            placeholder="Enter IFSC Code"
                             disabled={branchFormData.use_company_bank ?? true}
                             value={branchFormData.bank_ifsc || ''}
                             onChange={(e) => setBranchFormData({ ...branchFormData, bank_ifsc: e.target.value.toUpperCase() })}
@@ -1145,7 +1145,7 @@ export const CompanyBranchModal: React.FC<Props> = ({
                     type="text"
                     value={editingCompany.bank_name || ''}
                     onChange={(e) => setEditingCompany({ ...editingCompany, bank_name: e.target.value })}
-                    placeholder="State Bank of India"
+                    placeholder="Enter Bank Name"
                     className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
                   />
                 </div>
@@ -1165,7 +1165,7 @@ export const CompanyBranchModal: React.FC<Props> = ({
                     type="text"
                     value={editingCompany.bank_ifsc || ''}
                     onChange={(e) => setEditingCompany({ ...editingCompany, bank_ifsc: e.target.value.toUpperCase() })}
-                    placeholder="e.g. SBIN0001234"
+                    placeholder="Enter IFSC Code"
                     className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 font-mono uppercase outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
                   />
                 </div>

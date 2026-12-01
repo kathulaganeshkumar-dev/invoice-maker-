@@ -2132,7 +2132,7 @@ export const QuotationsView: React.FC<Props> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-700 dark:text-slate-300">
-                      Terms &amp; Conditions (Varun Systems)
+                      Terms &amp; Conditions
                     </label>
                     <button
                       type="button"

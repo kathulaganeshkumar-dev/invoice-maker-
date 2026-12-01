@@ -1456,9 +1456,8 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                   <button
                     type="button"
                     onClick={handleAddBankAccount}
-                    className="inline-flex items-center space-x-1 px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center px-2.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap"
                   >
-                    <Plus className="w-3.5 h-3.5" />
                     <span>Add Another Bank Account</span>
                   </button>
                 </div>
@@ -1471,7 +1470,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                     type="text"
                     value={editingCustomer.bank_name || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, bank_name: e.target.value })}
-                    placeholder="State Bank of India"
+                    placeholder="Enter Bank Name"
                     className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
@@ -1495,7 +1494,7 @@ export const CustomersView: React.FC<Props> = ({ companyId }) => {
                     type="text"
                     value={editingCustomer.bank_ifsc || ''}
                     onChange={(e) => setEditingCustomer({ ...editingCustomer, bank_ifsc: e.target.value.toUpperCase() })}
-                    placeholder="e.g. SBIN0001234"
+                    placeholder="Enter IFSC Code"
                     className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-mono uppercase bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>

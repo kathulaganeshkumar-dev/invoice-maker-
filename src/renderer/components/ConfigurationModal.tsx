@@ -1407,7 +1407,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         {/* Title Bar */}
         <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/80">
           <div className="flex items-center space-x-2">
-            <Settings className="w-5 h-5 text-slate-700 dark:text-slate-300" />
             <h2 className="text-base font-bold text-slate-800 dark:text-slate-100">Configuration & Preferences</h2>
             {company ? (
               <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded font-semibold border border-slate-200 dark:border-slate-700">
@@ -1430,8 +1429,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           <div className="w-64 border-r border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/80 p-3 overflow-y-auto space-y-4 text-xs font-medium select-none">
             {/* Business Group */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1 flex items-center space-x-1">
-                <Settings className="w-3.5 h-3.5 text-slate-400" />
+              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
                 <span>Business</span>
               </div>
               <div className="space-y-0.5">
@@ -1455,8 +1453,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Sales Documents Group */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1 flex items-center space-x-1">
-                <FileText className="w-3.5 h-3.5 text-slate-400" />
+              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
                 <span>Sales & Quotations</span>
               </div>
               <div className="space-y-0.5">
@@ -1480,8 +1477,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Saving Paths by Category */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1 flex items-center space-x-1">
-                <FolderOpen className="w-3.5 h-3.5 text-slate-400" />
+              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
                 <span>Saving Paths</span>
               </div>
               <div className="space-y-0.5">
@@ -1498,8 +1494,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Inventory Group */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1 flex items-center space-x-1">
-                <Package className="w-3.5 h-3.5 text-slate-400" />
+              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
                 <span>Inventory & Stock</span>
               </div>
               <div className="space-y-0.5">
@@ -1516,8 +1511,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Deployment & LAN Group */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1 flex items-center space-x-1">
-                <Server className="w-3.5 h-3.5 text-slate-400" />
+              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
                 <span>Deployment &amp; Network</span>
               </div>
               <div className="space-y-0.5">
@@ -1534,8 +1528,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* System Diagnostics & Logs */}
             <div>
-              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1 flex items-center space-x-1">
-                <Activity className="w-3.5 h-3.5 text-slate-400" />
+              <div className="font-bold text-slate-400 uppercase tracking-wider px-2 mb-1">
                 <span>Diagnostics &amp; Logs</span>
               </div>
               <div className="space-y-0.5">
@@ -1552,8 +1545,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
             {/* Danger Zone / Factory Reset Group */}
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div className="font-bold text-red-500 uppercase tracking-wider px-2 mb-1 flex items-center space-x-1">
-                <AlertCircle className="w-3.5 h-3.5 text-red-500" />
+              <div className="font-bold text-red-500 uppercase tracking-wider px-2 mb-1">
                 <span>Danger Zone</span>
               </div>
               <div className="space-y-0.5">
@@ -1780,13 +1772,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               return (
                 <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-5 bg-white dark:bg-slate-800/60 shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-                    <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
-                      <Monitor className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                    <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
                       <span>Software Logo &amp; Desktop Application Icon</span>
                     </h3>
                     <div className="flex items-center gap-2">
-                      <label className="cursor-pointer inline-flex items-center space-x-1.5 px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors">
-                        <Upload className="w-3.5 h-3.5" />
+                      <label className="cursor-pointer inline-flex items-center px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-colors">
                         <span>{iconSourceImg ? 'Choose Another Image' : 'Upload Image'}</span>
                         <input
                           type="file"
@@ -1802,9 +1792,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           type="button"
                           disabled={iconSaving}
                           onClick={handleResetSoftwareIcon}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
+                          className="inline-flex items-center px-3 py-1.5 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg text-xs font-semibold transition-colors disabled:opacity-50"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
                           <span>Reset Default</span>
                         </button>
                       )}
@@ -2069,17 +2058,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                       {iconStatus && (
                         <div
-                          className={`p-2.5 rounded-lg text-xs font-semibold flex items-center space-x-2 border ${
+                          className={`p-2.5 rounded-lg text-xs font-semibold border ${
                             iconStatus.type === 'success'
                               ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
                               : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-300'
                           }`}
                         >
-                          {iconStatus.type === 'success' ? (
-                            <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                          ) : (
-                            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                          )}
                           <span>{iconStatus.message}</span>
                         </div>
                       )}
@@ -2103,8 +2087,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {/* 4. Invoice Rules & Terms */}
             {activeCategory === 'Sales_Invoice_Rules' && companySettings && company && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center space-x-2">
-                  <FileText className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
                   <span>Invoice Rules, Notes & Terms</span>
                 </h3>
 
@@ -2116,9 +2099,9 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         type="button"
                         onClick={() => updateCompanyField('default_invoice_terms', DEFAULT_VARUN_INVOICE_TERMS)}
                         className="text-[11px] text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
-                        title="Fill standard Varun Systems 6-point warranty & payment terms"
+                        title="Fill standard 6-point warranty & payment terms"
                       >
-                        Reset to Varun Systems Defaults
+                        Reset to Standard Defaults
                       </button>
                     </div>
                     <textarea
@@ -2166,8 +2149,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {/* 5. Quotation Defaults */}
             {activeCategory === 'Sales_Quotation_Defaults' && companySettings && company && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center space-x-2">
-                  <FileCheck className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
                   <span>Quotation Policies & Defaults</span>
                 </h3>
 
@@ -2190,14 +2172,14 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block font-semibold text-slate-700 dark:text-slate-300">Default Quotation Terms &amp; Conditions (Varun Systems):</label>
+                      <label className="block font-semibold text-slate-700 dark:text-slate-300">Default Quotation Terms &amp; Conditions:</label>
                       <button
                         type="button"
                         onClick={() => updateCompanyField('default_quotation_terms', DEFAULT_VARUN_QUOTATION_TERMS)}
                         className="text-[11px] text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
-                        title="Fill standard Varun Systems 5-point quotation terms"
+                        title="Fill standard 5-point quotation terms"
                       >
-                        Reset to Varun Systems Defaults
+                        Reset to Standard Defaults
                       </button>
                     </div>
                     <textarea
@@ -2234,8 +2216,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {activeCategory === 'Sales_Numbering_Sequences' && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
                 <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
-                    <ListOrdered className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100">
                     <span>Document Numbering Sequences</span>
                   </h3>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">Atomic anti-collision sequence tracking</span>
@@ -2362,8 +2343,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {activeCategory === 'Category_Save_Paths' && companySettings && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-5 bg-white dark:bg-slate-800/60 shadow-sm">
                 <div>
-                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2 flex items-center space-x-2">
-                    <FolderOpen className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                  <h3 className="font-bold text-sm text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
                     <span>Host Server &amp; Workstation Document Save Paths</span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -2375,8 +2355,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 {/* Section A: Host PC Central Archive Folders (Host / Standalone Only) */}
                 {lanRole !== 'LAN_CLIENT' && (
                 <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Server className="w-4 h-4 text-brand-600" />
+                  <div>
                     <span className="font-bold text-xs text-slate-800 dark:text-slate-200 uppercase tracking-wider">
                       Host PC Central Archive Folders (Primary Server Storage)
                     </span>
@@ -2401,9 +2380,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         <button
                           type="button"
                           onClick={() => handlePickFolder((v) => updateCompanySetting('invoice_save_path', v), companySettings.invoice_save_path)}
-                          className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
+                          className="inline-flex items-center px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
-                          <FolderOpen className="w-3.5 h-3.5" />
                           <span>Browse...</span>
                         </button>
                       </div>
@@ -2426,7 +2404,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           onClick={() => handlePickFolder((v) => updateCompanySetting('quotation_save_path', v), companySettings.quotation_save_path)}
                           className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
-                          <FolderOpen className="w-3.5 h-3.5" />
                           <span>Browse...</span>
                         </button>
                       </div>
@@ -2449,7 +2426,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           onClick={() => handlePickFolder((v) => updateCompanySetting('purchase_save_path', v), companySettings.purchase_save_path)}
                           className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
-                          <FolderOpen className="w-3.5 h-3.5" />
                           <span>Browse...</span>
                         </button>
                       </div>
@@ -2472,7 +2448,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           onClick={() => handlePickFolder((v) => updateCompanySetting('report_save_path', v), companySettings.report_save_path)}
                           className="inline-flex items-center space-x-1 px-3 py-1.5 border border-slate-300 dark:border-slate-600 rounded bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
-                          <FolderOpen className="w-3.5 h-3.5" />
                           <span>Browse...</span>
                         </button>
                       </div>
@@ -2484,8 +2459,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 {/* Section B: This Computer / Workstation Local Save Folders (Staff Personal Copy Only) */}
                 {lanRole === 'LAN_CLIENT' && (
                 <div className="p-4 bg-sky-50/60 dark:bg-sky-950/30 rounded-xl border border-sky-200 dark:border-sky-800 space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Monitor className="w-4 h-4 text-sky-600" />
+                  <div>
                     <span className="font-bold text-xs text-sky-900 dark:text-sky-200 uppercase tracking-wider">
                       This Computer Local Save Folders (Staff / Workstation Personal Copy)
                     </span>
@@ -2512,7 +2486,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           onClick={() => handlePickFolder(saveStaffLocalInvoicePath, staffLocalInvoicePath)}
                           className="inline-flex items-center space-x-1 px-3 py-1.5 border border-sky-300 dark:border-sky-700 rounded bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950 text-sky-900 dark:text-sky-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
-                          <FolderOpen className="w-3.5 h-3.5" />
                           <span>Browse...</span>
                         </button>
                       </div>
@@ -2535,7 +2508,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           onClick={() => handlePickFolder(saveStaffLocalQuotationPath, staffLocalQuotationPath)}
                           className="inline-flex items-center space-x-1 px-3 py-1.5 border border-sky-300 dark:border-sky-700 rounded bg-white dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950 text-sky-900 dark:text-sky-200 text-xs font-semibold shadow-xs cursor-pointer"
                         >
-                          <FolderOpen className="w-3.5 h-3.5" />
                           <span>Browse...</span>
                         </button>
                       </div>
@@ -3396,7 +3368,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                     }}
                                     className="px-3 py-1.5 border border-dashed border-slate-300 dark:border-slate-600 hover:border-brand-500 hover:text-brand-600 rounded-lg text-xs font-semibold flex items-center space-x-1 transition-colors"
                                   >
-                                    <Plus className="w-3.5 h-3.5" />
                                     <span>+ Add Another Staff / Owner Row</span>
                                   </button>
 
@@ -3543,8 +3514,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           {/* Direct Staff Name Edit Box */}
                                           <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
                                             <div className="flex items-center space-x-2 flex-1 min-w-[240px]">
-                                              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap flex items-center space-x-1">
-                                                <Pencil className="w-3 h-3 text-brand-600" />
+                                              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">
                                                 <span>Staff Member Name:</span>
                                               </label>
                                               <input
@@ -3591,10 +3561,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                               onClick={() => handleInitiateSaveWorkstation(ws)}
                                               className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded text-xs font-bold flex items-center space-x-1.5 shadow-sm disabled:opacity-50"
                                             >
-                                              {permSavingId === ws.device_id ? (
+                                              {permSavingId === ws.device_id && (
                                                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                              ) : (
-                                                <Save className="w-3.5 h-3.5 text-brand-600" />
                                               )}
                                               <span>{permSavingId === ws.device_id ? 'Saving...' : 'Save Changes'}</span>
                                             </button>
@@ -3611,8 +3579,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                           {/* MD PIN Protection (Strict 4 Digits) */}
                           <div className="p-4 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/80 rounded-xl space-y-2 text-xs">
                             <div className="flex items-center justify-between font-bold text-amber-950 dark:text-amber-200">
-                              <span className="flex items-center space-x-1.5">
-                                <Lock className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+                              <span>
                                 <span>MD / Admin PIN Protection (4 Digits)</span>
                               </span>
                               <span
@@ -3720,7 +3687,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                 disabled={lanTesting || !lanHostIp.trim()}
                                 className="inline-flex items-center space-x-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold disabled:opacity-50 transition-colors"
                               >
-                                {lanTesting ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Server className="w-3.5 h-3.5" />}
+                                {lanTesting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                                 <span>Test Connection</span>
                               </button>
 
@@ -3755,8 +3722,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {activeCategory === 'System_Diagnostics' && (
               <div className="space-y-5">
                 <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
-                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 flex items-center space-x-2">
-                    <Activity className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                  <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
                     <span>System Diagnostics, Health &amp; Rotating Local Logs</span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -3812,8 +3778,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 {/* OFFLINE SOFTWARE UPDATER & MULTI-PC SYNCHRONIZATION */}
                 <div className="border border-slate-200 dark:border-slate-700 rounded-xl p-5 bg-white dark:bg-slate-800/60 shadow-sm space-y-4">
                   <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                    <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100 flex items-center space-x-2">
-                      <RefreshCw className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                    <h4 className="font-bold text-sm text-slate-800 dark:text-slate-100">
                       <span>Offline Software Updates &amp; Client Sync (Zero Reinstall)</span>
                     </h4>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -3822,8 +3787,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                   </div>
 
                   {/* Data Safety Assurance Banner */}
-                  <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg flex items-start space-x-2.5 text-xs text-emerald-900 dark:text-emerald-200">
-                    <Shield className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs text-emerald-900 dark:text-emerald-200">
                     <div className="space-y-0.5">
                       <span className="font-bold">Permanent Data &amp; Network Protection:</span>
                       <p className="text-[11px] text-emerald-800 dark:text-emerald-300 leading-relaxed">
@@ -3835,17 +3799,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                   {/* Status Banner */}
                   {updateStatus && (
                     <div
-                      className={`p-3 rounded-lg border text-xs flex items-start space-x-2 ${
+                      className={`p-3 rounded-lg border text-xs ${
                         updateStatus.success
                           ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
                           : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-900 dark:text-red-200'
                       }`}
                     >
-                      {updateStatus.success ? (
-                        <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                      ) : (
-                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                      )}
                       <div>
                         <div className="font-bold">{updateStatus.message}</div>
                         {updateStatus.backupPath && (
@@ -3969,8 +3928,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             {activeCategory === 'Factory_Reset' && (
               <div className="space-y-4">
                 <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
-                  <h3 className="text-sm font-bold text-red-700 dark:text-red-400 flex items-center space-x-1.5">
-                    <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                  <h3 className="text-sm font-bold text-red-700 dark:text-red-400">
                     <span>Danger Zone: Clear All Companies &amp; Data (Factory Reset)</span>
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -3979,8 +3937,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 </div>
 
                 <div className="bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/60 rounded-xl p-5 shadow-sm space-y-4">
-                  <div className="flex items-center space-x-2 text-red-700 dark:text-red-400 font-bold text-sm">
-                    <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+                  <div className="text-red-700 dark:text-red-400 font-bold text-sm">
                     <span>Permanent Data Erasure &amp; Clean Slate Protocol</span>
                   </div>
 
@@ -4000,17 +3957,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                   {resetNotice && (
                     <div
-                      className={`p-3 rounded-lg text-xs font-medium border flex items-center space-x-2 ${
+                      className={`p-3 rounded-lg text-xs font-medium border ${
                         resetNotice.success
                           ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
                           : 'bg-red-100 dark:bg-red-950/60 text-red-800 dark:text-red-200 border-red-300 dark:border-red-800'
                       }`}
                     >
-                      {resetNotice.success ? (
-                        <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                      ) : (
-                        <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-                      )}
                       <span>{resetNotice.message}</span>
                     </div>
                   )}
@@ -4059,7 +4011,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       disabled={resetting || resetConfirmationInput.trim() !== 'RESET'}
                       className="inline-flex items-center space-x-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold shadow-md transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-lg active:scale-95"
                     >
-                      <RotateCcw className={`w-4 h-4 ${resetting ? 'animate-spin' : ''}`} />
+                      {resetting && <RotateCcw className="w-4 h-4 animate-spin" />}
                       <span>{resetting ? 'Wiping All Data &amp; Resetting...' : 'Permanently Wipe All Data &amp; Factory Reset'}</span>
                     </button>
                     {resetConfirmationInput.trim() !== 'RESET' && (
@@ -4080,8 +4032,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex items-center justify-between">
           <div>
             {savedSuccess && (
-              <div className="flex items-center space-x-1.5 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
-                <CheckCircle className="w-4 h-4" />
+              <div className="text-emerald-600 dark:text-emerald-400 text-xs font-bold">
                 <span>All settings saved successfully!</span>
               </div>
             )}
@@ -4109,10 +4060,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       {pinPromptState && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200 dark:border-slate-800 space-y-4 text-slate-800 dark:text-slate-100">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0">
-                <Lock className="w-5 h-5 text-amber-700 dark:text-amber-400" />
-              </div>
+            <div>
               <div>
                 <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">{pinPromptState.title}</h3>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">MD / Admin PIN Authorization</p>
