@@ -671,6 +671,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       table.text('notes').nullable();
       table.string('unallocated_amount').defaultTo('0.00');
       table.string('created_at').notNullable();
+      table.string('updated_at').nullable();
 
       table.index(['company_id', 'customer_id']);
       table.unique(['company_id', 'payment_number']);
@@ -695,6 +696,7 @@ export async function runMigrations(db: Knex): Promise<void> {
       table.text('notes').nullable();
       table.string('unallocated_amount').defaultTo('0.00');
       table.string('created_at').notNullable();
+      table.string('updated_at').nullable();
 
       table.index(['company_id', 'supplier_id']);
       table.unique(['company_id', 'payment_number']);
@@ -916,11 +918,13 @@ export async function runMigrations(db: Knex): Promise<void> {
   }
 
   for (const tbl of ['customer_payments', 'supplier_payments']) {
-    const exists = await db.schema.hasColumn(tbl, 'bank_account');
-    if (!exists) {
-      await db.schema.alterTable(tbl, (table) => {
-        table.string('bank_account').nullable();
-      });
+    for (const col of ['bank_account', 'updated_at']) {
+      const exists = await db.schema.hasColumn(tbl, col);
+      if (!exists) {
+        await db.schema.alterTable(tbl, (table) => {
+          table.string(col).nullable();
+        });
+      }
     }
   }
 

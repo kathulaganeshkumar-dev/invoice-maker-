@@ -270,9 +270,9 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   };
 
   const sizeClasses = {
-    sm: 'text-xs py-1 px-2.5',
-    md: 'text-xs sm:text-sm py-1.5 px-3',
-    lg: 'text-sm py-2 px-3.5',
+    sm: 'text-xs py-1 pl-2.5 pr-1.5',
+    md: 'text-xs sm:text-sm py-1.5 pl-3 pr-1.5',
+    lg: 'text-sm py-2 pl-3.5 pr-1.5',
   };
 
   // Active code to display on the other side (right side)
@@ -292,15 +292,6 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     }
     return selectedOption?.badge || null;
   }, [hideSelectedMeta, activeCode, isOpen, highlightedIndex, filteredOptions, selectedOption]);
-
-  const rightPadding = useMemo(() => {
-    if (activeCode && clearable && value) return 'pr-28';
-    if (activeCode) return 'pr-20';
-    if (activeBadge && clearable && value) return 'pr-28';
-    if (activeBadge) return 'pr-20';
-    if (clearable && value) return 'pr-14';
-    return 'pr-8';
-  }, [activeCode, activeBadge, clearable, value]);
 
   return (
     <div
@@ -349,18 +340,18 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           placeholder={placeholder}
           autoComplete="off"
           spellCheck={false}
-          className={`w-full h-full bg-transparent text-black dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 outline-none ${rightPadding} ${sizeClasses[size]}`}
+          className={`flex-1 min-w-0 h-full bg-transparent text-black dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 outline-none ${sizeClasses[size]}`}
         />
 
         {/* Right side / other side: Code badge and action icons */}
-        <div className="absolute right-1.5 flex items-center space-x-1.5">
+        <div className="flex items-center space-x-1.5 pr-1.5 shrink-0">
           {activeCode && (
-            <span className="text-xs font-mono font-bold text-black dark:text-slate-200 select-none pointer-events-none">
+            <span className="text-xs font-mono font-bold text-black dark:text-slate-200 select-none pointer-events-none whitespace-nowrap">
               {activeCode}
             </span>
           )}
           {activeBadge && (
-            <span className="text-[10px] font-semibold text-black dark:text-emerald-400 pointer-events-none">
+            <span className="text-[10px] font-semibold text-black dark:text-emerald-400 pointer-events-none whitespace-nowrap">
               {activeBadge}
             </span>
           )}

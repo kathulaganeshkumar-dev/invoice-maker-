@@ -303,12 +303,7 @@ async function createMainWindow() {
     autoHideMenuBar: true,
     ...(process.platform === 'win32'
       ? {
-          titleBarStyle: 'hidden',
-          titleBarOverlay: {
-            color: '#ffffff',
-            symbolColor: '#1e293b',
-            height: 44, // Full-sized titlebar window options matching Google Chrome (Image 2)
-          },
+          frame: false,
         }
       : {}),
     show: !startHiddenInTray,
@@ -452,6 +447,18 @@ async function createMainWindow() {
     }
   });
 
+  mainWindow.on('maximize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('app:window-maximized-changed', true);
+    }
+  });
+
+  mainWindow.on('unmaximize', () => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('app:window-maximized-changed', false);
+    }
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -480,20 +487,38 @@ ipcMain.handle('app:open-external', async (_, url: string) => {
   }
 });
 
-ipcMain.handle('app:set-title-bar-theme', async (_event, isDark: boolean) => {
-  if (mainWindow && !mainWindow.isDestroyed() && process.platform === 'win32') {
-    try {
-      mainWindow.setTitleBarOverlay({
-        color: isDark ? '#0f172a' : '#ffffff',
-        symbolColor: isDark ? '#f8fafc' : '#1e293b',
-        height: 44,
-      });
-      return true;
-    } catch (err) {
-      console.warn('[Electron] Could not update titleBarOverlay theme:', err);
-    }
+ipcMain.handle('app:set-title-bar-theme', async () => {
+  return process.platform === 'win32';
+});
+
+ipcMain.handle('app:window-minimize', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+  if (win && !win.isDestroyed()) {
+    win.minimize();
   }
-  return false;
+});
+
+ipcMain.handle('app:window-maximize', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+  if (!win || win.isDestroyed()) return false;
+  if (win.isMaximized()) {
+    win.unmaximize();
+  } else {
+    win.maximize();
+  }
+  return win.isMaximized();
+});
+
+ipcMain.handle('app:window-close', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+  if (win && !win.isDestroyed()) {
+    win.close();
+  }
+});
+
+ipcMain.handle('app:window-is-maximized', async (event) => {
+  const win = BrowserWindow.fromWebContents(event.sender) || mainWindow;
+  return win && !win.isDestroyed() ? win.isMaximized() : false;
 });
 
 ipcMain.handle('app:set-software-icon', async (event, dataUrl: string | null) => {

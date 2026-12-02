@@ -9,6 +9,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
   openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
   setSoftwareIcon: (dataUrl: string | null) => ipcRenderer.invoke('app:set-software-icon', dataUrl),
   setTitleBarTheme: (isDark: boolean) => ipcRenderer.invoke('app:set-title-bar-theme', isDark),
+  windowMinimize: () => ipcRenderer.invoke('app:window-minimize'),
+  windowMaximize: () => ipcRenderer.invoke('app:window-maximize'),
+  windowClose: () => ipcRenderer.invoke('app:window-close'),
+  windowIsMaximized: () => ipcRenderer.invoke('app:window-is-maximized'),
+  onWindowMaximizedChange: (callback: (isMaximized: boolean) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, isMaximized: boolean) => callback(isMaximized);
+    ipcRenderer.on('app:window-maximized-changed', handler);
+    return () => ipcRenderer.removeListener('app:window-maximized-changed', handler);
+  },
   getLanConfig: () => ipcRenderer.invoke('app:get-lan-config'),
   setLanConfig: (config: {
     role: 'STANDALONE' | 'LAN_HOST' | 'LAN_CLIENT';

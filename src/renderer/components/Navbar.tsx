@@ -58,6 +58,12 @@ export const Navbar: React.FC<Props> = ({
   savedServerIp,
 }) => {
   const [liveFy, setLiveFy] = useState<string>(() => getIndianFinancialYear());
+  const [isMaximized, setIsMaximized] = useState<boolean>(false);
+  const [hasOpenModal, setHasOpenModal] = useState<boolean>(false);
+
+  const electronAPI = typeof window !== 'undefined' ? (window as any).electronAPI : undefined;
+  const isElectron = Boolean(electronAPI);
+  const hasWindowControls = Boolean(electronAPI?.windowMinimize && electronAPI?.platform === 'win32');
 
   useEffect(() => {
     // Keep liveFy in sync with system clock across day/year boundaries
@@ -68,14 +74,37 @@ export const Navbar: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    if (!hasWindowControls) return;
+    let unsub: (() => void) | undefined;
+    electronAPI.windowIsMaximized?.().then((val: boolean) => setIsMaximized(Boolean(val))).catch(() => {});
+    if (electronAPI.onWindowMaximizedChange) {
+      unsub = electronAPI.onWindowMaximizedChange((val: boolean) => setIsMaximized(Boolean(val)));
+    }
+    return () => {
+      if (unsub) unsub();
+    };
+  }, [hasWindowControls]);
+
+  useEffect(() => {
+    if (!hasWindowControls || typeof document === 'undefined') return;
+    const checkModals = () => {
+      const overlays = document.querySelectorAll('.fixed.inset-0');
+      setHasOpenModal(overlays.length > 0);
+    };
+    checkModals();
+    const observer = new MutationObserver(checkModals);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, [hasWindowControls]);
+
   const canAccess = (menuId: string) => !allowedMenus || allowedMenus.length === 0 || allowedMenus.includes(menuId);
-  const isElectron = typeof window !== 'undefined' && Boolean((window as any).electronAPI);
 
   return (
     <>
     <header
-      className={`h-14 bg-white dark:bg-slate-900 flex items-center justify-between px-4 select-none z-20 ${
-        isElectron ? 'pr-[145px] app-drag-region' : ''
+      className={`h-14 bg-white dark:bg-slate-900 flex items-center justify-between select-none z-20 ${
+        hasWindowControls ? 'pl-4 pr-0 app-drag-region' : isElectron ? 'px-4 app-drag-region' : 'px-4'
       }`}
     >
       {/* Left: Brand logo & Active Business Selector */}
@@ -184,6 +213,56 @@ export const Navbar: React.FC<Props> = ({
         >
           <Settings className="w-4 h-4" />
         </button>
+
+        {/* Custom Desktop Window Controls (hidden automatically whenever any modal/window is open) */}
+        {hasWindowControls && (
+          <div
+            className={`h-14 flex items-center shrink-0 ml-2 no-drag transition-opacity duration-150 ${
+              hasOpenModal ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            }`}
+            aria-hidden={hasOpenModal}
+          >
+            <button
+              type="button"
+              onClick={() => electronAPI.windowMinimize?.()}
+              className="w-[46px] h-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition-colors"
+              title="Minimize"
+              aria-label="Minimize window"
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M1 5H9" stroke="currentColor" strokeWidth="1.2" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => electronAPI.windowMaximize?.().then((val: boolean) => setIsMaximized(Boolean(val))).catch(() => {})}
+              className="w-[46px] h-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition-colors"
+              title={isMaximized ? 'Restore Down' : 'Maximize'}
+              aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
+            >
+              {isMaximized ? (
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path d="M3 1.5H8.5V7M1.5 3H7V8.5H1.5V3Z" stroke="currentColor" strokeWidth="1.1" />
+                </svg>
+              ) : (
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="7" height="7" stroke="currentColor" strokeWidth="1.1" />
+                </svg>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => electronAPI.windowClose?.()}
+              className="w-[46px] h-full flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-[#e81123] hover:text-white transition-colors"
+              title="Close"
+              aria-label="Close window"
+            >
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" strokeWidth="1.2" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
     </header>
 
