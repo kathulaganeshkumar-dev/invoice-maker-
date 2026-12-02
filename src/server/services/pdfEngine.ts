@@ -258,6 +258,340 @@ export class PdfEngine {
   }
 
   /**
+   * Wraps text into lines within maxWidth using the provided font and size.
+   */
+  private static wrapTextLines(text: string, maxWidth: number, font: any, size: number): string[] {
+    const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return [];
+    const lines: string[] = [];
+    let currentLine = '';
+    for (const w of words) {
+      const testLine = currentLine ? `${currentLine} ${w}` : w;
+      if (font.widthOfTextAtSize(testLine, size) <= maxWidth) {
+        currentLine = testLine;
+      } else {
+        if (currentLine) lines.push(currentLine);
+        currentLine = w;
+      }
+    }
+    if (currentLine) lines.push(currentLine);
+    return lines;
+  }
+
+  /**
+   * Builds separated description lines so item_name always renders in bold at the top
+   * and any specification/warranty notes (description) always start below it in regular text.
+   */
+  private static buildItemDescriptionLines(params: {
+    itemName?: string;
+    description?: string;
+    maxWidth: number;
+    fontBold: any;
+    fontRegular: any;
+    titleSize: number;
+    descSize: number;
+  }): Array<{ text: string; isTitle: boolean; size: number }> {
+    const { itemName, description, maxWidth, fontBold, fontRegular, titleSize, descSize } = params;
+    const result: Array<{ text: string; isTitle: boolean; size: number }> = [];
+    const titleRaw = (itemName || 'Item').trim();
+    for (const part of titleRaw.split(/[\r\n]+/)) {
+      for (const line of this.wrapTextLines(part, maxWidth, fontBold, titleSize)) {
+        result.push({ text: line, isTitle: true, size: titleSize });
+      }
+    }
+    if (result.length === 0) {
+      result.push({ text: 'Item', isTitle: true, size: titleSize });
+    }
+    const descRaw = (description || '').trim();
+    if (descRaw) {
+      for (const part of descRaw.split(/[\r\n]+/)) {
+        const trimmed = part.trim();
+        if (!trimmed) continue;
+        for (const line of this.wrapTextLines(trimmed, maxWidth, fontRegular, descSize)) {
+          result.push({ text: line, isTitle: false, size: descSize });
+        }
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Density presets for item rows:
+   * - Preset 0 (spacious) is always preserved for <= 5 items so small invoices/quotations keep classic generous spacing.
+   * - Presets 1..4 progressively compact fonts and vertical padding so 6..10 items fit cleanly on Page 1.
+   */
+  private static readonly ROW_DENSITY_PRESETS = [
+    { titleSize: 8, descSize: 7, titleAdv: 10.5, descAdv: 9.5, rowPad: 8, minRowH: 20, textBaseOffset: 11, cellFontSize: 8, subCellFontSize: 7.5 },
+    { titleSize: 7.5, descSize: 6.5, titleAdv: 9.2, descAdv: 8.2, rowPad: 5, minRowH: 17, textBaseOffset: 9.5, cellFontSize: 7.5, subCellFontSize: 7 },
+    { titleSize: 7, descSize: 6, titleAdv: 8.2, descAdv: 7.2, rowPad: 3.5, minRowH: 15, textBaseOffset: 8.5, cellFontSize: 7.2, subCellFontSize: 6.8 },
+    { titleSize: 6.5, descSize: 5.5, titleAdv: 7.4, descAdv: 6.4, rowPad: 2.5, minRowH: 13.5, textBaseOffset: 7.8, cellFontSize: 6.8, subCellFontSize: 6.5 },
+    { titleSize: 6, descSize: 5.2, titleAdv: 6.8, descAdv: 5.8, rowPad: 2, minRowH: 12.5, textBaseOffset: 7.2, cellFontSize: 6.5, subCellFontSize: 6.2 },
+  ] as const;
+
+  private static selectAdaptiveRowPreset(params: {
+    items: Array<{ item_name?: string; description?: string }>;
+    maxWidth: number;
+    availablePage1Height: number;
+    fontBold: any;
+    fontRegular: any;
+    spaciousMinRowH?: number;
+  }) {
+    const { items, maxWidth, availablePage1Height, fontBold, fontRegular, spaciousMinRowH } = params;
+    const targetCount = Math.min(items.length, 10);
+
+    const buildRowsForPreset = (presetIdx: number) => {
+      const base = this.ROW_DENSITY_PRESETS[presetIdx];
+      const minRowH = presetIdx === 0 && spaciousMinRowH !== undefined ? spaciousMinRowH : base.minRowH;
+      const preset = { ...base, minRowH };
+      const rows = items.map((it) => {
+        const wrappedLines = this.buildItemDescriptionLines({
+          itemName: it.item_name,
+          description: it.description,
+          maxWidth,
+          fontBold,
+          fontRegular,
+          titleSize: preset.titleSize,
+          descSize: preset.descSize,
+        });
+        let textH = 0;
+        for (const wl of wrappedLines) {
+          textH += wl.isTitle ? preset.titleAdv : preset.descAdv;
+        }
+        const rowHeight = Math.max(textH + preset.rowPad, preset.minRowH);
+        return { wrappedLines, rowHeight };
+      });
+      return { preset, rows };
+    };
+
+    // Rule: For <= 5 items, always preserve the original spacious spacing
+    if (items.length <= 5) {
+      return buildRowsForPreset(0);
+    }
+
+    // For 6..10 items (fit all on Page 1) or > 10 items (fit first 10 on Page 1),
+    // pick the most readable preset whose first targetCount items fit within availablePage1Height.
+    let chosen = buildRowsForPreset(0);
+    for (let pIdx = 0; pIdx < this.ROW_DENSITY_PRESETS.length; pIdx++) {
+      const candidate = buildRowsForPreset(pIdx);
+      const firstPageSum = candidate.rows
+        .slice(0, targetCount)
+        .reduce((acc, r) => acc + r.rowHeight, 0);
+      chosen = candidate;
+      if (firstPageSum <= availablePage1Height) {
+        break;
+      }
+    }
+    return chosen;
+  }
+
+  /**
+   * Formats numeric currency values using Indian numbering grouping with 2 decimals.
+   */
+  private static formatAmt(val: any): string {
+    const n = Number(val || 0);
+    return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  /**
+   * Draws single-line cell text fitted strictly within [colLeftX + padX, colRightX - padX]
+   * so numeric values never touch or overflow vertical table divider lines.
+   */
+  private static drawFittedCellText(params: {
+    page: PDFPage;
+    text: string;
+    colLeftX: number;
+    colRightX: number;
+    y: number;
+    font: any;
+    baseSize: number;
+    minSize?: number;
+    align?: 'left' | 'center' | 'right';
+    padX?: number;
+    color?: any;
+  }): void {
+    const {
+      page,
+      text,
+      colLeftX,
+      colRightX,
+      y,
+      font,
+      baseSize,
+      minSize = 5.0,
+      align = 'right',
+      padX = 4,
+      color = rgb(0, 0, 0),
+    } = params;
+    const safeText = String(text ?? '');
+    if (!safeText) return;
+    const maxW = Math.max(4, colRightX - colLeftX - padX * 2);
+    let size = baseSize;
+    let textW = font.widthOfTextAtSize(safeText, size);
+    while (textW > maxW && size > minSize) {
+      size = Math.max(minSize, Number((size - 0.25).toFixed(2)));
+      textW = font.widthOfTextAtSize(safeText, size);
+    }
+    let x = colLeftX + padX;
+    if (align === 'right') {
+      x = colRightX - padX - textW;
+    } else if (align === 'center') {
+      x = colLeftX + (colRightX - colLeftX - textW) / 2;
+    }
+    page.drawText(safeText, { x, y, size, font, color });
+  }
+
+  /**
+   * Draws a small right-aligned continuation notice directly below the table's bottom border
+   * before breaking onto the next page.
+   */
+  private static drawContinuedNotice(params: {
+    page: PDFPage;
+    rightX: number;
+    y: number;
+    font: any;
+    label: string;
+    size?: number;
+  }): void {
+    const { page, rightX, y, font, label, size = 7.5 } = params;
+    const w = font.widthOfTextAtSize(label, size);
+    page.drawText(label, {
+      x: rightX - w,
+      y,
+      size,
+      font,
+      color: rgb(0.25, 0.25, 0.25),
+    });
+  }
+
+  /**
+   * Derives cumulative vertical divider X coordinates directly from column definitions
+   * (expanding any subCols) so table headers, rows, and subtotal dividers stay synchronized.
+   */
+  private static computeColDividers(leftX: number, cols: Array<{ width: number; subCols?: Array<{ width: number }> }>): number[] {
+    const dividers: number[] = [leftX];
+    let accX = leftX;
+    for (const c of cols) {
+      if (c.subCols && c.subCols.length > 0) {
+        for (const sc of c.subCols) {
+          accX += sc.width;
+          dividers.push(accX);
+        }
+      } else {
+        accX += c.width;
+        dividers.push(accX);
+      }
+    }
+    return dividers;
+  }
+
+  /**
+   * Formats the "For <Company Name>." sign-off line consistently across invoices and quotations.
+   */
+  private static formatSignOffCompanyLine(
+    docSignOff?: string | null,
+    company?: Partial<Company> | null,
+    activeBgTemplate?: LetterheadTemplate | null
+  ): string {
+    const rawCompany = resolveSignOffCompanyName(docSignOff, company, activeBgTemplate);
+    let clean = rawCompany.trim();
+    if (clean.toLowerCase().startsWith('for ')) {
+      clean = clean.substring(4).trim();
+    }
+    if (clean && !clean.endsWith('.')) {
+      clean = `${clean}.`;
+    }
+    return `For ${clean || 'Company.'}`;
+  }
+
+  /**
+   * Draws "Yours truly," left-aligned directly above "For <Company>." and right-anchored
+   * to the document margin, along with any attached company stamp overlay.
+   */
+  private static async drawYoursTrulySignOff(params: {
+    pdfDoc: PDFDocument;
+    page: PDFPage;
+    fontRegular: any;
+    fontBold: any;
+    toPdfY: (y: number) => number;
+    signY: number;
+    minLeftX: number;
+    rightAlignX: number;
+    forCompanyText: string;
+    yoursSize: number;
+    companySize: number;
+    gapY: number;
+    stampTemplate?: LetterheadTemplate;
+    stampOffsetY?: number;
+    subLabel?: string;
+    color?: any;
+  }): Promise<void> {
+    const {
+      pdfDoc,
+      page,
+      fontRegular,
+      fontBold,
+      toPdfY,
+      signY,
+      minLeftX,
+      rightAlignX,
+      forCompanyText,
+      yoursSize,
+      companySize,
+      gapY,
+      stampTemplate,
+      stampOffsetY = gapY / 2,
+      subLabel,
+      color = rgb(0, 0, 0),
+    } = params;
+
+    const yoursTrulyText = 'Yours truly,';
+    const yoursW = fontRegular.widthOfTextAtSize(yoursTrulyText, yoursSize);
+    const forW = fontBold.widthOfTextAtSize(forCompanyText, companySize);
+    const blockW = Math.max(forW, yoursW);
+    const signStartX = Math.max(minLeftX, rightAlignX - blockW);
+
+    page.drawText(yoursTrulyText, {
+      x: signStartX,
+      y: toPdfY(signY),
+      size: yoursSize,
+      font: fontRegular,
+      color,
+    });
+
+    page.drawText(forCompanyText, {
+      x: signStartX,
+      y: toPdfY(signY + gapY),
+      size: companySize,
+      font: fontBold,
+      color,
+    });
+
+    if (subLabel) {
+      page.drawText(subLabel, {
+        x: signStartX,
+        y: toPdfY(signY + gapY + 12),
+        size: 7.5,
+        font: fontRegular,
+        color: rgb(0.45, 0.5, 0.55),
+      });
+    }
+
+    const stampSpan = Math.max(blockW, 80);
+    const stampCenterX =
+      signStartX + blockW <= rightAlignX
+        ? rightAlignX - stampSpan / 2
+        : signStartX + stampSpan / 2;
+
+    await this.drawSignatureStamp(
+      pdfDoc,
+      page,
+      stampTemplate,
+      stampCenterX,
+      toPdfY(signY + stampOffsetY)
+    );
+  }
+
+  /**
    * Draws an attached company stamp / signature image or PDF centered on top of the business signature block.
    */
   private static async drawSignatureStamp(
@@ -725,51 +1059,114 @@ export class PdfEngine {
       : Math.max(172, custNameY + 54);
     let currentY = tableTop;
 
-    if (!hasFileBackground) {
-      page.drawRectangle({
-        x: leftX,
-        y: toPdfY(currentY + 16),
-        width: tableWidth,
-        height: 19,
-        color: rgb(0.93, 0.95, 0.98),
-      });
-
-      const cols = [
-        { name: '#', x: leftX + 5 },
-        { name: 'Item Description', x: leftX + 30 },
-        { name: 'HSN/SAC', x: leftX + 205 },
-        { name: 'Qty', x: leftX + 265 },
-        { name: 'Rate (Rs)', x: leftX + 310 },
-        { name: 'Taxable (Rs)', x: leftX + 370 },
-        { name: 'GST %', x: leftX + 430 },
-        { name: 'Total (Rs)', x: leftX + 465 },
-      ];
-
-      for (const c of cols) {
-        page.drawText(c.name, {
-          x: c.x,
-          y: toPdfY(currentY + 12),
-          size: 8,
-          font: fontBold,
-          color: rgb(0.15, 0.2, 0.25),
+    const drawStdTableHeader = (yTop: number): number => {
+      if (!hasFileBackground) {
+        page.drawRectangle({
+          x: leftX,
+          y: toPdfY(yTop + 16),
+          width: tableWidth,
+          height: 19,
+          color: rgb(0.93, 0.95, 0.98),
         });
+
+        const stdCols = [
+          { name: '#', left: leftX, right: leftX + 24, align: 'center' as const },
+          { name: 'Item Description', left: leftX + 24, right: leftX + 185, align: 'left' as const },
+          { name: 'HSN/SAC', left: leftX + 185, right: leftX + 240, align: 'center' as const },
+          { name: 'Qty', left: leftX + 240, right: leftX + 282, align: 'center' as const },
+          { name: 'Rate (Rs)', left: leftX + 282, right: leftX + 344, align: 'right' as const },
+          { name: 'Taxable (Rs)', left: leftX + 344, right: leftX + 412, align: 'right' as const },
+          { name: 'GST %', left: leftX + 412, right: leftX + 444, align: 'center' as const },
+          { name: 'Total (Rs)', left: leftX + 444, right: leftX + tableWidth, align: 'right' as const },
+        ];
+
+        for (const c of stdCols) {
+          this.drawFittedCellText({
+            page,
+            text: c.name,
+            colLeftX: c.left,
+            colRightX: c.right,
+            y: toPdfY(yTop + 12),
+            font: fontBold,
+            baseSize: 8,
+            align: c.align,
+            padX: 4,
+            color: rgb(0.15, 0.2, 0.25),
+          });
+        }
+
+        page.drawLine({
+          start: { x: leftX, y: toPdfY(yTop + 17) },
+          end: { x: leftX + tableWidth, y: toPdfY(yTop + 17) },
+          thickness: 0.75,
+          color: rgb(0.75, 0.75, 0.75),
+        });
+
+        return yTop + 28;
       }
+      return yTop + 5;
+    };
 
-      page.drawLine({
-        start: { x: leftX, y: toPdfY(currentY + 17) },
-        end: { x: leftX + tableWidth, y: toPdfY(currentY + 17) },
-        thickness: 0.75,
-        color: rgb(0.75, 0.75, 0.75),
-      });
+    currentY = drawStdTableHeader(currentY);
 
-      currentY += 28;
-    } else {
-      currentY = tableTop + 5;
-    }
+    const stdItemCount = invoice.items.length;
+    const bottomReserve = hasFileBackground ? 230 : 175;
+    const stdDescMaxW =
+      hasDetectedColumns && tCols?.item_name?.width != null
+        ? Math.max(tCols.item_name.width - 6, 80)
+        : 153;
+    const stdAvailablePage1H =
+      stdItemCount <= 10
+        ? height - bottomReserve - 15 - currentY
+        : height - 55 - currentY;
+
+    const { preset: stdPreset, rows: stdPrecomputedRows } = PdfEngine.selectAdaptiveRowPreset({
+      items: invoice.items,
+      maxWidth: stdDescMaxW,
+      availablePage1Height: stdAvailablePage1H,
+      fontBold,
+      fontRegular,
+    });
+
+    let stdPageNumber = 1;
+    let stdItemsOnPage = 0;
 
     // Render Items
     for (let i = 0; i < invoice.items.length; i++) {
       const it = invoice.items[i];
+      const { wrappedLines: stdLines, rowHeight: estRowH } = stdPrecomputedRows[i];
+
+      const stdMaxBottomY =
+        stdItemCount <= 10 ? height - bottomReserve - 15 : height - 55;
+      const stdReachedCap = stdPageNumber === 1 && stdItemCount > 10 && stdItemsOnPage >= 10;
+      const stdOverflows = currentY + estRowH > stdMaxBottomY && stdItemsOnPage > 0;
+
+      if (stdReachedCap || stdOverflows) {
+        this.drawContinuedNotice({
+          page,
+          rightX: leftX + tableWidth,
+          y: toPdfY(currentY + 10),
+          font: fontBold,
+          label: `${invoice.invoice_number} (Continued)`,
+          size: 7.5,
+        });
+        page = pdfDoc.addPage([width, height]);
+        if (hasFileBackground && bgTemplate) {
+          await this.drawLetterheadBackground(pdfDoc, page, bgTemplate);
+        }
+        const contTitleY = hasFileBackground ? Math.max(130, (layout?.table_top_y || 230) - 35) : 35;
+        page.drawText(`${invoice.invoice_number}`, {
+          x: leftX,
+          y: toPdfY(contTitleY),
+          size: 10,
+          font: fontBold,
+          color: rgb(0.15, 0.2, 0.25),
+        });
+        currentY = drawStdTableHeader(contTitleY + 14);
+        stdPageNumber++;
+        stdItemsOnPage = 0;
+      }
+
       const rowY = currentY;
 
       if (hasDetectedColumns && tCols) {
@@ -778,27 +1175,30 @@ export class PdfEngine {
           page.drawText(String(i + 1), {
             x: tCols.sr_no.x + 3,
             y: toPdfY(rowY),
-            size: 8,
+            size: stdPreset.cellFontSize,
             font: fontRegular,
           });
         }
 
-        const descMaxW = tCols.item_name && tCols.item_name.width != null ? Math.max(tCols.item_name.width - 6, 80) : 200;
         const itemX = tCols.item_name && tCols.item_name.x != null ? tCols.item_name.x + 3 : leftX + 30;
-
-        page.drawText(it.item_name.substring(0, 45), {
-          x: itemX,
-          y: toPdfY(rowY),
-          size: 8.5,
-          font: fontBold,
-          maxWidth: descMaxW,
-        });
+        let dynLineY = rowY;
+        for (let lIdx = 0; lIdx < stdLines.length; lIdx++) {
+          const dl = stdLines[lIdx];
+          if (lIdx > 0) dynLineY += dl.isTitle ? stdPreset.titleAdv : stdPreset.descAdv;
+          page.drawText(dl.text, {
+            x: itemX,
+            y: toPdfY(dynLineY),
+            size: dl.size,
+            font: dl.isTitle ? fontBold : fontRegular,
+            color: dl.isTitle ? rgb(0, 0, 0) : rgb(0.35, 0.35, 0.35),
+          });
+        }
 
         if (tCols.hsn_sac && tCols.hsn_sac.x != null) {
           page.drawText(it.hsn_or_sac || '', {
             x: tCols.hsn_sac.x + 3,
             y: toPdfY(rowY),
-            size: 8,
+            size: stdPreset.cellFontSize,
             font: fontRegular,
           });
         }
@@ -808,7 +1208,7 @@ export class PdfEngine {
           page.drawText(qtyStr, {
             x: tCols.qty.x + 3,
             y: toPdfY(rowY),
-            size: 8,
+            size: stdPreset.cellFontSize,
             font: fontRegular,
           });
         }
@@ -817,112 +1217,140 @@ export class PdfEngine {
           page.drawText(it.unit, {
             x: tCols.unit.x + 3,
             y: toPdfY(rowY),
-            size: 8,
+            size: stdPreset.cellFontSize,
             font: fontRegular,
           });
         }
 
         if (tCols.rate && tCols.rate.x != null) {
-          page.drawText(it.rate, {
-            x: tCols.rate.x + 3,
+          this.drawFittedCellText({
+            page,
+            text: String(it.rate ?? ''),
+            colLeftX: tCols.rate.x,
+            colRightX: tCols.rate.x + (tCols.rate.width || 58),
             y: toPdfY(rowY),
-            size: 8,
             font: fontRegular,
+            baseSize: stdPreset.cellFontSize,
+            align: 'right',
+            padX: 3,
           });
         }
 
         if (tCols.taxable && tCols.taxable.x != null) {
-          page.drawText(it.taxable_value, {
-            x: tCols.taxable.x + 3,
+          this.drawFittedCellText({
+            page,
+            text: String(it.taxable_value ?? ''),
+            colLeftX: tCols.taxable.x,
+            colRightX: tCols.taxable.x + (tCols.taxable.width || 64),
             y: toPdfY(rowY),
-            size: 8,
             font: fontRegular,
+            baseSize: stdPreset.cellFontSize,
+            align: 'right',
+            padX: 3,
           });
         }
 
         if (tCols.cgst_rate && tCols.cgst_rate.x != null) {
           const halfRate = (Number(it.gst_rate || 0) / 2).toFixed(1).replace('.0', '');
-          page.drawText(`${halfRate}%`, {
-            x: tCols.cgst_rate.x + 2,
+          this.drawFittedCellText({
+            page,
+            text: `${halfRate}%`,
+            colLeftX: tCols.cgst_rate.x,
+            colRightX: tCols.cgst_rate.x + (tCols.cgst_rate.width || 24),
             y: toPdfY(rowY),
-            size: 7.5,
             font: fontRegular,
+            baseSize: stdPreset.subCellFontSize,
+            align: 'center',
+            padX: 2,
           });
         }
         if (tCols.cgst_amt && tCols.cgst_amt.x != null) {
           const halfAmt = (Number(it.taxable_value || 0) * Number(it.gst_rate || 0) / 200).toFixed(2);
-          page.drawText(halfAmt, {
-            x: tCols.cgst_amt.x + 2,
+          this.drawFittedCellText({
+            page,
+            text: halfAmt,
+            colLeftX: tCols.cgst_amt.x,
+            colRightX: tCols.cgst_amt.x + (tCols.cgst_amt.width || 44),
             y: toPdfY(rowY),
-            size: 7.5,
             font: fontRegular,
+            baseSize: stdPreset.subCellFontSize,
+            align: 'right',
+            padX: 2,
           });
         }
 
         if (tCols.sgst_rate && tCols.sgst_rate.x != null) {
           const halfRate = (Number(it.gst_rate || 0) / 2).toFixed(1).replace('.0', '');
-          page.drawText(`${halfRate}%`, {
-            x: tCols.sgst_rate.x + 2,
+          this.drawFittedCellText({
+            page,
+            text: `${halfRate}%`,
+            colLeftX: tCols.sgst_rate.x,
+            colRightX: tCols.sgst_rate.x + (tCols.sgst_rate.width || 24),
             y: toPdfY(rowY),
-            size: 7.5,
             font: fontRegular,
+            baseSize: stdPreset.subCellFontSize,
+            align: 'center',
+            padX: 2,
           });
         }
         if (tCols.sgst_amt && tCols.sgst_amt.x != null) {
           const halfAmt = (Number(it.taxable_value || 0) * Number(it.gst_rate || 0) / 200).toFixed(2);
-          page.drawText(halfAmt, {
-            x: tCols.sgst_amt.x + 2,
+          this.drawFittedCellText({
+            page,
+            text: halfAmt,
+            colLeftX: tCols.sgst_amt.x,
+            colRightX: tCols.sgst_amt.x + (tCols.sgst_amt.width || 44),
             y: toPdfY(rowY),
-            size: 7.5,
             font: fontRegular,
+            baseSize: stdPreset.subCellFontSize,
+            align: 'right',
+            padX: 2,
           });
         }
 
         if (tCols.igst_rate && tCols.igst_rate.x != null) {
-          page.drawText(`${it.gst_rate}%`, {
-            x: tCols.igst_rate.x + 2,
+          this.drawFittedCellText({
+            page,
+            text: `${it.gst_rate}%`,
+            colLeftX: tCols.igst_rate.x,
+            colRightX: tCols.igst_rate.x + (tCols.igst_rate.width || 26),
             y: toPdfY(rowY),
-            size: 7.5,
             font: fontRegular,
+            baseSize: stdPreset.subCellFontSize,
+            align: 'center',
+            padX: 2,
           });
         }
         if (tCols.igst_amt && tCols.igst_amt.x != null) {
           const igstAmt = (Number(it.taxable_value || 0) * Number(it.gst_rate || 0) / 100).toFixed(2);
-          page.drawText(igstAmt, {
-            x: tCols.igst_amt.x + 2,
+          this.drawFittedCellText({
+            page,
+            text: igstAmt,
+            colLeftX: tCols.igst_amt.x,
+            colRightX: tCols.igst_amt.x + (tCols.igst_amt.width || 52),
             y: toPdfY(rowY),
-            size: 7.5,
             font: fontRegular,
+            baseSize: stdPreset.subCellFontSize,
+            align: 'right',
+            padX: 2,
           });
         }
 
         if (tCols.total && tCols.total.x != null) {
-          page.drawText(it.line_total, {
-            x: tCols.total.x + 3,
+          this.drawFittedCellText({
+            page,
+            text: String(it.line_total ?? ''),
+            colLeftX: tCols.total.x,
+            colRightX: tCols.total.x + (tCols.total.width || 65),
             y: toPdfY(rowY),
-            size: 8.5,
             font: fontBold,
+            baseSize: stdPreset.cellFontSize,
+            align: 'right',
+            padX: 3,
           });
         }
 
-        let noteBottomY = rowY;
-        if (it.description && it.description.trim()) {
-          const rawLines = it.description
-            .split(/\r?\n/)
-            .map((l) => l.trim())
-            .filter((l) => l.length > 0);
-          for (const line of rawLines) {
-            noteBottomY += 10;
-            page.drawText(line.substring(0, 50), {
-              x: itemX,
-              y: toPdfY(noteBottomY),
-              size: 7,
-              font: fontRegular,
-              color: rgb(0.35, 0.35, 0.35),
-              maxWidth: descMaxW,
-            });
-          }
-        }
+        const noteBottomY = dynLineY;
 
         if (!hasFileBackground) {
           page.drawLine({
@@ -933,34 +1361,29 @@ export class PdfEngine {
           });
         }
 
-        currentY = noteBottomY + 16;
+        currentY = noteBottomY + (stdItemCount <= 5 ? 16 : Math.max(8, stdPreset.rowPad + 5));
       } else {
-        page.drawText((i + 1).toString(), { x: leftX + 5, y: toPdfY(rowY), size: 8, font: fontRegular });
-        page.drawText(it.item_name.substring(0, 35), { x: leftX + 30, y: toPdfY(rowY), size: 8.5, font: fontBold });
-        page.drawText(it.hsn_or_sac || '-', { x: leftX + 205, y: toPdfY(rowY), size: 8, font: fontRegular });
-        page.drawText(`${it.quantity} ${it.unit}`, { x: leftX + 265, y: toPdfY(rowY), size: 8, font: fontRegular });
-        page.drawText(it.rate, { x: leftX + 310, y: toPdfY(rowY), size: 8, font: fontRegular });
-        page.drawText(it.taxable_value, { x: leftX + 370, y: toPdfY(rowY), size: 8, font: fontRegular });
-        page.drawText(`${it.gst_rate}%`, { x: leftX + 430, y: toPdfY(rowY), size: 8, font: fontRegular });
-        page.drawText(it.line_total, { x: leftX + 465, y: toPdfY(rowY), size: 8.5, font: fontBold });
-
-        let noteBottomY = rowY;
-        if (it.description && it.description.trim()) {
-          const rawLines = it.description
-            .split(/\r?\n/)
-            .map((l) => l.trim())
-            .filter((l) => l.length > 0);
-          for (const line of rawLines) {
-            noteBottomY += 10;
-            page.drawText(line.substring(0, 46), {
-              x: leftX + 30,
-              y: toPdfY(noteBottomY),
-              size: 7,
-              font: fontRegular,
-              color: rgb(0.35, 0.35, 0.35),
-            });
-          }
+        this.drawFittedCellText({ page, text: (i + 1).toString(), colLeftX: leftX, colRightX: leftX + 24, y: toPdfY(rowY), font: fontRegular, baseSize: stdPreset.cellFontSize, align: 'center', padX: 2 });
+        let stdLineY = rowY;
+        for (let lIdx = 0; lIdx < stdLines.length; lIdx++) {
+          const dl = stdLines[lIdx];
+          if (lIdx > 0) stdLineY += dl.isTitle ? stdPreset.titleAdv : stdPreset.descAdv;
+          page.drawText(dl.text, {
+            x: leftX + 28,
+            y: toPdfY(stdLineY),
+            size: dl.size,
+            font: dl.isTitle ? fontBold : fontRegular,
+            color: dl.isTitle ? rgb(0, 0, 0) : rgb(0.35, 0.35, 0.35),
+          });
         }
+        this.drawFittedCellText({ page, text: it.hsn_or_sac || '-', colLeftX: leftX + 185, colRightX: leftX + 240, y: toPdfY(rowY), font: fontRegular, baseSize: stdPreset.cellFontSize, align: 'center', padX: 3 });
+        this.drawFittedCellText({ page, text: `${it.quantity} ${it.unit}`, colLeftX: leftX + 240, colRightX: leftX + 282, y: toPdfY(rowY), font: fontRegular, baseSize: stdPreset.cellFontSize, align: 'center', padX: 2 });
+        this.drawFittedCellText({ page, text: PdfEngine.formatAmt(it.rate), colLeftX: leftX + 282, colRightX: leftX + 344, y: toPdfY(rowY), font: fontRegular, baseSize: stdPreset.cellFontSize, align: 'right', padX: 4 });
+        this.drawFittedCellText({ page, text: PdfEngine.formatAmt(it.taxable_value), colLeftX: leftX + 344, colRightX: leftX + 412, y: toPdfY(rowY), font: fontRegular, baseSize: stdPreset.cellFontSize, align: 'right', padX: 4 });
+        this.drawFittedCellText({ page, text: `${it.gst_rate}%`, colLeftX: leftX + 412, colRightX: leftX + 444, y: toPdfY(rowY), font: fontRegular, baseSize: stdPreset.cellFontSize, align: 'center', padX: 2 });
+        this.drawFittedCellText({ page, text: PdfEngine.formatAmt(it.line_total), colLeftX: leftX + 444, colRightX: leftX + tableWidth, y: toPdfY(rowY), font: fontBold, baseSize: stdPreset.cellFontSize, align: 'right', padX: 4 });
+
+        const noteBottomY = stdLineY;
 
         if (!hasFileBackground) {
           page.drawLine({
@@ -971,13 +1394,23 @@ export class PdfEngine {
           });
         }
 
-        currentY = noteBottomY + 18;
+        currentY = noteBottomY + (stdItemCount <= 5 ? 18 : Math.max(9, stdPreset.rowPad + 6));
       }
+      stdItemsOnPage++;
+    }
+
+    // Ensure footer/totals have room on last page
+    if (currentY + 15 > height - bottomReserve) {
+      page = pdfDoc.addPage([width, height]);
+      if (hasFileBackground && bgTemplate) {
+        await this.drawLetterheadBackground(pdfDoc, page, bgTemplate);
+      }
+      currentY = hasFileBackground ? Math.max(130, (layout?.table_top_y || 230) - 20) : 45;
     }
 
     // 4. Totals Section (transparent text — respects uploaded template layout)
-    const maxTotalsStart = Math.max(height - (layout?.table_bottom_margin || 220), 420);
-    const totalsY = Math.min(Math.max(currentY + 15, maxTotalsStart), height - 135);
+    const maxTotalsStart = stdPageNumber === 1 ? Math.max(height - (layout?.table_bottom_margin || 220), 420) : currentY + 15;
+    const totalsY = Math.min(Math.max(currentY + 15, maxTotalsStart), height - bottomReserve);
 
     if (invoice.amount_in_words) {
       const wordsX = hasFileBackground && layout?.amount_in_words?.x ? layout.amount_in_words.x : leftX;
@@ -988,61 +1421,68 @@ export class PdfEngine {
         size: 8.5,
         font: fontBold,
         maxWidth: hasFileBackground ? 360 : 300,
+        lineHeight: 11,
       });
     }
 
-    const totLabelX = width - 215;
-    const totValX = width - 95;
+    const totLabelX = width - 220;
+    const totValLeftX = totLabelX + 75;
+    const totValRightX = leftX + tableWidth;
 
     page.drawText('Taxable Value:', { x: totLabelX, y: toPdfY(totalsY), size: 8.5, font: fontRegular });
-    page.drawText(`${currencySymbol} ${invoice.total_taxable_value}`, { x: totValX, y: toPdfY(totalsY), size: 8.5, font: fontRegular });
+    this.drawFittedCellText({ page, text: `${currencySymbol} ${PdfEngine.formatAmt(invoice.total_taxable_value)}`, colLeftX: totValLeftX, colRightX: totValRightX, y: toPdfY(totalsY), font: fontRegular, baseSize: 8.5, align: 'right', padX: 4 });
 
     if (invoice.is_inter_state) {
       page.drawText('IGST:', { x: totLabelX, y: toPdfY(totalsY + 15), size: 8.5, font: fontRegular });
-      page.drawText(`${currencySymbol} ${invoice.total_igst}`, { x: totValX, y: toPdfY(totalsY + 15), size: 8.5, font: fontRegular });
+      this.drawFittedCellText({ page, text: `${currencySymbol} ${PdfEngine.formatAmt(invoice.total_igst)}`, colLeftX: totValLeftX, colRightX: totValRightX, y: toPdfY(totalsY + 15), font: fontRegular, baseSize: 8.5, align: 'right', padX: 4 });
     } else {
       page.drawText('CGST:', { x: totLabelX, y: toPdfY(totalsY + 15), size: 8.5, font: fontRegular });
-      page.drawText(`${currencySymbol} ${invoice.total_cgst}`, { x: totValX, y: toPdfY(totalsY + 15), size: 8.5, font: fontRegular });
+      this.drawFittedCellText({ page, text: `${currencySymbol} ${PdfEngine.formatAmt(invoice.total_cgst)}`, colLeftX: totValLeftX, colRightX: totValRightX, y: toPdfY(totalsY + 15), font: fontRegular, baseSize: 8.5, align: 'right', padX: 4 });
 
       page.drawText('SGST:', { x: totLabelX, y: toPdfY(totalsY + 30), size: 8.5, font: fontRegular });
-      page.drawText(`${currencySymbol} ${invoice.total_sgst}`, { x: totValX, y: toPdfY(totalsY + 30), size: 8.5, font: fontRegular });
+      this.drawFittedCellText({ page, text: `${currencySymbol} ${PdfEngine.formatAmt(invoice.total_sgst)}`, colLeftX: totValLeftX, colRightX: totValRightX, y: toPdfY(totalsY + 30), font: fontRegular, baseSize: 8.5, align: 'right', padX: 4 });
     }
 
     if (Number(invoice.round_off) !== 0) {
       page.drawText('Round Off:', { x: totLabelX, y: toPdfY(totalsY + 45), size: 8.5, font: fontRegular });
-      page.drawText(`${currencySymbol} ${invoice.round_off}`, { x: totValX, y: toPdfY(totalsY + 45), size: 8.5, font: fontRegular });
+      this.drawFittedCellText({ page, text: `${currencySymbol} ${Number(invoice.round_off).toFixed(2)}`, colLeftX: totValLeftX, colRightX: totValRightX, y: toPdfY(totalsY + 45), font: fontRegular, baseSize: 8.5, align: 'right', padX: 4 });
     }
 
     page.drawLine({
-      start: { x: width - 220, y: toPdfY(totalsY + 56) },
-      end: { x: width - 45, y: toPdfY(totalsY + 56) },
+      start: { x: totLabelX, y: toPdfY(totalsY + 56) },
+      end: { x: totValRightX, y: toPdfY(totalsY + 56) },
       thickness: 0.75,
       color: rgb(0.65, 0.65, 0.65),
     });
 
     page.drawText('Grand Total:', {
-      x: width - 215,
+      x: totLabelX,
       y: toPdfY(totalsY + 72),
       size: 11,
       font: fontBold,
       color: rgb(0.08, 0.15, 0.25),
     });
 
-    page.drawText(`${currencySymbol} ${invoice.grand_total}`, {
-      x: width - 130,
+    this.drawFittedCellText({
+      page,
+      text: `${currencySymbol} ${PdfEngine.formatAmt(invoice.grand_total)}`,
+      colLeftX: totValLeftX,
+      colRightX: totValRightX,
       y: toPdfY(totalsY + 72),
-      size: 11,
       font: fontBold,
+      baseSize: 11,
+      align: 'right',
+      padX: 4,
       color: rgb(0.08, 0.15, 0.25),
     });
 
     if (!hasFileBackground) {
-      // Bank details for payment
+      // Bank details for payment (leave clearance below wrapped amount_in_words)
       const compBank = options.company.bank_name || options.company.bank_account_no;
       if (compBank) {
         page.drawText('BANK PAYMENT DETAILS:', {
           x: leftX,
-          y: toPdfY(totalsY + 28),
+          y: toPdfY(totalsY + 38),
           size: 7.5,
           font: fontBold,
           color: rgb(0.3, 0.35, 0.4),
@@ -1051,7 +1491,7 @@ export class PdfEngine {
           `Bank: ${options.company.bank_name || '-'} | A/C: ${options.company.bank_account_no || '-'} | IFSC: ${options.company.bank_ifsc || '-'}`,
           {
             x: leftX,
-            y: toPdfY(totalsY + 40),
+            y: toPdfY(totalsY + 50),
             size: 7.5,
             font: fontRegular,
             color: rgb(0.3, 0.35, 0.4),
@@ -1064,44 +1504,19 @@ export class PdfEngine {
       if (terms) {
         page.drawText('TERMS & CONDITIONS:', {
           x: leftX,
-          y: toPdfY(totalsY + 54),
+          y: toPdfY(totalsY + 64),
           size: 7,
           font: fontBold,
           color: rgb(0.4, 0.45, 0.5),
         });
         page.drawText(terms.slice(0, 90), {
           x: leftX,
-          y: toPdfY(totalsY + 64),
+          y: toPdfY(totalsY + 74),
           size: 6.5,
           font: fontRegular,
           color: rgb(0.4, 0.45, 0.5),
         });
       }
-
-      // Authorized Signatory
-      page.drawText(`For ${options.company.name || 'Company'}`, {
-        x: width - 180,
-        y: toPdfY(totalsY + 98),
-        size: 8,
-        font: fontBold,
-        color: rgb(0.1, 0.15, 0.2),
-      });
-
-      page.drawText('[ Authorized Signatory ]', {
-        x: width - 180,
-        y: toPdfY(totalsY + 120),
-        size: 7.5,
-        font: fontRegular,
-        color: rgb(0.45, 0.5, 0.55),
-      });
-
-      await this.drawSignatureStamp(
-        pdfDoc,
-        page,
-        options.stampTemplate,
-        width - 125,
-        toPdfY(totalsY + 106)
-      );
 
       // Bottom computer generated footnote
       page.drawText('This is a computer generated document and does not require a physical signature.', {
@@ -1112,6 +1527,30 @@ export class PdfEngine {
         color: rgb(0.55, 0.6, 0.65),
       });
     }
+
+    const forCompanyText = this.formatSignOffCompanyLine(
+      invoice.sign_off_company,
+      options.company,
+      hasFileBackground ? bgTemplate || null : null
+    );
+    await this.drawYoursTrulySignOff({
+      pdfDoc,
+      page,
+      fontRegular,
+      fontBold,
+      toPdfY,
+      signY: totalsY + 98,
+      minLeftX: leftX + 150,
+      rightAlignX: leftX + tableWidth - 5,
+      forCompanyText,
+      yoursSize: 8.5,
+      companySize: 9.5,
+      gapY: 30,
+      stampTemplate: options.stampTemplate,
+      stampOffsetY: 16,
+      subLabel: !hasFileBackground ? '[ Authorized Signatory ]' : undefined,
+      color: rgb(0.1, 0.15, 0.2),
+    });
 
     return await pdfDoc.save();
   }
@@ -1383,10 +1822,7 @@ export class PdfEngine {
       }
     }
 
-    const formatAmt = (val: any) => {
-      const n = Number(val || 0);
-      return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    };
+    const formatAmt = (val: any) => PdfEngine.formatAmt(val);
 
     const formatInvoiceDate = (d?: string) => {
       if (!d) return '';
@@ -1476,27 +1912,27 @@ export class PdfEngine {
           (companyStateCode && receiverStateCode && companyStateCode !== receiverStateCode)
         );
 
-    // Columns structure
+    // Columns structure (generous numeric widths so large Indian currency totals never touch vertical dividers)
     const cols = isInterState
       ? [
-          { name: 'S No', key: 'sr', width: 24, align: 'center' },
-          { name: 'Description of Goodes', key: 'desc', width: tableWidth - (24 + 54 + 28 + 52 + 56 + 22 + 46 + 54), align: 'left' },
-          { name: 'HSN/SAC Code', key: 'hsn', width: 54, align: 'center' },
-          { name: 'Qty', key: 'qty', width: 28, align: 'center' },
-          { name: 'Base Rate', key: 'rate', width: 52, align: 'right' },
-          { name: 'Taxable Amount', key: 'taxable', width: 56, align: 'right' },
-          { name: 'IGST', key: 'igst', width: 68, subCols: [{ name: '%', width: 22 }, { name: 'Amt.', width: 46 }] },
-          { name: 'Total Amount', key: 'total', width: 54, align: 'right' },
-        ]
-      : [
           { name: 'S No', key: 'sr', width: 22, align: 'center' },
-          { name: 'Description of Goodes', key: 'desc', width: tableWidth - (22 + 48 + 26 + 46 + 50 + 48 + 48 + 68), align: 'left' },
+          { name: 'Description of Goodes', key: 'desc', width: tableWidth - (22 + 48 + 26 + 58 + 64 + 18 + 58 + 68), align: 'left' },
           { name: 'HSN/SAC Code', key: 'hsn', width: 48, align: 'center' },
           { name: 'Qty', key: 'qty', width: 26, align: 'center' },
-          { name: 'Base Rate', key: 'rate', width: 46, align: 'right' },
-          { name: 'Taxable Amount', key: 'taxable', width: 50, align: 'right' },
-          { name: 'CGST', key: 'cgst', width: 48, subCols: [{ name: '%', width: 16 }, { name: 'Amt.', width: 32 }] },
-          { name: 'SGST', key: 'sgst', width: 48, subCols: [{ name: '%', width: 16 }, { name: 'Amt.', width: 32 }] },
+          { name: 'Base Rate', key: 'rate', width: 58, align: 'right' },
+          { name: 'Taxable Amount', key: 'taxable', width: 64, align: 'right' },
+          { name: 'IGST', key: 'igst', width: 76, subCols: [{ name: '%', width: 18 }, { name: 'Amt.', width: 58 }] },
+          { name: 'Total Amount', key: 'total', width: 68, align: 'right' },
+        ]
+      : [
+          { name: 'S No', key: 'sr', width: 20, align: 'center' },
+          { name: 'Description of Goodes', key: 'desc', width: tableWidth - (20 + 44 + 24 + 52 + 58 + 60 + 60 + 68), align: 'left' },
+          { name: 'HSN/SAC Code', key: 'hsn', width: 44, align: 'center' },
+          { name: 'Qty', key: 'qty', width: 24, align: 'center' },
+          { name: 'Base Rate', key: 'rate', width: 52, align: 'right' },
+          { name: 'Taxable Amount', key: 'taxable', width: 58, align: 'right' },
+          { name: 'CGST', key: 'cgst', width: 60, subCols: [{ name: '%', width: 16 }, { name: 'Amt.', width: 44 }] },
+          { name: 'SGST', key: 'sgst', width: 60, subCols: [{ name: '%', width: 16 }, { name: 'Amt.', width: 44 }] },
           { name: 'Total Amount', key: 'total', width: 68, align: 'right' },
         ];
 
@@ -1519,8 +1955,8 @@ export class PdfEngine {
       const startContentY = topMarginPt;
 
       // 1. Centered GST-INVOICE Title with Underline
-      const titleText = isContinuation ? 'GST-INVOICE (Continued)' : 'GST-INVOICE';
-      const titleSize = isContinuation ? 12 : 14;
+      const titleText = 'GST-INVOICE';
+      const titleSize = 14;
       const titleWidth = fontBold.widthOfTextAtSize(titleText, titleSize);
       const titleX = (width - titleWidth) / 2;
       const titleY = startContentY + 2;
@@ -1789,43 +2225,62 @@ export class PdfEngine {
       return startY + headerH;
     };
 
-    const colDividers = isInterState
-      ? [leftX, leftX + 24, leftX + 198.24, leftX + 252.24, leftX + 280.24, leftX + 332.24, leftX + 388.24, leftX + 410.24, leftX + 456.24, rightX]
-      : [leftX, leftX + 22, leftX + 176.24, leftX + 224.24, leftX + 250.24, leftX + 296.24, leftX + 346.24, leftX + 362.24, leftX + 394.24, leftX + 410.24, leftX + 442.24, rightX];
+    const colDividers = this.computeColDividers(leftX, cols);
 
     const midDividerX = isInterState ? colDividers[5] : colDividers[6];
 
     let currentY = drawHeaderAndBoxes(false);
     currentY = drawTableHeader(currentY);
-    const tableBodyStartY = currentY;
+    let tableBodyStartY = currentY;
+
+    const descW = cols.find((c) => c.key === 'desc')?.width || 170;
+    const itemCount = invoice.items.length;
+    const singlePageFooterReserve = 154;
+    const multiPageBreakReserve = 14;
+    const page1AvailableBodyH =
+      itemCount <= 10
+        ? height - bottomMarginPt - singlePageFooterReserve - tableBodyStartY
+        : height - bottomMarginPt - multiPageBreakReserve - tableBodyStartY;
+
+    const { preset: rowPreset, rows: precomputedRows } = PdfEngine.selectAdaptiveRowPreset({
+      items: invoice.items,
+      maxWidth: descW - 10,
+      availablePage1Height: page1AvailableBodyH,
+      fontBold,
+      fontRegular,
+    });
 
     let totalQty = new Decimal(0);
     let totalTaxable = new Decimal(0);
     let totalTaxAmt = new Decimal(0);
     let totalLineAmt = new Decimal(0);
+    let pageNumber = 1;
+    let itemsOnPage = 0;
 
     for (let i = 0; i < invoice.items.length; i++) {
       const it = invoice.items[i];
-      const itemTitle = it.item_name || 'Item';
-      const itemDesc = it.description || '';
-      const fullText = itemDesc ? `${itemTitle}\n${itemDesc}` : itemTitle;
-      const rawLines = fullText.split(/[\r\n]+/);
-      const wrappedLines: string[] = [];
+      const { wrappedLines, rowHeight } = precomputedRows[i];
 
-      const descW = cols.find((c) => c.key === 'desc')?.width || 170;
-      for (const r of rawLines) {
-        wrappedLines.push(...splitTextToLines(r, descW - 10, fontRegular, 8));
-      }
+      const maxBottomYForItems =
+        itemCount <= 10
+          ? height - bottomMarginPt - singlePageFooterReserve
+          : height - bottomMarginPt - multiPageBreakReserve;
+      const reachedPage1ItemCap = pageNumber === 1 && itemCount > 10 && itemsOnPage >= 10;
+      const overflowsCurrentPage = currentY + rowHeight > maxBottomYForItems && itemsOnPage > 0;
 
-      const lineCount = Math.max(wrappedLines.length, 1);
-      const rowHeight = Math.max(lineCount * 11 + 8, 20);
-
-      // Check space
-      if (currentY + rowHeight > height - bottomMarginPt - 180) {
+      if (reachedPage1ItemCap || overflowsCurrentPage) {
         for (const divX of colDividers) {
           page.drawLine({ start: { x: divX, y: toPdfY(tableBodyStartY) }, end: { x: divX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
         }
         page.drawLine({ start: { x: leftX, y: toPdfY(currentY) }, end: { x: rightX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
+        this.drawContinuedNotice({
+          page,
+          rightX,
+          y: toPdfY(currentY + 11),
+          font: fontBold,
+          label: 'GST-INVOICE (Continued)',
+          size: 7.5,
+        });
 
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
         if (activeBgTemplate) {
@@ -1833,70 +2288,58 @@ export class PdfEngine {
         }
         currentY = drawHeaderAndBoxes(true);
         currentY = drawTableHeader(currentY);
+        tableBodyStartY = currentY;
+        pageNumber++;
+        itemsOnPage = 0;
       }
 
       const rowTopY = currentY;
-      const textBaseY = rowTopY + 11;
+      const textBaseY = rowTopY + rowPreset.textBaseOffset;
 
       // Col 0: S No
-      const srText = String(i + 1);
-      const srW = fontBold.widthOfTextAtSize(srText, 8);
-      page.drawText(srText, { x: colDividers[0] + (colDividers[1] - colDividers[0] - srW) / 2, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: String(i + 1), colLeftX: colDividers[0], colRightX: colDividers[1], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'center', padX: 2 });
 
-      // Col 1: Description lines
+      // Col 1: Description lines (bold item_name above, regular warranty/spec description below)
       let curLineY = textBaseY;
-      for (let lIdx = 0; lIdx < wrappedLines.length; lIdx++) {
-        page.drawText(wrappedLines[lIdx], {
+      for (const wl of wrappedLines) {
+        page.drawText(wl.text, {
           x: colDividers[1] + 5,
           y: toPdfY(curLineY),
-          size: 8,
-          font: lIdx === 0 ? fontBold : fontRegular,
-          color: rgb(0, 0, 0),
+          size: wl.size,
+          font: wl.isTitle ? fontBold : fontRegular,
+          color: wl.isTitle ? rgb(0, 0, 0) : rgb(0.25, 0.25, 0.25),
         });
-        curLineY += 11;
+        curLineY += wl.isTitle ? rowPreset.titleAdv : rowPreset.descAdv;
       }
 
       // Col 2: HSN/SAC
-      const hsnText = String(it.hsn_or_sac || '');
-      const hsnW = fontBold.widthOfTextAtSize(hsnText, 8);
-      page.drawText(hsnText, { x: colDividers[2] + (colDividers[3] - colDividers[2] - hsnW) / 2, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: String(it.hsn_or_sac || ''), colLeftX: colDividers[2], colRightX: colDividers[3], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'center', padX: 2 });
 
       // Col 3: Qty
-      const qtyText = String(it.quantity || '1');
-      const qtyW = fontBold.widthOfTextAtSize(qtyText, 8);
-      page.drawText(qtyText, { x: colDividers[3] + (colDividers[4] - colDividers[3] - qtyW) / 2, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: String(it.quantity || '1'), colLeftX: colDividers[3], colRightX: colDividers[4], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'center', padX: 2 });
       totalQty = totalQty.add(new Decimal(it.quantity || 0));
 
       // Col 4: Base Rate
-      const rateText = formatAmt(it.rate);
-      const rateW = fontBold.widthOfTextAtSize(rateText, 8);
-      page.drawText(rateText, { x: colDividers[5] - rateW - 5, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: formatAmt(it.rate), colLeftX: colDividers[4], colRightX: colDividers[5], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'right', padX: 4 });
 
       // Col 5: Taxable Amount
       const taxVal = it.taxable_value || (new Decimal(it.quantity || 1).mul(new Decimal(it.rate || 0)).toFixed(2));
-      const taxValText = formatAmt(taxVal);
-      const taxValW = fontBold.widthOfTextAtSize(taxValText, 8);
-      page.drawText(taxValText, { x: colDividers[6] - taxValW - 5, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: formatAmt(taxVal), colLeftX: colDividers[5], colRightX: colDividers[6], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'right', padX: 4 });
       totalTaxable = totalTaxable.add(new Decimal(taxVal || 0));
 
       if (isInterState) {
         // Col 6: IGST %
         const igstRateText = String(Math.round(Number(it.gst_rate || it.igst_rate || 18)));
-        const igstRateW = fontBold.widthOfTextAtSize(igstRateText, 8);
-        page.drawText(igstRateText, { x: colDividers[6] + (colDividers[7] - colDividers[6] - igstRateW) / 2, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+        this.drawFittedCellText({ page, text: igstRateText, colLeftX: colDividers[6], colRightX: colDividers[7], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'center', padX: 2 });
 
         // Col 7: IGST Amt
         const igstAmt = it.igst_amount || it.total_tax || (new Decimal(taxVal).mul(new Decimal(it.gst_rate || 18).div(100)).toFixed(2));
-        const igstAmtText = formatAmt(igstAmt);
-        const igstAmtW = fontBold.widthOfTextAtSize(igstAmtText, 8);
-        page.drawText(igstAmtText, { x: colDividers[8] - igstAmtW - 5, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+        this.drawFittedCellText({ page, text: formatAmt(igstAmt), colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'right', padX: 4 });
         totalTaxAmt = totalTaxAmt.add(new Decimal(igstAmt || 0));
 
         // Col 8: Total Amount
         const lineTotal = it.line_total || (new Decimal(taxVal).add(new Decimal(igstAmt)).toFixed(2));
-        const lineTotalText = formatAmt(lineTotal);
-        const lineTotalW = fontBold.widthOfTextAtSize(lineTotalText, 8);
-        page.drawText(lineTotalText, { x: rightX - lineTotalW - 5, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+        this.drawFittedCellText({ page, text: formatAmt(lineTotal), colLeftX: colDividers[8], colRightX: rightX, y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'right', padX: 4 });
         totalLineAmt = totalLineAmt.add(new Decimal(lineTotal || 0));
       } else {
         // Intra-state (CGST + SGST)
@@ -1905,37 +2348,47 @@ export class PdfEngine {
         const sgstAmt = it.sgst_amount || cgstAmt;
 
         // CGST %
-        const cgstRateW = fontBold.widthOfTextAtSize(halfGst, 7.5);
-        page.drawText(halfGst, { x: colDividers[6] + (colDividers[7] - colDividers[6] - cgstRateW) / 2, y: toPdfY(textBaseY), size: 7.5, font: fontBold, color: rgb(0, 0, 0) });
+        this.drawFittedCellText({ page, text: halfGst, colLeftX: colDividers[6], colRightX: colDividers[7], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.subCellFontSize, align: 'center', padX: 2 });
         // CGST Amt
-        const cgstAmtText = formatAmt(cgstAmt);
-        const cgstAmtW = fontBold.widthOfTextAtSize(cgstAmtText, 7.5);
-        page.drawText(cgstAmtText, { x: colDividers[8] - cgstAmtW - 3, y: toPdfY(textBaseY), size: 7.5, font: fontBold, color: rgb(0, 0, 0) });
+        this.drawFittedCellText({ page, text: formatAmt(cgstAmt), colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.subCellFontSize, align: 'right', padX: 3 });
 
         // SGST %
-        const sgstRateW = fontBold.widthOfTextAtSize(halfGst, 7.5);
-        page.drawText(halfGst, { x: colDividers[8] + (colDividers[9] - colDividers[8] - sgstRateW) / 2, y: toPdfY(textBaseY), size: 7.5, font: fontBold, color: rgb(0, 0, 0) });
+        this.drawFittedCellText({ page, text: halfGst, colLeftX: colDividers[8], colRightX: colDividers[9], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.subCellFontSize, align: 'center', padX: 2 });
         // SGST Amt
-        const sgstAmtText = formatAmt(sgstAmt);
-        const sgstAmtW = fontBold.widthOfTextAtSize(sgstAmtText, 7.5);
-        page.drawText(sgstAmtText, { x: colDividers[10] - sgstAmtW - 3, y: toPdfY(textBaseY), size: 7.5, font: fontBold, color: rgb(0, 0, 0) });
+        this.drawFittedCellText({ page, text: formatAmt(sgstAmt), colLeftX: colDividers[9], colRightX: colDividers[10], y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.subCellFontSize, align: 'right', padX: 3 });
         totalTaxAmt = totalTaxAmt.add(new Decimal(cgstAmt).add(new Decimal(sgstAmt)));
 
         // Total Amount
         const lineTotal = it.line_total || (new Decimal(taxVal).add(new Decimal(cgstAmt)).add(new Decimal(sgstAmt)).toFixed(2));
-        const lineTotalText = formatAmt(lineTotal);
-        const lineTotalW = fontBold.widthOfTextAtSize(lineTotalText, 8);
-        page.drawText(lineTotalText, { x: rightX - lineTotalW - 5, y: toPdfY(textBaseY), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+        this.drawFittedCellText({ page, text: formatAmt(lineTotal), colLeftX: colDividers[10], colRightX: rightX, y: toPdfY(textBaseY), font: fontBold, baseSize: rowPreset.cellFontSize, align: 'right', padX: 4 });
         totalLineAmt = totalLineAmt.add(new Decimal(lineTotal || 0));
       }
 
       currentY += rowHeight;
+      itemsOnPage++;
     }
 
-    // Minimum body height to ensure spacious look matching the sample
-    const minBodyH = 220;
-    const actualBodyH = currentY - tableBodyStartY;
-    if (actualBodyH < minBodyH) {
+    // Ensure enough room on the last page for Subtotal + Summary + BottomBox before drawing footer
+    if (currentY + singlePageFooterReserve > height - bottomMarginPt) {
+      for (const divX of colDividers) {
+        page.drawLine({ start: { x: divX, y: toPdfY(tableBodyStartY) }, end: { x: divX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
+      }
+      page.drawLine({ start: { x: leftX, y: toPdfY(currentY) }, end: { x: rightX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
+
+      page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+      if (activeBgTemplate) {
+        await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+      }
+      currentY = drawHeaderAndBoxes(true);
+      currentY = drawTableHeader(currentY);
+      tableBodyStartY = currentY;
+      pageNumber++;
+    }
+
+    // Minimum body height preserves spacious look for small/continuation pages without overflowing footer
+    const minBodyH = pageNumber === 1 ? 220 : 120;
+    const maxAllowedBodyEnd = height - bottomMarginPt - singlePageFooterReserve;
+    if (currentY - tableBodyStartY < minBodyH && tableBodyStartY + minBodyH <= maxAllowedBodyEnd) {
       currentY = tableBodyStartY + minBodyH;
     }
 
@@ -1957,37 +2410,25 @@ export class PdfEngine {
     }
 
     // Qty total
-    const totQtyText = totalQty.toString();
-    const totQtyW = fontBold.widthOfTextAtSize(totQtyText, 8);
-    page.drawText(totQtyText, { x: colDividers[3] + (colDividers[4] - colDividers[3] - totQtyW) / 2, y: toPdfY(subtotalY + 12), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+    this.drawFittedCellText({ page, text: totalQty.toString(), colLeftX: colDividers[3], colRightX: colDividers[4], y: toPdfY(subtotalY + 12), font: fontBold, baseSize: 8, align: 'center', padX: 2 });
 
     // Taxable total
-    const totTaxValText = formatAmt(totalTaxable.toFixed(2));
-    const totTaxValW = fontBold.widthOfTextAtSize(totTaxValText, 8);
-    page.drawText(totTaxValText, { x: colDividers[6] - totTaxValW - 5, y: toPdfY(subtotalY + 12), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+    this.drawFittedCellText({ page, text: formatAmt(totalTaxable.toFixed(2)), colLeftX: colDividers[5], colRightX: colDividers[6], y: toPdfY(subtotalY + 12), font: fontBold, baseSize: 8, align: 'right', padX: 4 });
 
     if (isInterState) {
       // IGST total
-      const totTaxAmtText = formatAmt(totalTaxAmt.toFixed(2));
-      const totTaxAmtW = fontBold.widthOfTextAtSize(totTaxAmtText, 8);
-      page.drawText(totTaxAmtText, { x: colDividers[8] - totTaxAmtW - 5, y: toPdfY(subtotalY + 12), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: formatAmt(totalTaxAmt.toFixed(2)), colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(subtotalY + 12), font: fontBold, baseSize: 8, align: 'right', padX: 4 });
 
       // Total Amount total before round-off
-      const totLineAmtText = formatAmt(totalLineAmt.toFixed(2));
-      const totLineAmtW = fontBold.widthOfTextAtSize(totLineAmtText, 8);
-      page.drawText(totLineAmtText, { x: rightX - totLineAmtW - 5, y: toPdfY(subtotalY + 12), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: formatAmt(totalLineAmt.toFixed(2)), colLeftX: colDividers[8], colRightX: rightX, y: toPdfY(subtotalY + 12), font: fontBold, baseSize: 8, align: 'right', padX: 4 });
     } else {
       // Intra-state CGST & SGST totals
       const halfTax = totalTaxAmt.div(2).toFixed(2);
       const halfTaxText = formatAmt(halfTax);
-      const cgstW = fontBold.widthOfTextAtSize(halfTaxText, 7.5);
-      page.drawText(halfTaxText, { x: colDividers[8] - cgstW - 3, y: toPdfY(subtotalY + 12), size: 7.5, font: fontBold, color: rgb(0, 0, 0) });
-      const sgstW = fontBold.widthOfTextAtSize(halfTaxText, 7.5);
-      page.drawText(halfTaxText, { x: colDividers[10] - sgstW - 3, y: toPdfY(subtotalY + 12), size: 7.5, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: halfTaxText, colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(subtotalY + 12), font: fontBold, baseSize: 7.5, align: 'right', padX: 3 });
+      this.drawFittedCellText({ page, text: halfTaxText, colLeftX: colDividers[9], colRightX: colDividers[10], y: toPdfY(subtotalY + 12), font: fontBold, baseSize: 7.5, align: 'right', padX: 3 });
 
-      const totLineAmtText = formatAmt(totalLineAmt.toFixed(2));
-      const totLineAmtW = fontBold.widthOfTextAtSize(totLineAmtText, 8);
-      page.drawText(totLineAmtText, { x: rightX - totLineAmtW - 5, y: toPdfY(subtotalY + 12), size: 8, font: fontBold, color: rgb(0, 0, 0) });
+      this.drawFittedCellText({ page, text: formatAmt(totalLineAmt.toFixed(2)), colLeftX: colDividers[10], colRightX: rightX, y: toPdfY(subtotalY + 12), font: fontBold, baseSize: 8, align: 'right', padX: 4 });
     }
 
     // Horizontal line closing subtotal row
@@ -2056,13 +2497,16 @@ export class PdfEngine {
 
     const roundOffVal = Number(invoice.round_off || 0);
     const roundOffStr = roundOffVal === 0 ? '0.00' : (roundOffVal > 0 ? `+${roundOffVal.toFixed(2)}` : roundOffVal.toFixed(2));
-    const roundOffW = fontBold.widthOfTextAtSize(roundOffStr, 8.5);
-    page.drawText(roundOffStr, {
-      x: rightX - roundOffW - 5,
+    this.drawFittedCellText({
+      page,
+      text: roundOffStr,
+      colLeftX: summaryValDividerX,
+      colRightX: rightX,
       y: toPdfY(summaryStartY + 12.5),
-      size: 8.5,
       font: fontBold,
-      color: rgb(0, 0, 0),
+      baseSize: 8.5,
+      align: 'right',
+      padX: 4,
     });
 
     // Right Cell Row 2: Grand Total label and value
@@ -2076,14 +2520,16 @@ export class PdfEngine {
       color: rgb(0, 0, 0),
     });
 
-    const grandTotText = formatAmt(invoice.grand_total);
-    const grandTotW = fontBold.widthOfTextAtSize(grandTotText, 9.5);
-    page.drawText(grandTotText, {
-      x: rightX - grandTotW - 5,
+    this.drawFittedCellText({
+      page,
+      text: formatAmt(invoice.grand_total),
+      colLeftX: summaryValDividerX,
+      colRightX: rightX,
       y: toPdfY(summaryStartY + 30),
-      size: 9.5,
       font: fontBold,
-      color: rgb(0, 0, 0),
+      baseSize: 9.5,
+      align: 'right',
+      padX: 4,
     });
 
     currentY = summaryStartY + summaryH;
@@ -2177,50 +2623,27 @@ export class PdfEngine {
 
     // --- Sign-Off Block (bottom right) ---
     const signY = currentY + 16;
-    const signCompany = resolveSignOffCompanyName(
+    const forCompanyText = this.formatSignOffCompanyLine(
       invoice.sign_off_company,
       options.company,
       activeBgTemplate || null
     );
-    let signClean = signCompany.trim();
-    if (signClean.toLowerCase().startsWith('for ')) {
-      signClean = signClean.substring(4).trim();
-    }
-    if (signClean && !signClean.endsWith('.')) {
-      signClean = `${signClean}.`;
-    }
-
-    const yoursTrulyText = 'Yours truly,';
-    const forCompanyText = `For ${signClean}`;
-
-    const forW = fontBold.widthOfTextAtSize(forCompanyText, 9.5);
-    const yoursW = fontRegular.widthOfTextAtSize(yoursTrulyText, 8.5);
-
-    const rightAlignX = rightX - 5;
-    const signStartX = rightAlignX - Math.max(forW, yoursW);
-    page.drawText(yoursTrulyText, {
-      x: signStartX,
-      y: toPdfY(signY),
-      size: 8.5,
-      font: fontRegular,
-      color: rgb(0, 0, 0),
-    });
-
-    page.drawText(forCompanyText, {
-      x: signStartX,
-      y: toPdfY(signY + 28),
-      size: 9.5,
-      font: fontBold,
-      color: rgb(0, 0, 0),
-    });
-
-    await this.drawSignatureStamp(
+    await this.drawYoursTrulySignOff({
       pdfDoc,
       page,
-      options.stampTemplate,
-      rightAlignX - Math.max(forW, 80) / 2,
-      toPdfY(signY + 16)
-    );
+      fontRegular,
+      fontBold,
+      toPdfY,
+      signY,
+      minLeftX: leftX + 150,
+      rightAlignX: rightX - 5,
+      forCompanyText,
+      yoursSize: 8.5,
+      companySize: 9.5,
+      gapY: 28,
+      stampTemplate: options.stampTemplate,
+      stampOffsetY: 16,
+    });
 
     return await pdfDoc.save();
   }
@@ -2410,6 +2833,7 @@ export class PdfEngine {
     const outerTopY = 80.9;
     const outerBottomY = 715.06;
 
+    const formatAmt = (val: any) => PdfEngine.formatAmt(val);
     const leftX = 13.8;
     const rightX = 598.8;
     const tableWidth = rightX - leftX; // 585 pt
@@ -2422,8 +2846,8 @@ export class PdfEngine {
     // For IGST: [13.8, 30.6, 281.81, 323.35, 344.35, 389.11, 452.38, 471.10, 532.30, 598.80] (8 cols)
     // For Normal GST: [13.8, 31.0, 204.89, 247.13, 268.97, 314.33, 376.39, 394.39, 453.70, 475.06, 533.02, 598.80] (9 cols with CGST & SGST)
     const colDividers = isInterState
-      ? [13.8, 30.6, 281.81, 323.35, 344.35, 389.11, 452.38, 471.10, 532.30, 598.80]
-      : [13.8, 31.0, 204.89, 247.13, 268.97, 314.33, 376.39, 394.39, 453.70, 475.06, 533.02, 598.80];
+      ? [13.8, 30.6, 268.81, 310.35, 331.35, 389.11, 452.38, 471.10, 532.30, 598.80]
+      : [13.8, 31.0, 196.89, 239.13, 260.97, 314.33, 376.39, 394.39, 453.70, 475.06, 533.02, 598.80];
 
     const drawHeaderAndMetadata = (isContinuation: boolean = false): number => {
       // 1. Top copy indicator box (Original / Duplicate / Triplicate)
@@ -2464,7 +2888,7 @@ export class PdfEngine {
         borderWidth: 0.75,
       });
 
-      const titleText = isContinuation ? 'GST-INVOICE (Continued)' : 'GST-INVOICE';
+      const titleText = 'GST-INVOICE';
       const titleSize = 13.5;
       const titleW = fontBold.widthOfTextAtSize(titleText, titleSize);
       const titleX = leftX + (tableWidth - titleW) / 2;
@@ -3002,21 +3426,6 @@ export class PdfEngine {
       return tableHeaderTopY + headerH;
     };
 
-    // Calculate item heights and wrap lines
-    const rawItems = invoice.items || [];
-    const itemHeights: number[] = [];
-    const itemDescLines: string[][] = [];
-
-    for (const it of rawItems) {
-      const fullDesc = (it.item_name || '') + (it.description ? ` ${it.description}` : '');
-      const maxWidth = colDividers[2] - colDividers[1] - 8;
-      const lines = splitTextToLines(fullDesc, maxWidth, fontBold, 8);
-      const computedLines = lines.length > 0 ? lines : [''];
-      itemDescLines.push(computedLines);
-      const rowH = Math.max(14.76, computedLines.length * 10.5 + 4);
-      itemHeights.push(rowH);
-    }
-
     // Page 1 Setup
     let currentTopY = drawHeaderAndMetadata(false); // 200.42
     let tableBodyStartY = drawTableHeader(currentTopY); // 229.58
@@ -3028,15 +3437,31 @@ export class PdfEngine {
     const bottomBoxTopY = summaryTopY + summaryH; // 576.79
     const bottomBoxH = 138.27; // down to 715.06
 
+    const rawItems = invoice.items || [];
+    const vsMaxWidth = colDividers[2] - colDividers[1] - 8;
+    const vsPage1BodyBudget = subtotalTopY - tableBodyStartY;
+    const { preset: vsPreset, rows: vsPrecomputedRows } = PdfEngine.selectAdaptiveRowPreset({
+      items: rawItems,
+      maxWidth: vsMaxWidth,
+      availablePage1Height: vsPage1BodyBudget,
+      fontBold,
+      fontRegular,
+      spaciousMinRowH: 14.76,
+    });
+
     let itemCursorY = tableBodyStartY;
     let pageItemsStartIndex = 0;
+    let vsPageNumber = 1;
+    let vsItemsOnPage = 0;
     const numDividers = colDividers.length - 1;
 
     for (let i = 0; i < rawItems.length; i++) {
-      const rowH = itemHeights[i];
-      if (itemCursorY + rowH > subtotalTopY && i > pageItemsStartIndex) {
-        // Multi-page continuation
-        for (let d = 1; d <= numDividers - 1; d++) {
+      const { wrappedLines: descLines, rowHeight: rowH } = vsPrecomputedRows[i];
+      const vsReachedCap = vsPageNumber === 1 && rawItems.length > 10 && vsItemsOnPage >= 10;
+      const vsOverflows = itemCursorY + rowH > subtotalTopY && i > pageItemsStartIndex;
+      if (vsReachedCap || vsOverflows) {
+        // Multi-page continuation: draw both outer and inner vertical borders
+        for (let d = 0; d <= numDividers; d++) {
           page.drawLine({
             start: { x: colDividers[d], y: toPdfY(tableBodyStartY) },
             end: { x: colDividers[d], y: toPdfY(subtotalTopY) },
@@ -3050,6 +3475,14 @@ export class PdfEngine {
           thickness: 0.75,
           color: rgb(0, 0, 0),
         });
+        this.drawContinuedNotice({
+          page,
+          rightX,
+          y: toPdfY(subtotalTopY + 11),
+          font: fontBold,
+          label: 'GST-INVOICE (Continued)',
+          size: 7.5,
+        });
 
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
         if (hasBgOverlay && activeBgTemplate) {
@@ -3059,175 +3492,76 @@ export class PdfEngine {
         tableBodyStartY = drawTableHeader(currentTopY);
         itemCursorY = tableBodyStartY;
         pageItemsStartIndex = i;
+        vsPageNumber++;
+        vsItemsOnPage = 0;
       }
 
       // Draw item row
       const it = rawItems[i];
-      const descLines = itemDescLines[i];
       const srText = String(i + 1);
+      const cellBaseY = itemCursorY + vsPreset.textBaseOffset;
 
       // S No (centered in col 0)
-      const srW = fontRegular.widthOfTextAtSize(srText, 8);
-      page.drawText(srText, {
-        x: colDividers[0] + (colDividers[1] - colDividers[0] - srW) / 2,
-        y: toPdfY(itemCursorY + 10.5),
-        size: 8,
-        font: fontRegular,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: srText, colLeftX: colDividers[0], colRightX: colDividers[1], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'center', padX: 2 });
 
-      // Description of Goods (col 1)
-      let lineY = itemCursorY + 10.5;
-      for (let lIdx = 0; lIdx < descLines.length; lIdx++) {
-        page.drawText(descLines[lIdx], {
+      // Description of Goods (col 1: bold item_name above, regular warranty/spec description below)
+      let lineY = cellBaseY;
+      for (const dl of descLines) {
+        page.drawText(dl.text, {
           x: colDividers[1] + 4,
           y: toPdfY(lineY),
-          size: 8,
-          font: lIdx === 0 ? fontBold : fontRegular,
-          color: rgb(0, 0, 0),
+          size: dl.size,
+          font: dl.isTitle ? fontBold : fontRegular,
+          color: dl.isTitle ? rgb(0, 0, 0) : rgb(0.25, 0.25, 0.25),
         });
-        lineY += 10.5;
+        lineY += dl.isTitle ? vsPreset.titleAdv : vsPreset.descAdv;
       }
 
       // HSN/SAC (col 2, centered)
-      const hsnVal = String(it.hsn_or_sac || '');
-      const hsnW = fontRegular.widthOfTextAtSize(hsnVal, 8);
-      page.drawText(hsnVal, {
-        x: colDividers[2] + (colDividers[3] - colDividers[2] - hsnW) / 2,
-        y: toPdfY(itemCursorY + 10.5),
-        size: 8,
-        font: fontRegular,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: String(it.hsn_or_sac || ''), colLeftX: colDividers[2], colRightX: colDividers[3], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'center', padX: 2 });
 
       // Qty (col 3, centered)
-      const qtyVal = String(it.quantity || '1');
-      const qtyW = fontRegular.widthOfTextAtSize(qtyVal, 8);
-      page.drawText(qtyVal, {
-        x: colDividers[3] + (colDividers[4] - colDividers[3] - qtyW) / 2,
-        y: toPdfY(itemCursorY + 10.5),
-        size: 8,
-        font: fontRegular,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: String(it.quantity || '1'), colLeftX: colDividers[3], colRightX: colDividers[4], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'center', padX: 2 });
 
       // Base Rate (col 4, right-aligned)
-      const rateVal = Number(it.rate || 0).toFixed(2);
-      const rateW = fontRegular.widthOfTextAtSize(rateVal, 8);
-      page.drawText(rateVal, {
-        x: colDividers[5] - 4 - rateW,
-        y: toPdfY(itemCursorY + 10.5),
-        size: 8,
-        font: fontRegular,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: formatAmt(it.rate), colLeftX: colDividers[4], colRightX: colDividers[5], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
 
       // Taxable Amount (col 5, right-aligned)
-      const taxVal = Number(it.taxable_value || 0).toFixed(2);
-      const taxW = fontRegular.widthOfTextAtSize(taxVal, 8);
-      page.drawText(taxVal, {
-        x: colDividers[6] - 4 - taxW,
-        y: toPdfY(itemCursorY + 10.5),
-        size: 8,
-        font: fontRegular,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: formatAmt(it.taxable_value), colLeftX: colDividers[5], colRightX: colDividers[6], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
 
       if (isInterState) {
         // IGST % (subcol 6a, centered)
         const igstRateVal = String(Math.round(Number(it.igst_rate || it.gst_rate || 18)));
-        const igstRateW = fontRegular.widthOfTextAtSize(igstRateVal, 8);
-        page.drawText(igstRateVal, {
-          x: colDividers[6] + (colDividers[7] - colDividers[6] - igstRateW) / 2,
-          y: toPdfY(itemCursorY + 10.5),
-          size: 8,
-          font: fontRegular,
-          color: rgb(0, 0, 0),
-        });
+        this.drawFittedCellText({ page, text: igstRateVal, colLeftX: colDividers[6], colRightX: colDividers[7], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'center', padX: 2 });
 
         // IGST Amt (subcol 6b, right-aligned)
-        const igstAmtVal = (Number(it.igst_amount || it.total_tax || 0)).toLocaleString('en-IN', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        });
-        const igstAmtW = fontRegular.widthOfTextAtSize(igstAmtVal, 8);
-        page.drawText(igstAmtVal, {
-          x: colDividers[8] - 4 - igstAmtW,
-          y: toPdfY(itemCursorY + 10.5),
-          size: 8,
-          font: fontRegular,
-          color: rgb(0, 0, 0),
-        });
+        const igstAmtVal = formatAmt(it.igst_amount || it.total_tax);
+        this.drawFittedCellText({ page, text: igstAmtVal, colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
 
         // Total Amount (col 7, right-aligned)
-        const lineTotalVal = Number(it.line_total || 0).toFixed(2);
-        const lineTotalW = fontRegular.widthOfTextAtSize(lineTotalVal, 8);
-        page.drawText(lineTotalVal, {
-          x: colDividers[9] - 4 - lineTotalW,
-          y: toPdfY(itemCursorY + 10.5),
-          size: 8,
-          font: fontRegular,
-          color: rgb(0, 0, 0),
-        });
+        this.drawFittedCellText({ page, text: formatAmt(it.line_total), colLeftX: colDividers[8], colRightX: colDividers[9], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
       } else {
         // Normal GST: CGST & SGST
         const halfRate = Math.round(Number(it.cgst_rate || (Number(it.gst_rate || 18) / 2)));
         const cgstRateVal = String(halfRate);
-        const cgstRateW = fontRegular.widthOfTextAtSize(cgstRateVal, 8);
-        page.drawText(cgstRateVal, {
-          x: colDividers[6] + (colDividers[7] - colDividers[6] - cgstRateW) / 2,
-          y: toPdfY(itemCursorY + 10.5),
-          size: 8,
-          font: fontRegular,
-          color: rgb(0, 0, 0),
-        });
+        this.drawFittedCellText({ page, text: cgstRateVal, colLeftX: colDividers[6], colRightX: colDividers[7], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'center', padX: 2 });
 
-        const halfTax = (Number(it.cgst_amount || (Number(it.total_tax || 0) / 2))).toFixed(2);
-        const cgstAmtW = fontRegular.widthOfTextAtSize(halfTax, 8);
-        page.drawText(halfTax, {
-          x: colDividers[8] - 4 - cgstAmtW,
-          y: toPdfY(itemCursorY + 10.5),
-          size: 8,
-          font: fontRegular,
-          color: rgb(0, 0, 0),
-        });
+        const halfTax = formatAmt(it.cgst_amount || (Number(it.total_tax || 0) / 2));
+        this.drawFittedCellText({ page, text: halfTax, colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
 
-        const sgstRateVal = String(halfRate);
-        const sgstRateW = fontRegular.widthOfTextAtSize(sgstRateVal, 8);
-        page.drawText(sgstRateVal, {
-          x: colDividers[8] + (colDividers[9] - colDividers[8] - sgstRateW) / 2,
-          y: toPdfY(itemCursorY + 10.5),
-          size: 8,
-          font: fontRegular,
-          color: rgb(0, 0, 0),
-        });
-
-        const sgstAmtW = fontRegular.widthOfTextAtSize(halfTax, 8);
-        page.drawText(halfTax, {
-          x: colDividers[10] - 4 - sgstAmtW,
-          y: toPdfY(itemCursorY + 10.5),
-          size: 8,
-          font: fontRegular,
-          color: rgb(0, 0, 0),
-        });
+        this.drawFittedCellText({ page, text: cgstRateVal, colLeftX: colDividers[8], colRightX: colDividers[9], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'center', padX: 2 });
+        this.drawFittedCellText({ page, text: halfTax, colLeftX: colDividers[9], colRightX: colDividers[10], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
 
         // Total Amount (col 8, right-aligned)
-        const lineTotalVal = Number(it.line_total || 0).toFixed(2);
-        const lineTotalW = fontRegular.widthOfTextAtSize(lineTotalVal, 8);
-        page.drawText(lineTotalVal, {
-          x: colDividers[11] - 4 - lineTotalW,
-          y: toPdfY(itemCursorY + 10.5),
-          size: 8,
-          font: fontRegular,
-          color: rgb(0, 0, 0),
-        });
+        this.drawFittedCellText({ page, text: formatAmt(it.line_total), colLeftX: colDividers[10], colRightX: colDividers[11], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
       }
 
       itemCursorY += rowH;
+      vsItemsOnPage++;
     }
 
-    // Extended vertical column lines all the way from tableBodyStartY to subtotalTopY
-    for (let d = 1; d <= numDividers - 1; d++) {
+    // Extended vertical column lines (both outer and inner) all the way from tableBodyStartY to subtotalTopY
+    for (let d = 0; d <= numDividers; d++) {
       page.drawLine({
         start: { x: colDividers[d], y: toPdfY(tableBodyStartY) },
         end: { x: colDividers[d], y: toPdfY(subtotalTopY) },
@@ -3267,87 +3601,31 @@ export class PdfEngine {
     }
 
     // Subtotal values
-    const totTaxableStr = Number(invoice.total_taxable_value || invoice.subtotal || 0).toLocaleString('en-IN', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-    const totTaxableW = fontBold.widthOfTextAtSize(totTaxableStr, 8.5);
-    page.drawText(totTaxableStr, {
-      x: colDividers[6] - 4 - totTaxableW,
-      y: toPdfY(subtotalTopY + 10.5),
-      size: 8.5,
-      font: fontBold,
-      color: rgb(0, 0, 0),
-    });
+    const totTaxableStr = formatAmt(invoice.total_taxable_value || invoice.subtotal || 0);
+    this.drawFittedCellText({ page, text: totTaxableStr, colLeftX: colDividers[5], colRightX: colDividers[6], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
 
     if (isInterState) {
-      const totIgstStr = Number(invoice.total_igst || invoice.total_tax || 0).toLocaleString('en-IN', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-      const totIgstW = fontBold.widthOfTextAtSize(totIgstStr, 8.5);
-      page.drawText(totIgstStr, {
-        x: colDividers[8] - 4 - totIgstW,
-        y: toPdfY(subtotalTopY + 10.5),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      const totIgstStr = formatAmt(invoice.total_igst || invoice.total_tax || 0);
+      this.drawFittedCellText({ page, text: totIgstStr, colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
 
-      const totBeforeRound = (
+      const totBeforeRound = formatAmt(
         Number(invoice.total_taxable_value || invoice.subtotal || 0) +
         Number(invoice.total_igst || invoice.total_tax || 0)
-      ).toFixed(2);
-      const totBeforeRoundW = fontBold.widthOfTextAtSize(totBeforeRound, 8.5);
-      page.drawText(totBeforeRound, {
-        x: colDividers[9] - 4 - totBeforeRoundW,
-        y: toPdfY(subtotalTopY + 10.5),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      );
+      this.drawFittedCellText({ page, text: totBeforeRound, colLeftX: colDividers[8], colRightX: colDividers[9], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
     } else {
       const totCgstNum = Number(invoice.total_cgst || (Number(invoice.total_tax || 0) / 2));
-      const totCgstStr = totCgstNum.toLocaleString('en-IN', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-      const totCgstW = fontBold.widthOfTextAtSize(totCgstStr, 8.5);
-      page.drawText(totCgstStr, {
-        x: colDividers[8] - 4 - totCgstW,
-        y: toPdfY(subtotalTopY + 10.5),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: formatAmt(totCgstNum), colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
 
       const totSgstNum = Number(invoice.total_sgst || (Number(invoice.total_tax || 0) / 2));
-      const totSgstStr = totSgstNum.toLocaleString('en-IN', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-      const totSgstW = fontBold.widthOfTextAtSize(totSgstStr, 8.5);
-      page.drawText(totSgstStr, {
-        x: colDividers[10] - 4 - totSgstW,
-        y: toPdfY(subtotalTopY + 10.5),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: formatAmt(totSgstNum), colLeftX: colDividers[9], colRightX: colDividers[10], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
 
-      const totBeforeRound = (
+      const totBeforeRound = formatAmt(
         Number(invoice.total_taxable_value || invoice.subtotal || 0) +
         Number(invoice.total_cgst || (Number(invoice.total_tax || 0) / 2)) +
         Number(invoice.total_sgst || (Number(invoice.total_tax || 0) / 2))
-      ).toFixed(2);
-      const totBeforeRoundW = fontBold.widthOfTextAtSize(totBeforeRound, 8.5);
-      page.drawText(totBeforeRound, {
-        x: colDividers[11] - 4 - totBeforeRoundW,
-        y: toPdfY(subtotalTopY + 10.5),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      );
+      this.drawFittedCellText({ page, text: totBeforeRound, colLeftX: colDividers[10], colRightX: colDividers[11], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
     }
 
     // --- Summary Box (Height = 45 pt) ---
@@ -3421,14 +3699,17 @@ export class PdfEngine {
     });
 
     const roundOffNum = Number(invoice.round_off || 0);
-    const roundOffStr = (roundOffNum >= 0 ? '' : '') + roundOffNum.toFixed(2);
-    const roundOffW = fontRegular.widthOfTextAtSize(roundOffStr, 8.5);
-    page.drawText(roundOffStr, {
-      x: rightX - 6 - roundOffW,
+    const roundOffStr = roundOffNum.toFixed(2);
+    this.drawFittedCellText({
+      page,
+      text: roundOffStr,
+      colLeftX: summaryValDividerX,
+      colRightX: rightX,
       y: toPdfY(summaryTopY + 15),
-      size: 8.5,
       font: fontRegular,
-      color: rgb(0, 0, 0),
+      baseSize: 8.5,
+      align: 'right',
+      padX: 4,
     });
 
     page.drawText('Grand Total', {
@@ -3439,14 +3720,16 @@ export class PdfEngine {
       color: rgb(0, 0, 0),
     });
 
-    const grandTotalStr = Number(invoice.grand_total || 0).toFixed(2);
-    const grandTotalW = fontBold.widthOfTextAtSize(grandTotalStr, 9);
-    page.drawText(grandTotalStr, {
-      x: rightX - 6 - grandTotalW,
+    this.drawFittedCellText({
+      page,
+      text: formatAmt(invoice.grand_total || 0),
+      colLeftX: summaryValDividerX,
+      colRightX: rightX,
       y: toPdfY(summaryMidY + 15),
-      size: 9,
       font: fontBold,
-      color: rgb(0, 0, 0),
+      baseSize: 9,
+      align: 'right',
+      padX: 4,
     });
 
     // --- Bottom 3-Column Box (Height = 138.27 pt) ---
@@ -3688,10 +3971,7 @@ export class PdfEngine {
       }
     }
 
-    const formatAmt = (val: any) => {
-      const n = Number(val || 0);
-      return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    };
+    const formatAmt = (val: any) => PdfEngine.formatAmt(val);
 
     const formatDate = (d?: string) => {
       if (!d) return '';
@@ -3734,20 +4014,20 @@ export class PdfEngine {
     const cols = isGst
       ? [
           { name: 'Sl.No', width: 26, align: 'center' },
-          { name: 'Description of Goods', width: tableWidth - (26 + 30 + 58 + 74 + 32 + 58 + 72), align: 'left' },
+          { name: 'Description of Goods', width: tableWidth - (26 + 30 + 62 + 74 + 32 + 62 + 74), align: 'left' },
           { name: 'Units', width: 30, align: 'center' },
-          { name: 'Base rate', width: 58, align: 'right' },
+          { name: 'Base rate', width: 62, align: 'right' },
           { name: 'Taxable Amount', width: 74, align: 'right' },
           { name: 'GST %', width: 32, align: 'center' },
-          { name: 'GST Amount', width: 58, align: 'right' },
-          { name: 'Total Amount', width: 72, align: 'right' },
+          { name: 'GST Amount', width: 62, align: 'right' },
+          { name: 'Total Amount', width: 74, align: 'right' },
         ]
       : [
           { name: 'Sl.No', width: 32, align: 'center' },
-          { name: 'Description of Goods', width: tableWidth - (32 + 36 + 55 + 65), align: 'left' },
+          { name: 'Description of Goods', width: tableWidth - (32 + 36 + 64 + 74), align: 'left' },
           { name: 'Units', width: 36, align: 'center' },
-          { name: 'Base rate', width: 55, align: 'right' },
-          { name: 'Total Amount', width: 65, align: 'right' },
+          { name: 'Base rate', width: 64, align: 'right' },
+          { name: 'Total Amount', width: 74, align: 'right' },
         ];
 
     let page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
@@ -3759,13 +4039,53 @@ export class PdfEngine {
       await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
     }
 
+    const qItems = quotation.items || [];
+    const qCount = qItems.length;
+    const qCompactOnePage = qCount >= 6 && qCount <= 10;
+
+    // Pre-parse terms line count so 1-page compact budget is exact when 6..10 items fit on Page 1
+    const rawTerms =
+      quotation.terms_and_conditions ||
+      quotation.terms_conditions ||
+      options.company?.default_quotation_terms ||
+      `Terms &Conditions: No warranty for burn / Physical Damage.
+1. Taxes: Inclusive of GST
+2. Payment: 100% Advance along with PO
+3. Validity: 7 Days
+4. Delivery: 1 week form the date of PO
+5. Installation and transport Included.`;
+
+    const allLines = rawTerms
+      .split(/[\r\n]+/)
+      .map((l: string) => l.trim())
+      .filter((l: string) => l.length > 0);
+
+    const firstLine = allLines[0] || 'Terms &Conditions: No warranty for burn / Physical Damage.';
+    const isFirstLineHeader =
+      firstLine.toLowerCase().includes('terms') ||
+      firstLine.toLowerCase().includes('condition') ||
+      firstLine.toLowerCase().includes('warranty') ||
+      firstLine.endsWith(':');
+
+    const headerText = isFirstLineHeader
+      ? firstLine
+      : 'Terms &Conditions: No warranty for burn / Physical Damage.';
+    const bodyLines = isFirstLineHeader ? allLines.slice(1) : allLines;
+
+    const qSummaryH = qCompactOnePage ? 13.5 : 17;
+    const qTermsStep = qCompactOnePage ? 9.5 : 12;
+    const qBankStep = qCompactOnePage ? 10.5 : 12.5;
+    const qFooterReserve = qCompactOnePage
+      ? qSummaryH * 3 + (isGst ? 22 : 8) + 12 + bodyLines.length * qTermsStep + 18 + 5 * qBankStep + 14
+      : 160;
+
     const drawHeader = (isContinuation: boolean = false) => {
       // Starting vertical coordinate below the physical letterhead header
       const startContentY = topMarginPt;
 
       // 1. Centered QUOTATION Title
-      const titleText = isContinuation ? 'QUOTATION (Continued)' : 'QUOTATION';
-      const titleSize = isContinuation ? 12 : 15;
+      const titleText = 'QUOTATION';
+      const titleSize = 15;
       const titleWidth = fontBold.widthOfTextAtSize(titleText, titleSize);
       const titleX = (width - titleWidth) / 2;
       const titleY = startContentY + 6;
@@ -3790,14 +4110,14 @@ export class PdfEngine {
         const qNo = quotation.quotation_number || 'VS-QT-001';
         page.drawText(`Quotation No ${qNo}`, {
           x: metaX,
-          y: toPdfY(startContentY + 28),
+          y: toPdfY(startContentY + (qCompactOnePage ? 24 : 28)),
           size: 9.5,
           font: fontBold,
           color: rgb(0, 0, 0),
         });
         page.drawText(`Date: ${formatDate(quotation.quotation_date)}`, {
           x: metaX,
-          y: toPdfY(startContentY + 42),
+          y: toPdfY(startContentY + (qCompactOnePage ? 36 : 42)),
           size: 9.5,
           font: fontRegular,
           color: rgb(0, 0, 0),
@@ -3806,7 +4126,7 @@ export class PdfEngine {
         // 3. Top Left: Recipient Block (To,)
         page.drawText('To,', {
           x: leftX,
-          y: toPdfY(startContentY + 32),
+          y: toPdfY(startContentY + (qCompactOnePage ? 26 : 32)),
           size: 9.5,
           font: fontBold,
           color: rgb(0, 0, 0),
@@ -3815,13 +4135,14 @@ export class PdfEngine {
         const custName = quotation.customer_name || 'Customer';
         page.drawText(custName, {
           x: leftX,
-          y: toPdfY(startContentY + 46),
+          y: toPdfY(startContentY + (qCompactOnePage ? 38 : 46)),
           size: 9.5,
           font: fontBold,
           color: rgb(0, 0, 0),
         });
 
-        let custOffset = startContentY + 59;
+        const addrLineStep = qCompactOnePage ? 10 : 12;
+        let custOffset = startContentY + (qCompactOnePage ? 49 : 59);
         if (quotation.billing_address) {
           const addrLines = quotation.billing_address
             .split(/[\r\n]+/)
@@ -3835,7 +4156,7 @@ export class PdfEngine {
               font: fontRegular,
               color: rgb(0, 0, 0),
             });
-            custOffset += 12;
+            custOffset += addrLineStep;
           }
         }
 
@@ -3847,11 +4168,11 @@ export class PdfEngine {
             font: fontBold,
             color: rgb(0, 0, 0),
           });
-          custOffset += 12;
+          custOffset += addrLineStep;
         }
 
         // 4. Salutation & Formal Opening
-        const salutationY = Math.max(custOffset + 6, startContentY + 76);
+        const salutationY = Math.max(custOffset + (qCompactOnePage ? 3 : 6), startContentY + (qCompactOnePage ? 64 : 76));
         const salutation = quotation.salutation || 'Dear Sir,';
         page.drawText(salutation, {
           x: leftX,
@@ -3866,13 +4187,13 @@ export class PdfEngine {
           'With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following.';
         page.drawText(openingText, {
           x: leftX,
-          y: toPdfY(salutationY + 14),
+          y: toPdfY(salutationY + (qCompactOnePage ? 11 : 14)),
           size: 8.5,
           font: fontRegular,
           color: rgb(0.1, 0.1, 0.1),
         });
 
-        return salutationY + 30;
+        return salutationY + (qCompactOnePage ? 22 : 30);
       }
 
       return startContentY + 24;
@@ -3972,25 +4293,35 @@ export class PdfEngine {
     };
 
     const descColWidth = cols.find((c) => c.name === 'Description of Goods')?.width || 180;
+    const qPage1AvailableBodyH =
+      qCount <= 10
+        ? height - bottomMarginPt - qFooterReserve - currentY
+        : height - bottomMarginPt - 14 - currentY;
 
-    for (let i = 0; i < quotation.items.length; i++) {
-      const it = quotation.items[i];
-      const itemTitle = it.item_name || 'Item';
-      const itemDesc = it.description || '';
-      const fullText = itemDesc ? `${itemTitle}\n${itemDesc}` : itemTitle;
-      const rawLines = fullText.split(/[\r\n]+/);
-      const wrappedLines: string[] = [];
+    const { preset: qPreset, rows: qPrecomputedRows } = PdfEngine.selectAdaptiveRowPreset({
+      items: qItems,
+      maxWidth: descColWidth - 8,
+      availablePage1Height: qPage1AvailableBodyH,
+      fontBold,
+      fontRegular,
+    });
 
-      for (const r of rawLines) {
-        const wrapped = splitTextToLines(r, descColWidth - 8, fontRegular, 7.5);
-        wrappedLines.push(...wrapped);
-      }
+    let qPageNumber = 1;
+    let qItemsOnPage = 0;
 
-      const lineCount = Math.max(wrappedLines.length, 1);
-      const rowHeight = Math.max(lineCount * 11 + 9, 20);
+    for (let i = 0; i < qItems.length; i++) {
+      const it = qItems[i];
+      const { wrappedLines, rowHeight } = qPrecomputedRows[i];
 
-      // Check remaining space against bottom margin clearance
-      if (currentY + rowHeight > height - bottomMarginPt - 130) {
+      const qMaxBottomYForItems =
+        qCount <= 10
+          ? height - bottomMarginPt - qFooterReserve
+          : height - bottomMarginPt - 14;
+      const qReachedPage1Cap = qPageNumber === 1 && qCount > 10 && qItemsOnPage >= 10;
+      const qOverflowsPage = currentY + rowHeight > qMaxBottomYForItems && qItemsOnPage > 0;
+
+      // Check remaining space against bottom margin clearance or Page 1 10-item cap
+      if (qReachedPage1Cap || qOverflowsPage) {
         // Close table on current page before breaking to next page
         page.drawLine({
           start: { x: leftX, y: toPdfY(currentY) },
@@ -3998,32 +4329,41 @@ export class PdfEngine {
           thickness: 0.75,
           color: rgb(0, 0, 0),
         });
+        this.drawContinuedNotice({
+          page,
+          rightX,
+          y: toPdfY(currentY + 11),
+          font: fontBold,
+          label: 'QUOTATION (Continued)',
+          size: 7.5,
+        });
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
         if (hasBgOverlay && activeBgTemplate) {
           await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
         }
         currentY = drawHeader(true);
         currentY = drawTableHeader(currentY);
+        qPageNumber++;
+        qItemsOnPage = 0;
       }
 
       const rowStartY = currentY;
+      const qTextBaseOffset = Math.max(qPreset.textBaseOffset - 1, 7);
 
       // Draw Cells
       let colX = leftX;
-      cols.forEach((c, cIdx) => {
+      cols.forEach((c) => {
         if (c.name === 'Description of Goods') {
-          let lineY = rowStartY + 10;
-          for (let lIdx = 0; lIdx < wrappedLines.length; lIdx++) {
-            const lText = wrappedLines[lIdx];
-            const isFirst = lIdx === 0;
-            page.drawText(lText, {
+          let lineY = rowStartY + qTextBaseOffset;
+          for (const wl of wrappedLines) {
+            page.drawText(wl.text, {
               x: colX + 4,
               y: toPdfY(lineY),
-              size: 7.5,
-              font: isFirst ? fontBold : fontRegular,
-              color: rgb(0, 0, 0),
+              size: wl.size,
+              font: wl.isTitle ? fontBold : fontRegular,
+              color: wl.isTitle ? rgb(0, 0, 0) : rgb(0.25, 0.25, 0.25),
             });
-            lineY += 11;
+            lineY += wl.isTitle ? qPreset.titleAdv : qPreset.descAdv;
           }
         } else {
           let cellText = '';
@@ -4043,17 +4383,16 @@ export class PdfEngine {
             cellText = formatAmt(it.total_amount || it.line_total);
           }
 
-          let textX = colX + 4;
-          const textW = fontRegular.widthOfTextAtSize(cellText, 8);
-          if (c.align === 'center') textX = colX + (c.width - textW) / 2;
-          if (c.align === 'right') textX = colX + c.width - textW - 4;
-
-          page.drawText(cellText, {
-            x: textX,
-            y: toPdfY(rowStartY + 12),
-            size: 8,
+          this.drawFittedCellText({
+            page,
+            text: cellText,
+            colLeftX: colX,
+            colRightX: colX + c.width,
+            y: toPdfY(rowStartY + qTextBaseOffset + 1.5),
             font: fontRegular,
-            color: rgb(0, 0, 0),
+            baseSize: qPreset.cellFontSize,
+            align: (c.align as 'left' | 'center' | 'right') || 'left',
+            padX: 4,
           });
         }
 
@@ -4070,6 +4409,7 @@ export class PdfEngine {
       page.drawLine({ start: { x: rightX, y: toPdfY(rowStartY) }, end: { x: rightX, y: toPdfY(rowStartY + rowHeight) }, thickness: 0.75, color: rgb(0, 0, 0) });
 
       currentY += rowHeight;
+      qItemsOnPage++;
     }
 
     // Close bottom of items table with solid horizontal line before summary totals
@@ -4081,7 +4421,8 @@ export class PdfEngine {
     });
 
     // Check space for Summary Totals & Terms
-    if (currentY + 160 > height - bottomMarginPt) {
+    const totalsPreCheckH = qCompactOnePage ? 95 : 160;
+    if (currentY + totalsPreCheckH > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
       if (hasBgOverlay && activeBgTemplate) {
         await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
@@ -4123,32 +4464,37 @@ export class PdfEngine {
       { label: 'Grand Total', val: formatAmt(grandTotalVal), isBold: true },
     ];
 
-    const sH = 17;
+    const sH = qSummaryH;
     const totalsBlockStartY = currentY;
-    const totalBlockH = sH * summaryRows.length; // 51 pt
+    const totalBlockH = sH * summaryRows.length;
+    const sumLabelSize = qCompactOnePage ? 8 : 8.5;
+    const sumTextOffset = qCompactOnePage ? 9.5 : 11.5;
 
     // 1. Draw labels in left merged cell and values in right column (no horizontal lines in left cell)
     summaryRows.forEach((s, idx) => {
       const rowY = totalsBlockStartY + idx * sH;
 
       // Label right-aligned inside the left merged cell (against dividerX - 6)
-      const labelW = fontBold.widthOfTextAtSize(s.label, 8.5);
+      const labelW = fontBold.widthOfTextAtSize(s.label, sumLabelSize);
       page.drawText(s.label, {
         x: dividerX - labelW - 6,
-        y: toPdfY(rowY + 11.5),
-        size: 8.5,
+        y: toPdfY(rowY + sumTextOffset),
+        size: sumLabelSize,
         font: fontBold,
         color: rgb(0, 0, 0),
       });
 
-      // Amount right-aligned inside the right column (against rightX - 4)
-      const valW = fontBold.widthOfTextAtSize(s.val, 8.5);
-      page.drawText(s.val, {
-        x: rightX - valW - 4,
-        y: toPdfY(rowY + 11.5),
-        size: 8.5,
+      // Amount right-aligned inside the right column (fitted strictly within [dividerX, rightX])
+      this.drawFittedCellText({
+        page,
+        text: s.val,
+        colLeftX: dividerX,
+        colRightX: rightX,
+        y: toPdfY(rowY + sumTextOffset),
         font: fontBold,
-        color: rgb(0, 0, 0),
+        baseSize: sumLabelSize,
+        align: 'right',
+        padX: 4,
       });
 
       // Horizontal divider for the right amounts column ONLY (between rows 0-1 and 1-2)
@@ -4213,23 +4559,23 @@ export class PdfEngine {
       const gstLine = companyGstin ? `${gstPrefix} ${companyGstin}` : `${gstPrefix} `;
 
       // Spacing: exactly below table bottom line
-      currentY += 12;
+      currentY += qCompactOnePage ? 10 : 12;
 
       page.drawText(gstLine, {
         x: leftX,
         y: toPdfY(currentY),
-        size: 9.5,
+        size: qCompactOnePage ? 8.5 : 9.5,
         font: fontBold,
         color: rgb(0, 0, 0),
       });
 
-      currentY += 16;
+      currentY += qCompactOnePage ? 12 : 16;
     } else {
-      currentY += 12;
+      currentY += qCompactOnePage ? 8 : 12;
     }
 
     // Check space for Terms & Conditions Block
-    if (currentY + 110 > height - bottomMarginPt) {
+    if (currentY + (qCompactOnePage ? 45 : 110) > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
       if (hasBgOverlay && activeBgTemplate) {
         await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
@@ -4238,43 +4584,16 @@ export class PdfEngine {
     }
 
     // Terms & Conditions Block - Fully dynamic from quotation terms / company default terms
-    const rawTerms =
-      quotation.terms_and_conditions ||
-      quotation.terms_conditions ||
-      options.company?.default_quotation_terms ||
-      `Terms &Conditions: No warranty for burn / Physical Damage.
-1. Taxes: Inclusive of GST
-2. Payment: 100% Advance along with PO
-3. Validity: 7 Days
-4. Delivery: 1 week form the date of PO
-5. Installation and transport Included.`;
-
-    const allLines = rawTerms
-      .split(/[\r\n]+/)
-      .map((l: string) => l.trim())
-      .filter((l: string) => l.length > 0);
-
-    const firstLine = allLines[0] || 'Terms &Conditions: No warranty for burn / Physical Damage.';
-    const isFirstLineHeader =
-      firstLine.toLowerCase().includes('terms') ||
-      firstLine.toLowerCase().includes('condition') ||
-      firstLine.toLowerCase().includes('warranty') ||
-      firstLine.endsWith(':');
-
-    const headerText = isFirstLineHeader
-      ? firstLine
-      : 'Terms &Conditions: No warranty for burn / Physical Damage.';
-    const bodyLines = isFirstLineHeader ? allLines.slice(1) : allLines;
-
     const termsY = currentY;
+    const termsHdrSize = qCompactOnePage ? 8.5 : 9.5;
     page.drawText(headerText, {
       x: leftX,
       y: toPdfY(termsY),
-      size: 9.5,
+      size: termsHdrSize,
       font: fontBold,
       color: rgb(0, 0, 0),
     });
-    const headerTextW = fontBold.widthOfTextAtSize(headerText, 9.5);
+    const headerTextW = fontBold.widthOfTextAtSize(headerText, termsHdrSize);
     page.drawLine({
       start: { x: leftX, y: toPdfY(termsY + 2) },
       end: { x: leftX + headerTextW, y: toPdfY(termsY + 2) },
@@ -4282,10 +4601,10 @@ export class PdfEngine {
       color: rgb(0, 0, 0),
     });
 
-    let itemTermsY = termsY + 15;
+    let itemTermsY = termsY + (qCompactOnePage ? 12 : 15);
     for (const tLine of bodyLines) {
       // Check page boundary for long terms
-      if (itemTermsY + 14 > height - bottomMarginPt - 50) {
+      if (itemTermsY + 14 > height - bottomMarginPt - (qCompactOnePage ? 30 : 50)) {
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
         if (hasBgOverlay && activeBgTemplate) {
           await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
@@ -4295,15 +4614,15 @@ export class PdfEngine {
       page.drawText(tLine, {
         x: leftX + 16,
         y: toPdfY(itemTermsY),
-        size: 8.5,
+        size: qCompactOnePage ? 7.5 : 8.5,
         font: fontRegular,
         color: rgb(0, 0, 0),
       });
-      itemTermsY += 12;
+      itemTermsY += qTermsStep;
     }
 
     // Courtesy line
-    let courtesyY = itemTermsY + 6;
+    let courtesyY = itemTermsY + (qCompactOnePage ? 4 : 6);
 
     // Resolve Bank & PAN details (options.company / options.branch / quotation)
     const branchBank =
@@ -4326,8 +4645,9 @@ export class PdfEngine {
     const bankIfsc = (bankSource?.bank_ifsc || (quotation as any).bank_ifsc || '').trim().toUpperCase();
     const bankBranch = (bankSource?.bank_branch || (quotation as any).bank_branch || '').trim();
 
-    // Total vertical height required for footer: Courtesy (~14pt) + Bank Details (5 rows * 12.5pt = ~63pt) + Sign-off (~45pt) = ~122pt
-    const totalFooterHeight = 122;
+    // Total vertical height required on left column for footer: Courtesy + 5 Bank rows
+    // Sign-off sits on the right half so when vertical space is tight on 1-page docs it shares the band beside Bank Details.
+    const totalFooterHeight = qCompactOnePage ? (13 + 5 * qBankStep + 8) : 84;
     if (courtesyY + totalFooterHeight > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
       if (hasBgOverlay && activeBgTemplate) {
@@ -4342,7 +4662,7 @@ export class PdfEngine {
     page.drawText(closingText, {
       x: leftX,
       y: toPdfY(courtesyY),
-      size: 9.5,
+      size: qCompactOnePage ? 8.5 : 9.5,
       font: fontRegular,
       color: rgb(0, 0, 0),
     });
@@ -4361,14 +4681,15 @@ export class PdfEngine {
       { label: 'Branch Address', value: bankBranch },
     ];
 
-    let bankItemY = courtesyY + 16;
-    const colonX = leftX + 88;
+    const bankFontSize = qCompactOnePage ? 7.5 : 8.5;
+    let bankItemY = courtesyY + (qCompactOnePage ? 13 : 16);
+    const colonX = leftX + (qCompactOnePage ? 80 : 88);
 
     for (const bItem of bankDetailsList) {
       page.drawText(`${bItem.label} :`, {
         x: leftX,
         y: toPdfY(bankItemY),
-        size: 8.5,
+        size: bankFontSize,
         font: fontBold,
         color: rgb(0, 0, 0),
       });
@@ -4377,66 +4698,46 @@ export class PdfEngine {
         page.drawText(bItem.value, {
           x: colonX,
           y: toPdfY(bankItemY),
-          size: 8.5,
+          size: bankFontSize,
           font: fontRegular,
           color: rgb(0, 0, 0),
         });
       }
 
-      bankItemY += 12.5;
+      bankItemY += qBankStep;
     }
 
     // Sign-Off Block
-    // Positioned on the same side (right side) but below the bank details
-    const rawSignCompany = resolveSignOffCompanyName(
+    // Positioned on the right side below the bank details, with "Yours truly," left-aligned above "For <Company>."
+    const forCompanyText = this.formatSignOffCompanyLine(
       quotation.sign_off_company,
       options.company,
       hasBgOverlay ? activeBgTemplate : null
     );
-    let companyClean = rawSignCompany.trim();
-    if (companyClean.toLowerCase().startsWith('for ')) {
-      companyClean = companyClean.substring(4).trim();
-    }
-    if (companyClean && !companyClean.endsWith('.')) {
-      companyClean = `${companyClean}.`;
-    }
 
-    const forPrefix = 'For ';
-    const compW = fontBold.widthOfTextAtSize(companyClean, 9.5);
-    const forW = fontBold.widthOfTextAtSize(forPrefix, 9.5);
-    const totalSignW = forW + compW;
-    const signX = Math.max(leftX + 150, rightX - Math.max(totalSignW, 140));
-
-    // Position signY below bank details (with dynamic adjustment if space is tight)
-    let signY = bankItemY + 6;
-    if (signY + 42 > height - bottomMarginPt) {
-      signY = Math.max(bankItemY + 2, height - bottomMarginPt - 42);
+    const qSignGapY = qCompactOnePage ? 24 : 34;
+    const qSignFontSize = qCompactOnePage ? 8.5 : 9.5;
+    let signY = bankItemY + (qCompactOnePage ? 2 : 6);
+    if (signY + qSignGapY + 12 > height - bottomMarginPt) {
+      signY = Math.max(courtesyY + 16, height - bottomMarginPt - qSignGapY - 8);
     }
 
-    page.drawText('Yours truly,', {
-      x: signX,
-      y: toPdfY(signY),
-      size: 9.5,
-      font: fontRegular,
-      color: rgb(0, 0, 0),
-    });
-
-    // Space for physical rubber stamp and signature (~36 pt)
-    page.drawText(`For ${companyClean}`, {
-      x: signX,
-      y: toPdfY(signY + 36),
-      size: 9.5,
-      font: fontBold,
-      color: rgb(0, 0, 0),
-    });
-
-    await this.drawSignatureStamp(
+    await this.drawYoursTrulySignOff({
       pdfDoc,
       page,
-      options.stampTemplate,
-      signX + Math.max(totalSignW, 110) / 2,
-      toPdfY(signY + 18)
-    );
+      fontRegular,
+      fontBold,
+      toPdfY,
+      signY,
+      minLeftX: leftX + 180,
+      rightAlignX: rightX - 5,
+      forCompanyText,
+      yoursSize: qSignFontSize,
+      companySize: qSignFontSize,
+      gapY: qSignGapY,
+      stampTemplate: options.stampTemplate,
+      stampOffsetY: qCompactOnePage ? 14 : 18,
+    });
 
     return await pdfDoc.save();
   }

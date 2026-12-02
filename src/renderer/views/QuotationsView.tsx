@@ -1474,7 +1474,7 @@ export const QuotationsView: React.FC<Props> = ({
                             <td className="py-2 px-1.5 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{idx + 1}</td>
                             <td className="py-2 px-3 border-r border-slate-800 dark:border-slate-300 text-left">
                               <div className="font-bold text-black dark:text-slate-100">{it.item_name}</div>
-                              {it.description && <div className="text-[11px] text-black italic mt-0.5">{it.description}</div>}
+                              {it.description && <div className="text-[11px] text-black italic whitespace-pre-line mt-0.5">{it.description}</div>}
                             </td>
                             <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{it.quantity} {it.unit || 'NOS'}</td>
                             <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.rate)}</td>
@@ -1522,7 +1522,7 @@ export const QuotationsView: React.FC<Props> = ({
                             <td className="py-2 px-1.5 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{idx + 1}</td>
                             <td className="py-2 px-2.5 border-r border-slate-800 dark:border-slate-300 text-left">
                               <div className="font-bold text-black dark:text-slate-100">{it.item_name}</div>
-                              {it.description && <div className="text-[11px] text-black italic mt-0.5">{it.description}</div>}
+                              {it.description && <div className="text-[11px] text-black italic whitespace-pre-line mt-0.5">{it.description}</div>}
                             </td>
                             <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{it.quantity} {it.unit || 'NOS'}</td>
                             <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.rate)}</td>
@@ -1604,7 +1604,7 @@ export const QuotationsView: React.FC<Props> = ({
 
                 {/* Sign-off */}
                 <div className="flex justify-end pt-4 pb-2 text-xs">
-                  <div className="text-left space-y-8 min-w-[200px]">
+                  <div className="text-left space-y-8 w-fit">
                     <div>Yours truly,</div>
                     <div>
                       <div className="font-extrabold text-sm text-black dark:text-slate-100 tracking-wide">
