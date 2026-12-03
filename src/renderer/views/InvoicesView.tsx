@@ -1,13 +1,15 @@
 // src/renderer/views/InvoicesView.tsx - Invoicing Engine, Template Selection, Document Viewer & Cancellation
 import React, { useState, useEffect, useMemo } from 'react';
 import Decimal from 'decimal.js';
-import { Invoice, Customer, Product, DocumentType, LetterheadTemplate } from '../../shared/types';
+import { Invoice, Customer, Product, DocumentType, LetterheadTemplate, CustomerBankAccount } from '../../shared/types';
+import { getCompanyBankOptions, findMatchingBankIndex, resolveSelectedBankFields } from '../utils/bankUtils';
 import { api } from '../services/api';
 import { formatIndianCurrency, calculateLineItem, calculateDocumentTotals } from '../../server/finance/decimalCalc';
 import { GST_RATES } from '../../shared/constants';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ModalPortal } from '../components/ModalPortal';
 import { QuickAddCustomerModal } from '../components/QuickAddCustomerModal';
+import { TermsSelectorBox } from '../components/TermsSelectorBox';
 import { DateInput, isoToDisplayDate } from '../components/DateInput';
 import {
   Receipt,
@@ -118,6 +120,8 @@ interface Props {
   modalOnly?: boolean;
   onCloseModal?: () => void;
   onInvoiceCreated?: (invoice: Invoice) => void;
+  initialEditInvoice?: Invoice | null;
+  onClearInitialEditInvoice?: () => void;
   isOwnerOrHost?: boolean;
 }
 
@@ -127,6 +131,8 @@ export const InvoicesView: React.FC<Props> = ({
   modalOnly = false,
   onCloseModal,
   onInvoiceCreated,
+  initialEditInvoice,
+  onClearInitialEditInvoice,
   isOwnerOrHost: propIsOwnerOrHost = true,
 }) => {
   const isOtherMode = mode === 'other';
@@ -189,7 +195,6 @@ export const InvoicesView: React.FC<Props> = ({
   const [referenceNumber, setReferenceNumber] = useState<string>('');
   const [dcNumber, setDcNumber] = useState<string>('');
   const [dcDate, setDcDate] = useState<string>('');
-  const [agentName, setAgentName] = useState<string>('');
   const [invoiceDate, setInvoiceDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [invoicePaymentStatus, setInvoicePaymentStatus] = useState<'DRAFT' | 'UNPAID' | 'PARTIAL' | 'PAID'>('UNPAID');
@@ -215,6 +220,8 @@ export const InvoicesView: React.FC<Props> = ({
   const [topMarginMm, setTopMarginMm] = useState<number>(55);
   const [bottomMarginMm, setBottomMarginMm] = useState<number>(32);
   const [companyDefaultTerms, setCompanyDefaultTerms] = useState<string>(DEFAULT_VARUN_INVOICE_TERMS);
+  const [companyBankOptions, setCompanyBankOptions] = useState<CustomerBankAccount[]>([]);
+  const [selectedBankIdx, setSelectedBankIdx] = useState<string>('');
   const [termsAndConditions, setTermsAndConditions] = useState<string>(DEFAULT_VARUN_INVOICE_TERMS);
   const [notes, setNotes] = useState<string>('');
   const [savingToCatalogIdx, setSavingToCatalogIdx] = useState<number | null>(null);
@@ -445,6 +452,7 @@ export const InvoicesView: React.FC<Props> = ({
         setSelectedLetterheadId(comp.default_letterhead_id);
         setActiveLetterheadId(comp.default_letterhead_id);
       }
+      setCompanyBankOptions(getCompanyBankOptions(comp));
       const isVarunShree = isVarunShreeTemplateId(defTemplate?.id);
       const loadedTerms = isVarunShree
         ? DEFAULT_VARUN_SHREE_INVOICE_TERMS
@@ -627,7 +635,6 @@ export const InvoicesView: React.FC<Props> = ({
           delivery_challan_date: dcDate || undefined,
           dc_number: dcNumber.trim() || referenceNumber.trim() || undefined,
           dc_date: dcDate || undefined,
-          agent_name: agentName.trim() || undefined,
           letterhead_template_id: selectedTemplateId || undefined,
           letterhead_background_id: selectedLetterheadId || undefined,
           print_letterhead_overlay: Boolean(selectedLetterheadId),
@@ -644,6 +651,7 @@ export const InvoicesView: React.FC<Props> = ({
             gst_rate: it.gst_rate || '18.00',
             is_tax_inclusive: Boolean(it.is_tax_inclusive),
           })),
+          ...resolveSelectedBankFields(companyBankOptions, selectedBankIdx),
           terms_conditions: termsAndConditions,
           terms_and_conditions: termsAndConditions,
           top_margin_mm: topMarginMm,
@@ -707,7 +715,6 @@ export const InvoicesView: React.FC<Props> = ({
         delivery_challan_date: dcDate || undefined,
         dc_number: dcNumber.trim() || referenceNumber.trim() || undefined,
         dc_date: dcDate || undefined,
-        agent_name: agentName.trim() || undefined,
         letterhead_template_id: selectedTemplateId || undefined,
         letterhead_background_id: selectedLetterheadId || undefined,
         print_letterhead_overlay: Boolean(selectedLetterheadId),
@@ -735,6 +742,7 @@ export const InvoicesView: React.FC<Props> = ({
           gst_rate: it.gst_rate || '18.00',
           is_tax_inclusive: Boolean(it.is_tax_inclusive),
         })),
+        ...resolveSelectedBankFields(companyBankOptions, selectedBankIdx),
         terms_conditions: termsAndConditions,
         terms_and_conditions: termsAndConditions,
         top_margin_mm: topMarginMm,
@@ -785,7 +793,6 @@ export const InvoicesView: React.FC<Props> = ({
       setReferenceNumber(target.reference_number || '');
       setDcNumber(target.delivery_challan_number || target.dc_number || '');
       setDcDate(target.delivery_challan_date || target.dc_date || '');
-      setAgentName(target.agent_name || '');
       setInvoiceDate(target.invoice_date || new Date().toISOString().split('T')[0]);
       setDueDate(target.due_date || target.invoice_date || new Date().toISOString().split('T')[0]);
       setInvoicePaymentStatus(target.status === 'DRAFT' ? 'DRAFT' : 'UNPAID');
@@ -796,6 +803,7 @@ export const InvoicesView: React.FC<Props> = ({
       setBottomMarginMm(target.bottom_margin_mm !== undefined && target.bottom_margin_mm !== null ? Number(target.bottom_margin_mm) : 32);
       setTermsAndConditions(target.terms_conditions || companyDefaultTerms || DEFAULT_VARUN_INVOICE_TERMS);
       setNotes(target.notes || '');
+      setSelectedBankIdx(findMatchingBankIndex(companyBankOptions, target));
 
       if (target.items && target.items.length > 0) {
         setItems(
@@ -836,6 +844,13 @@ export const InvoicesView: React.FC<Props> = ({
       alert(`Could not load invoice details for editing: ${err.message}`);
     }
   };
+
+  useEffect(() => {
+    if (initialEditInvoice) {
+      handleEditInvoice(initialEditInvoice);
+      onClearInitialEditInvoice?.();
+    }
+  }, [initialEditInvoice]);
 
   const handleOpenMarkPaid = (inv: Invoice, defaultType: 'FULL' | 'PARTIAL' | 'CLOSE' = 'FULL') => {
     setMarkPaidInvoice(inv);
@@ -999,7 +1014,6 @@ export const InvoicesView: React.FC<Props> = ({
     setReferenceNumber('');
     setDcNumber('');
     setDcDate('');
-    setAgentName('');
     setSelectedLetterheadId('');
     setInvoicePaymentStatus('UNPAID');
     setPaymentMethod('BANK_TRANSFER');
@@ -1028,6 +1042,7 @@ export const InvoicesView: React.FC<Props> = ({
     setTopMarginMm(55);
     setBottomMarginMm(32);
     setNotes('');
+    setSelectedBankIdx('');
   };
 
   // Compute live preview totals for Create Invoice modal using Decimal precision
@@ -2055,19 +2070,6 @@ export const InvoicesView: React.FC<Props> = ({
                     className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 text-black dark:text-white outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   />
                 </div>
-
-                <div>
-                  <div className="flex items-center justify-between h-6 mb-1.5">
-                    <label className="font-semibold text-black dark:text-slate-300">Agent Name</label>
-                  </div>
-                  <input
-                    type="text"
-                    value={agentName}
-                    onChange={(e) => setAgentName(e.target.value)}
-                    placeholder="Optional Agent Name"
-                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 font-medium outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-black dark:text-white"
-                  />
-                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2131,39 +2133,25 @@ export const InvoicesView: React.FC<Props> = ({
                   </select>
                 </div>
 
-                {/* Created By (Staff / Owner) */}
+                {/* Bank Account (Print / PDF) */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
                     <label className="font-semibold text-black dark:text-slate-300">
-                      <span>Created By (Staff / Owner)</span>
-                      {!isOwnerOrHost && (
-                        <span className="text-[10px] text-black font-normal ml-1">
-                          (Locked to your profile)
-                        </span>
-                      )}
+                      <span>Select Bank Account</span>
                     </label>
                   </div>
-                  <input
-                    type="text"
-                    list={isOwnerOrHost ? 'staff-creators-list' : undefined}
-                    value={creatorName}
-                    readOnly={!isOwnerOrHost}
-                    disabled={!isOwnerOrHost}
-                    onChange={(e) => isOwnerOrHost && setCreatorName(e.target.value)}
-                    placeholder="e.g. Veer, Sandhya, Admin / Owner"
-                    className={`w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs outline-none ${
-                      isOwnerOrHost
-                        ? 'bg-white dark:bg-slate-700 font-semibold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-black dark:text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-400 cursor-not-allowed'
-                    }`}
-                  />
-                  {isOwnerOrHost && (
-                    <datalist id="staff-creators-list">
-                      {availableStaffNames.map((name) => (
-                        <option key={name} value={name} />
-                      ))}
-                    </datalist>
-                  )}
+                  <select
+                    value={selectedBankIdx}
+                    onChange={(e) => setSelectedBankIdx(e.target.value)}
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium"
+                  >
+                    <option value="">Company / Branch Default</option>
+                    {companyBankOptions.map((b, idx) => (
+                      <option key={idx} value={String(idx)}>
+                        {b.bank_name || `Bank #${idx + 1}`} — A/c: {b.bank_account_no || '-'}{b.bank_ifsc ? ` (${b.bank_ifsc})` : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -2541,37 +2529,25 @@ export const InvoicesView: React.FC<Props> = ({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block font-semibold text-black dark:text-slate-300">
-                      {isVarunShreeTemplateId(selectedTemplateId)
+                  <TermsSelectorBox
+                    companyId={companyId}
+                    docType="INVOICE"
+                    label={
+                      isVarunShreeTemplateId(selectedTemplateId)
                         ? 'Terms & Conditions (Compact Format)'
-                        : 'Terms & Conditions (Standard)'}
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (isVarunShreeTemplateId(selectedTemplateId)) {
-                          setTermsAndConditions(DEFAULT_VARUN_SHREE_INVOICE_TERMS);
-                        } else {
-                          setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_INVOICE_TERMS);
-                        }
-                      }}
-                      className="text-[11px] text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
-                      title="Reset terms to Settings defaults"
-                    >
-                      Reset to Settings Default
-                    </button>
-                  </div>
-                  <textarea
-                    rows={8}
+                        : 'Terms & Conditions (Standard)'
+                    }
                     value={termsAndConditions}
-                    onChange={(e) => setTermsAndConditions(e.target.value)}
+                    onChange={setTermsAndConditions}
+                    onResetDefault={() => {
+                      if (isVarunShreeTemplateId(selectedTemplateId)) {
+                        setTermsAndConditions(DEFAULT_VARUN_SHREE_INVOICE_TERMS);
+                      } else {
+                        setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_INVOICE_TERMS);
+                      }
+                    }}
                     placeholder="Enter invoice terms and conditions..."
-                    className="w-full border border-slate-300 dark:border-slate-600 rounded p-2 text-xs font-mono leading-relaxed bg-white dark:bg-slate-800 text-black dark:text-slate-100"
                   />
-                  <p className="text-[10px] text-black mt-1">
-                    Pre-filled from Settings. You can edit, add, or delete points for this invoice. All points print on the invoice.
-                  </p>
                 </div>
               </div>
 

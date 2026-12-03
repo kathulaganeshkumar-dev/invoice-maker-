@@ -1033,6 +1033,37 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
+  router.get('/companies/:companyId/terms-points', async (req: Request, res: Response) => {
+    try {
+      const { companyId } = getParams(req);
+      const points = await companyService.getTermsPoints(companyId);
+      res.json(points);
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to load terms points.');
+    }
+  });
+
+  router.post('/companies/:companyId/terms-points', async (req: Request, res: Response) => {
+    try {
+      const { companyId } = getParams(req);
+      const { text, doc_type } = req.body || {};
+      const created = await companyService.createTermsPoint(companyId, text, doc_type || 'ALL');
+      res.status(201).json(created);
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to save term point.' });
+    }
+  });
+
+  router.delete('/companies/:companyId/terms-points/:pointId', async (req: Request, res: Response) => {
+    try {
+      const { companyId, pointId } = getParams(req);
+      await companyService.deleteTermsPoint(companyId, pointId);
+      res.json({ success: true });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to delete term point.');
+    }
+  });
+
   router.put('/companies/:companyId/settings', async (req: Request, res: Response) => {
     try {
       const { companyId } = getParams(req);

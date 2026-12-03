@@ -6,6 +6,22 @@ import Decimal from 'decimal.js';
 import { Invoice, Quotation, LetterheadTemplate, Company, Branch } from '../../shared/types';
 import { formatIndianCurrency } from '../finance/decimalCalc';
 
+function resolveDocumentBankDetails(doc: any, company?: any, branch?: any) {
+  const docHasBank = Boolean((doc?.bank_name || '').trim() || (doc?.bank_account_no || '').trim());
+  const branchBank =
+    branch &&
+    !branch.use_company_bank &&
+    (branch.bank_name || branch.bank_account_no);
+  const bankSource: any = docHasBank ? doc : (branchBank ? branch : company);
+
+  return {
+    bankName: (bankSource?.bank_name || doc?.bank_name || '').trim(),
+    bankBranch: (bankSource?.bank_branch || doc?.bank_branch || '').trim(),
+    bankAccNo: (bankSource?.bank_account_no || doc?.bank_account_no || '').trim(),
+    bankIfsc: (bankSource?.bank_ifsc || doc?.bank_ifsc || '').trim().toUpperCase(),
+  };
+}
+
 function getLocalFontPaths(): { regular?: string; bold?: string } {
   const resourcesPath = (process as any).resourcesPath || '';
   const candidatesRegular = [
@@ -1138,10 +1154,9 @@ export class PdfEngine {
 
       const stdMaxBottomY =
         stdItemCount <= 10 ? height - bottomReserve - 15 : height - 55;
-      const stdReachedCap = stdPageNumber === 1 && stdItemCount > 10 && stdItemsOnPage >= 10;
       const stdOverflows = currentY + estRowH > stdMaxBottomY && stdItemsOnPage > 0;
 
-      if (stdReachedCap || stdOverflows) {
+      if (stdOverflows) {
         this.drawContinuedNotice({
           page,
           rightX: leftX + tableWidth,
@@ -1478,8 +1493,12 @@ export class PdfEngine {
 
     if (!hasFileBackground) {
       // Bank details for payment (leave clearance below wrapped amount_in_words)
-      const compBank = options.company.bank_name || options.company.bank_account_no;
-      if (compBank) {
+      const { bankName: compBankName, bankAccNo: compBankAccNo, bankIfsc: compBankIfsc } = resolveDocumentBankDetails(
+        invoice,
+        options.company,
+        options.branch
+      );
+      if (compBankName || compBankAccNo) {
         page.drawText('BANK PAYMENT DETAILS:', {
           x: leftX,
           y: toPdfY(totalsY + 38),
@@ -1488,7 +1507,7 @@ export class PdfEngine {
           color: rgb(0.3, 0.35, 0.4),
         });
         page.drawText(
-          `Bank: ${options.company.bank_name || '-'} | A/C: ${options.company.bank_account_no || '-'} | IFSC: ${options.company.bank_ifsc || '-'}`,
+          `Bank: ${compBankName || '-'} | A/C: ${compBankAccNo || '-'} | IFSC: ${compBankIfsc || '-'}`,
           {
             x: leftX,
             y: toPdfY(totalsY + 50),
@@ -1857,11 +1876,11 @@ export class PdfEngine {
     const hasBgOverlayForMargins = Boolean(
       activeBgTemplateForMargins?.file_path && fs.existsSync(activeBgTemplateForMargins.file_path)
     );
-    // Configurable clearances (defaults: Top 48mm, Bottom 30mm; when letterhead background is active, ensure >=50mm top & >=48mm bottom)
-    const rawTopMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 48.0;
+    // Configurable clearances (when letterhead background is active, ensure >=40mm top & >=40mm bottom to clear logo and footer)
+    const rawTopMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 40.0;
     const rawBottomMarginMm = invoice.bottom_margin_mm !== undefined ? Number(invoice.bottom_margin_mm) : 30.0;
-    const topMarginMm = hasBgOverlayForMargins ? Math.max(rawTopMarginMm, 50.0) : rawTopMarginMm;
-    const bottomMarginMm = hasBgOverlayForMargins ? Math.max(rawBottomMarginMm, 48.0) : rawBottomMarginMm;
+    const topMarginMm = hasBgOverlayForMargins ? Math.max(Math.min(rawTopMarginMm, 42.0), 38.0) : rawTopMarginMm;
+    const bottomMarginMm = hasBgOverlayForMargins ? Math.max(rawBottomMarginMm, 54.0) : rawBottomMarginMm;
     const leftMarginMm = invoice.left_margin_mm !== undefined ? Number(invoice.left_margin_mm) : 15.0;
     const rightMarginMm = invoice.right_margin_mm !== undefined ? Number(invoice.right_margin_mm) : 15.0;
 
@@ -2261,22 +2280,19 @@ export class PdfEngine {
       const it = invoice.items[i];
       const { wrappedLines, rowHeight } = precomputedRows[i];
 
-      const maxBottomYForItems =
-        itemCount <= 10
-          ? height - bottomMarginPt - singlePageFooterReserve
-          : height - bottomMarginPt - multiPageBreakReserve;
-      const reachedPage1ItemCap = pageNumber === 1 && itemCount > 10 && itemsOnPage >= 10;
+      const maxBottomYForItems = height - bottomMarginPt - multiPageBreakReserve;
       const overflowsCurrentPage = currentY + rowHeight > maxBottomYForItems && itemsOnPage > 0;
 
-      if (reachedPage1ItemCap || overflowsCurrentPage) {
+      if (overflowsCurrentPage) {
+        const boxBottomY = Math.max(currentY, maxBottomYForItems);
         for (const divX of colDividers) {
-          page.drawLine({ start: { x: divX, y: toPdfY(tableBodyStartY) }, end: { x: divX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
+          page.drawLine({ start: { x: divX, y: toPdfY(tableBodyStartY) }, end: { x: divX, y: toPdfY(boxBottomY) }, thickness: 0.75, color: rgb(0, 0, 0) });
         }
-        page.drawLine({ start: { x: leftX, y: toPdfY(currentY) }, end: { x: rightX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
+        page.drawLine({ start: { x: leftX, y: toPdfY(boxBottomY) }, end: { x: rightX, y: toPdfY(boxBottomY) }, thickness: 0.75, color: rgb(0, 0, 0) });
         this.drawContinuedNotice({
           page,
           rightX,
-          y: toPdfY(currentY + 11),
+          y: toPdfY(boxBottomY + 11),
           font: fontBold,
           label: 'GST-INVOICE (Continued)',
           size: 7.5,
@@ -2370,10 +2386,19 @@ export class PdfEngine {
 
     // Ensure enough room on the last page for Subtotal + Summary + BottomBox before drawing footer
     if (currentY + singlePageFooterReserve > height - bottomMarginPt) {
+      const boxBottomY = Math.max(currentY, height - bottomMarginPt - multiPageBreakReserve);
       for (const divX of colDividers) {
-        page.drawLine({ start: { x: divX, y: toPdfY(tableBodyStartY) }, end: { x: divX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
+        page.drawLine({ start: { x: divX, y: toPdfY(tableBodyStartY) }, end: { x: divX, y: toPdfY(boxBottomY) }, thickness: 0.75, color: rgb(0, 0, 0) });
       }
-      page.drawLine({ start: { x: leftX, y: toPdfY(currentY) }, end: { x: rightX, y: toPdfY(currentY) }, thickness: 0.75, color: rgb(0, 0, 0) });
+      page.drawLine({ start: { x: leftX, y: toPdfY(boxBottomY) }, end: { x: rightX, y: toPdfY(boxBottomY) }, thickness: 0.75, color: rgb(0, 0, 0) });
+      this.drawContinuedNotice({
+        page,
+        rightX,
+        y: toPdfY(boxBottomY + 11),
+        font: fontBold,
+        label: 'GST-INVOICE (Continued)',
+        size: 7.5,
+      });
 
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
       if (activeBgTemplate) {
@@ -2385,11 +2410,10 @@ export class PdfEngine {
       pageNumber++;
     }
 
-    // Minimum body height preserves spacious look for small/continuation pages without overflowing footer
-    const minBodyH = pageNumber === 1 ? 220 : 120;
+    // Anchor the invoice footer cleanly at the bottom of the page above the letterhead footer
     const maxAllowedBodyEnd = height - bottomMarginPt - singlePageFooterReserve;
-    if (currentY - tableBodyStartY < minBodyH && tableBodyStartY + minBodyH <= maxAllowedBodyEnd) {
-      currentY = tableBodyStartY + minBodyH;
+    if (currentY < maxAllowedBodyEnd) {
+      currentY = maxAllowedBodyEnd;
     }
 
     // Draw all vertical column divider lines running through the table body
@@ -2589,16 +2613,12 @@ export class PdfEngine {
     }
 
     // Right Column: Bank Details
-    const branchBank =
-      options.branch &&
-      !options.branch.use_company_bank &&
-      (options.branch.bank_name || options.branch.bank_account_no);
-    const bankSource: any = branchBank ? options.branch : options.company;
-
-    const bName = (bankSource?.bank_name || (invoice as any).bank_name || '').trim();
-    const bBranch = (bankSource?.bank_branch || (invoice as any).bank_branch || '').trim();
-    const bAcc = (bankSource?.bank_account_no || (invoice as any).bank_account_no || '').trim();
-    const bIfsc = (bankSource?.bank_ifsc || (invoice as any).bank_ifsc || '').trim().toUpperCase();
+    const {
+      bankName: bName,
+      bankBranch: bBranch,
+      bankAccNo: bAcc,
+      bankIfsc: bIfsc,
+    } = resolveDocumentBankDetails(invoice, options.company, options.branch);
 
     const bankRows = [
       { label: 'Bank Name', val: bName },
@@ -2709,24 +2729,18 @@ export class PdfEngine {
     const MM_TO_PT = 2.83464567;
     const pageWidthPt = 612;
     const pageHeightPt = hasBgOverlay ? 841.89 : 792;
-    const rawTopMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 52.0;
-    const rawBottomMarginMm = invoice.bottom_margin_mm !== undefined ? Number(invoice.bottom_margin_mm) : 48.0;
-    const effectiveTopMm = hasBgOverlay ? Math.max(rawTopMarginMm, 50.0) : rawTopMarginMm;
-    const effectiveBottomMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 48.0) : rawBottomMarginMm;
+    const rawTopMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 40.0;
+    const rawBottomMarginMm = invoice.bottom_margin_mm !== undefined ? Number(invoice.bottom_margin_mm) : 40.0;
+    const effectiveTopMm = hasBgOverlay ? Math.max(Math.min(rawTopMarginMm, 42.0), 38.0) : rawTopMarginMm;
+    const effectiveBottomMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 54.0) : rawBottomMarginMm;
     const targetTopPt = effectiveTopMm * MM_TO_PT;
     const targetBottomPt = pageHeightPt - effectiveBottomMm * MM_TO_PT;
     const baseFormTopY = 66.1;
     const baseFormBottomY = 715.06;
     const yScale = hasBgOverlay
-      ? Math.min(0.92, Math.max(0.70, (targetBottomPt - targetTopPt) / (baseFormBottomY - baseFormTopY)))
+      ? Math.min(0.98, Math.max(0.70, (targetBottomPt - targetTopPt) / (baseFormBottomY - baseFormTopY)))
       : 1;
     const yOffset = hasBgOverlay ? targetTopPt - baseFormTopY * yScale : 0;
-
-    const branchBank =
-      options.branch &&
-      !options.branch.use_company_bank &&
-      (options.branch.bank_name || options.branch.bank_account_no);
-    const bankSource: any = branchBank ? options.branch : options.company;
 
     const companyName = resolveSignOffCompanyName(
       invoice.sign_off_company,
@@ -2738,10 +2752,11 @@ export class PdfEngine {
     const companyCin = ((options.company as any)?.cin || '').trim();
     const companyTan = ((options.company as any)?.tan || '').trim();
 
-    const bankName = (bankSource?.bank_name || (invoice as any).bank_name || '').trim();
-    const bankBranch = (bankSource?.bank_branch || (invoice as any).bank_branch || '').trim();
-    const bankAccNo = (bankSource?.bank_account_no || (invoice as any).bank_account_no || '').trim();
-    const bankIfsc = (bankSource?.bank_ifsc || (invoice as any).bank_ifsc || '').trim().toUpperCase();
+    const { bankName, bankBranch, bankAccNo, bankIfsc } = resolveDocumentBankDetails(
+      invoice,
+      options.company,
+      options.branch
+    );
 
     const customerGstin = (invoice.customer_gstin || '').trim();
     const gstinStateCode = customerGstin.length >= 2 ? customerGstin.substring(0, 2) : '';
@@ -3449,6 +3464,9 @@ export class PdfEngine {
       spaciousMinRowH: 14.76,
     });
 
+    const vsTotalItemsH = vsPrecomputedRows.reduce((sum, r) => sum + r.rowHeight, 0);
+    const vsNeedsMultiPage = vsTotalItemsH > vsPage1BodyBudget;
+
     let itemCursorY = tableBodyStartY;
     let pageItemsStartIndex = 0;
     let vsPageNumber = 1;
@@ -3457,28 +3475,28 @@ export class PdfEngine {
 
     for (let i = 0; i < rawItems.length; i++) {
       const { wrappedLines: descLines, rowHeight: rowH } = vsPrecomputedRows[i];
-      const vsReachedCap = vsPageNumber === 1 && rawItems.length > 10 && vsItemsOnPage >= 10;
-      const vsOverflows = itemCursorY + rowH > subtotalTopY && i > pageItemsStartIndex;
-      if (vsReachedCap || vsOverflows) {
+      const pageLimitY = (vsPageNumber === 1 && vsNeedsMultiPage) ? 695.0 : subtotalTopY;
+      const vsOverflows = itemCursorY + rowH > pageLimitY && i > pageItemsStartIndex;
+      if (vsOverflows) {
         // Multi-page continuation: draw both outer and inner vertical borders
         for (let d = 0; d <= numDividers; d++) {
           page.drawLine({
             start: { x: colDividers[d], y: toPdfY(tableBodyStartY) },
-            end: { x: colDividers[d], y: toPdfY(subtotalTopY) },
+            end: { x: colDividers[d], y: toPdfY(pageLimitY) },
             thickness: 0.75,
             color: rgb(0, 0, 0),
           });
         }
         page.drawLine({
-          start: { x: leftX, y: toPdfY(subtotalTopY) },
-          end: { x: rightX, y: toPdfY(subtotalTopY) },
+          start: { x: leftX, y: toPdfY(pageLimitY) },
+          end: { x: rightX, y: toPdfY(pageLimitY) },
           thickness: 0.75,
           color: rgb(0, 0, 0),
         });
         this.drawContinuedNotice({
           page,
           rightX,
-          y: toPdfY(subtotalTopY + 11),
+          y: toPdfY(pageLimitY + 11),
           font: fontBold,
           label: 'GST-INVOICE (Continued)',
           size: 7.5,
@@ -3996,7 +4014,7 @@ export class PdfEngine {
     const rawTopMarginMm = quotation.top_margin_mm !== undefined ? Number(quotation.top_margin_mm) : 55.0;
     const rawBottomMarginMm = quotation.bottom_margin_mm !== undefined ? Number(quotation.bottom_margin_mm) : 32.0;
     const topMarginMm = hasBgOverlay ? Math.max(rawTopMarginMm, 50.0) : rawTopMarginMm;
-    const bottomMarginMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 48.0) : rawBottomMarginMm;
+    const bottomMarginMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 54.0) : rawBottomMarginMm;
     const leftMarginMm = quotation.left_margin_mm !== undefined ? Number(quotation.left_margin_mm) : 15.0;
     const rightMarginMm = quotation.right_margin_mm !== undefined ? Number(quotation.right_margin_mm) : 15.0;
 
@@ -4317,11 +4335,10 @@ export class PdfEngine {
         qCount <= 10
           ? height - bottomMarginPt - qFooterReserve
           : height - bottomMarginPt - 14;
-      const qReachedPage1Cap = qPageNumber === 1 && qCount > 10 && qItemsOnPage >= 10;
       const qOverflowsPage = currentY + rowHeight > qMaxBottomYForItems && qItemsOnPage > 0;
 
-      // Check remaining space against bottom margin clearance or Page 1 10-item cap
-      if (qReachedPage1Cap || qOverflowsPage) {
+      // Check remaining space against bottom margin clearance
+      if (qOverflowsPage) {
         // Close table on current page before breaking to next page
         page.drawLine({
           start: { x: leftX, y: toPdfY(currentY) },
@@ -4624,13 +4641,7 @@ export class PdfEngine {
     // Courtesy line
     let courtesyY = itemTermsY + (qCompactOnePage ? 4 : 6);
 
-    // Resolve Bank & PAN details (options.company / options.branch / quotation)
-    const branchBank =
-      options.branch &&
-      !options.branch.use_company_bank &&
-      (options.branch.bank_name || options.branch.bank_account_no);
-    const bankSource: any = branchBank ? options.branch : options.company;
-
+    // Resolve Bank & PAN details (document-selected / options.branch / options.company)
     const companyPan = (
       options.company?.pan ||
       (quotation as any).company_pan ||
@@ -4640,10 +4651,12 @@ export class PdfEngine {
       ''
     ).trim();
 
-    const bankName = (bankSource?.bank_name || (quotation as any).bank_name || '').trim();
-    const bankAccountNo = (bankSource?.bank_account_no || (quotation as any).bank_account_no || '').trim();
-    const bankIfsc = (bankSource?.bank_ifsc || (quotation as any).bank_ifsc || '').trim().toUpperCase();
-    const bankBranch = (bankSource?.bank_branch || (quotation as any).bank_branch || '').trim();
+    const {
+      bankName,
+      bankAccNo: bankAccountNo,
+      bankIfsc,
+      bankBranch,
+    } = resolveDocumentBankDetails(quotation, options.company, options.branch);
 
     // Total vertical height required on left column for footer: Courtesy + 5 Bank rows
     // Sign-off sits on the right half so when vertical space is tight on 1-page docs it shares the band beside Bank Details.

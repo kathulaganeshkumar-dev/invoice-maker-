@@ -1,6 +1,6 @@
 // src/renderer/App.tsx - Main Application Shell & View Routing
 import React, { useState, useEffect } from 'react';
-import { Company, Branch } from '../shared/types';
+import { Company, Branch, Invoice } from '../shared/types';
 import { api, initDeviceIdentity, getBaseUrl } from './services/api';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
@@ -32,6 +32,7 @@ export const App: React.FC = () => {
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState<boolean>(false);
   const [isConfigModalOpen, setIsConfigModalOpen] = useState<boolean>(false);
   const [isQuickInvoiceOpen, setIsQuickInvoiceOpen] = useState<boolean>(false);
+  const [pendingEditInvoice, setPendingEditInvoice] = useState<Invoice | null>(null);
   const [isQuickQuotationOpen, setIsQuickQuotationOpen] = useState<boolean>(false);
   const [isQuickCustomerOpen, setIsQuickCustomerOpen] = useState<boolean>(false);
   const [allowedMenus, setAllowedMenus] = useState<string[] | null>(null);
@@ -535,7 +536,14 @@ export const App: React.FC = () => {
                 <ActivityView key={`activity-${activeCompany.id}`} companyId={activeCompany.id} />
               )}
               {activeTab === 'invoices' && (
-                <InvoicesView key={`invoices-sales-${activeCompany.id}`} companyId={activeCompany.id} mode="sales" isOwnerOrHost={isOwnerOrHost} />
+                <InvoicesView
+                  key={`invoices-sales-${activeCompany.id}`}
+                  companyId={activeCompany.id}
+                  mode="sales"
+                  initialEditInvoice={pendingEditInvoice}
+                  onClearInitialEditInvoice={() => setPendingEditInvoice(null)}
+                  isOwnerOrHost={isOwnerOrHost}
+                />
               )}
               {activeTab === 'invoices_other' && (
                 <InvoicesView key={`invoices-other-${activeCompany.id}`} companyId={activeCompany.id} mode="other" isOwnerOrHost={isOwnerOrHost} />
@@ -544,7 +552,10 @@ export const App: React.FC = () => {
                 <QuotationsView
                   key={`quotations-${activeCompany.id}`}
                   companyId={activeCompany.id}
-                  onNavigateToInvoice={() => setActiveTab('invoices')}
+                  onNavigateToInvoice={(convertedInv) => {
+                    setPendingEditInvoice(convertedInv || null);
+                    setActiveTab('invoices');
+                  }}
                   isOwnerOrHost={isOwnerOrHost}
                 />
               )}

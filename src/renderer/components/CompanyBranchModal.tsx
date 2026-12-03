@@ -1,6 +1,6 @@
 // src/renderer/components/CompanyBranchModal.tsx - Modern Company & Branch Selector
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Company, Branch, LetterheadTemplate } from '../../shared/types';
+import { Company, Branch, LetterheadTemplate, CustomerBankAccount } from '../../shared/types';
 import { INDIAN_STATES } from '../../shared/constants';
 import { api } from '../services/api';
 import { SearchableSelect } from './SearchableSelect';
@@ -345,6 +345,36 @@ export const CompanyBranchModal: React.FC<Props> = ({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleAddCompanyBankAccount = () => {
+    setEditingCompany((prev) => ({
+      ...prev,
+      additional_bank_accounts: [
+        ...(prev.additional_bank_accounts || []),
+        { bank_name: '', bank_account_no: '', bank_ifsc: '', bank_branch: '' },
+      ],
+    }));
+  };
+
+  const handleUpdateCompanyBankAccount = (
+    idx: number,
+    field: keyof CustomerBankAccount,
+    value: string
+  ) => {
+    setEditingCompany((prev) => ({
+      ...prev,
+      additional_bank_accounts: (prev.additional_bank_accounts || []).map((b, i) =>
+        i === idx ? { ...b, [field]: value } : b
+      ),
+    }));
+  };
+
+  const handleRemoveCompanyBankAccount = (idx: number) => {
+    setEditingCompany((prev) => ({
+      ...prev,
+      additional_bank_accounts: (prev.additional_bank_accounts || []).filter((_, i) => i !== idx),
+    }));
   };
 
   const handleSaveCompany = async () => {
@@ -1138,6 +1168,19 @@ export const CompanyBranchModal: React.FC<Props> = ({
                     className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                   />
                 </div>
+                <div className="col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <span className="text-xs font-bold text-black dark:text-slate-200">
+                    Bank Details
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleAddCompanyBankAccount}
+                    className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-black dark:text-slate-200 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Another Bank</span>
+                  </button>
+                </div>
                 <div>
                   <label className="block text-xs font-semibold text-black dark:text-slate-300 mb-1">Bank Name</label>
                   <input
@@ -1178,6 +1221,71 @@ export const CompanyBranchModal: React.FC<Props> = ({
                     className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                   />
                 </div>
+
+                {/* Additional Bank Accounts (Unlimited) */}
+                {(editingCompany.additional_bank_accounts || []).map((bank, idx) => (
+                  <div
+                    key={idx}
+                    className="col-span-2 p-3.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/40 space-y-3"
+                  >
+                    <div className="flex items-center justify-between border-b border-slate-200/70 dark:border-slate-700 pb-1.5">
+                      <span className="text-[11px] font-bold text-black dark:text-slate-200 uppercase tracking-wide">
+                        Additional Bank Account #{idx + 2}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCompanyBankAccount(idx)}
+                        className="inline-flex items-center space-x-1 text-[11px] font-semibold text-black dark:text-slate-300 px-1.5 py-0.5 rounded hover:bg-slate-200/70 dark:hover:bg-rose-900/30 transition-colors cursor-pointer"
+                        title="Remove this bank account"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-black dark:text-slate-300 mb-1">Bank Name</label>
+                        <input
+                          type="text"
+                          value={bank.bank_name || ''}
+                          onChange={(e) => handleUpdateCompanyBankAccount(idx, 'bank_name', e.target.value)}
+                          placeholder="Enter Bank Name"
+                          className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-black dark:text-slate-300 mb-1">Bank Account Number</label>
+                        <input
+                          type="text"
+                          value={bank.bank_account_no || ''}
+                          onChange={(e) => handleUpdateCompanyBankAccount(idx, 'bank_account_no', e.target.value)}
+                          placeholder="Account Number"
+                          className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-black dark:text-slate-300 mb-1">IFSC Code</label>
+                        <input
+                          type="text"
+                          value={bank.bank_ifsc || ''}
+                          onChange={(e) => handleUpdateCompanyBankAccount(idx, 'bank_ifsc', e.target.value.toUpperCase())}
+                          placeholder="Enter IFSC Code"
+                          className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 font-mono uppercase outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-black dark:text-slate-300 mb-1">Branch Details</label>
+                        <input
+                          type="text"
+                          value={bank.bank_branch || ''}
+                          onChange={(e) => handleUpdateCompanyBankAccount(idx, 'bank_branch', e.target.value)}
+                          placeholder="e.g. Main Branch, MG Road"
+                          className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-500 bg-white dark:bg-slate-700 text-black dark:text-slate-100"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
 
                 {/* Default Print Formats & Letterhead */}
                 <div className="col-span-2 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">

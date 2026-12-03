@@ -375,6 +375,11 @@ export const api = {
   getCompanySettings: (companyId: string) => request<CompanySettings>(`/companies/${companyId}/settings`),
   updateCompanySettings: (companyId: string, data: Partial<CompanySettings>) =>
     request<CompanySettings>(`/companies/${companyId}/settings`, { method: 'PUT', body: JSON.stringify(data) }),
+  getTermsPoints: (companyId: string) => request<any[]>(`/companies/${companyId}/terms-points`),
+  createTermsPoint: (companyId: string, text: string, doc_type = 'ALL') =>
+    request<any>(`/companies/${companyId}/terms-points`, { method: 'POST', body: JSON.stringify({ text, doc_type }) }),
+  deleteTermsPoint: (companyId: string, pointId: string) =>
+    request<{ success: boolean }>(`/companies/${companyId}/terms-points/${pointId}`, { method: 'DELETE' }),
 
   // Customers & Suppliers
   getCustomers: (companyId: string, search?: string) =>

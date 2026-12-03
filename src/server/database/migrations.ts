@@ -831,6 +831,44 @@ export async function runMigrations(db: Knex): Promise<void> {
     }
   }
 
+  const companyHasAdditionalBanks = await db.schema.hasColumn('companies', 'additional_bank_accounts');
+  if (!companyHasAdditionalBanks) {
+    await db.schema.alterTable('companies', (table) => {
+      table.text('additional_bank_accounts').nullable();
+    });
+  }
+
+  const docBankCols = ['bank_name', 'bank_account_no', 'bank_ifsc', 'bank_branch'];
+  for (const tbl of ['invoices', 'quotations']) {
+    for (const col of docBankCols) {
+      const exists = await db.schema.hasColumn(tbl, col);
+      if (!exists) {
+        await db.schema.alterTable(tbl, (table) => {
+          table.string(col).nullable();
+        });
+      }
+    }
+  }
+
+  const quoteItemHasTaxInc = await db.schema.hasColumn('quotation_items', 'is_tax_inclusive');
+  if (!quoteItemHasTaxInc) {
+    await db.schema.alterTable('quotation_items', (table) => {
+      table.boolean('is_tax_inclusive').defaultTo(false);
+    });
+  }
+
+  if (!(await db.schema.hasTable('company_terms_points'))) {
+    await db.schema.createTable('company_terms_points', (table) => {
+      table.string('id').primary();
+      table.string('company_id').notNullable().references('id').inTable('companies').onDelete('CASCADE');
+      table.string('doc_type').defaultTo('ALL');
+      table.text('text').notNullable();
+      table.integer('sort_order').defaultTo(0);
+      table.string('created_at').notNullable();
+      table.index(['company_id']);
+    });
+  }
+
   const branchExtraCols = [
     'tan',
     'cin',

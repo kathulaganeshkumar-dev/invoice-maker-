@@ -1,13 +1,15 @@
 // src/renderer/views/QuotationsView.tsx - Quotations Management, Template Selection & 1-Click Conversion
 import React, { useState, useEffect, useMemo } from 'react';
 import Decimal from 'decimal.js';
-import { Quotation, Customer, Product, LetterheadTemplate, Company } from '../../shared/types';
+import { Quotation, Invoice, Customer, Product, LetterheadTemplate, Company, CustomerBankAccount } from '../../shared/types';
+import { getCompanyBankOptions, findMatchingBankIndex, resolveSelectedBankFields } from '../utils/bankUtils';
 import { api } from '../services/api';
 import { formatIndianCurrency, calculateLineItem, calculateDocumentTotals } from '../../server/finance/decimalCalc';
 import { GST_RATES } from '../../shared/constants';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ModalPortal } from '../components/ModalPortal';
 import { QuickAddCustomerModal } from '../components/QuickAddCustomerModal';
+import { TermsSelectorBox } from '../components/TermsSelectorBox';
 import { DateInput, isoToDisplayDate } from '../components/DateInput';
 import {
   FileSpreadsheet,
@@ -35,7 +37,7 @@ import {
 
 interface Props {
   companyId: string;
-  onNavigateToInvoice?: () => void;
+  onNavigateToInvoice?: (invoice?: Invoice) => void;
   modalOnly?: boolean;
   onCloseModal?: () => void;
   onQuotationCreated?: (quotation: Quotation) => void;
@@ -91,6 +93,8 @@ export const QuotationsView: React.FC<Props> = ({
   const [topMarginMm, setTopMarginMm] = useState<number>(55);
   const [bottomMarginMm, setBottomMarginMm] = useState<number>(32);
   const [companyDefaultTerms, setCompanyDefaultTerms] = useState<string>(DEFAULT_VARUN_TERMS);
+  const [companyBankOptions, setCompanyBankOptions] = useState<CustomerBankAccount[]>([]);
+  const [selectedBankIdx, setSelectedBankIdx] = useState<string>('');
   const [companyInfo, setCompanyInfo] = useState<Company | null>(null);
   const [termsAndConditions, setTermsAndConditions] = useState<string>(DEFAULT_VARUN_TERMS);
   const [customRoundOff, setCustomRoundOff] = useState<string>('0.00');
@@ -315,6 +319,7 @@ export const QuotationsView: React.FC<Props> = ({
         setActiveLetterheadId(comp.default_letterhead_id);
       }
       setCompanyInfo(comp);
+      setCompanyBankOptions(getCompanyBankOptions(comp));
       const loadedTerms =
         (comp?.default_quotation_terms && comp.default_quotation_terms.trim()) ||
         DEFAULT_VARUN_TERMS;
@@ -426,6 +431,7 @@ export const QuotationsView: React.FC<Props> = ({
       min_selling_price: prod.min_selling_price || null,
       max_selling_price: prod.max_selling_price || null,
       gst_rate: prod.gst_rate,
+      is_tax_inclusive: Boolean(prod.is_tax_inclusive),
       unit: prod.unit,
       is_custom: false,
     };
@@ -448,7 +454,7 @@ export const QuotationsView: React.FC<Props> = ({
         selling_price: String(row.rate || '0.00'),
         purchase_price: '0.00',
         gst_rate: String(row.gst_rate || '18.00'),
-        is_tax_inclusive: false,
+        is_tax_inclusive: Boolean(row.is_tax_inclusive),
         current_stock: '0.00',
         is_active: true,
       });
@@ -494,6 +500,7 @@ export const QuotationsView: React.FC<Props> = ({
       setTermsAndConditions(target.terms_and_conditions || companyDefaultTerms);
       setCustomRoundOff(target.round_off ? String(target.round_off) : '0.00');
       setNotes(target.notes || '');
+      setSelectedBankIdx(findMatchingBankIndex(companyBankOptions, target));
 
       if (target.items && target.items.length > 0) {
         setItems(
@@ -506,6 +513,7 @@ export const QuotationsView: React.FC<Props> = ({
             units: it.units || String(it.quantity || '01').padStart(2, '0'),
             rate: String(it.rate || it.unit_price || '0.00'),
             gst_rate: String(it.gst_rate || '18.00'),
+            is_tax_inclusive: Boolean(it.is_tax_inclusive),
             unit: it.unit || 'NOS',
           }))
         );
@@ -548,6 +556,7 @@ export const QuotationsView: React.FC<Props> = ({
           rate: it.rate || '0.00',
           base_rate: it.rate || '0.00',
           gst_rate: it.gst_rate || '18.00',
+          is_tax_inclusive: Boolean(it.is_tax_inclusive),
           unit: it.unit || 'NOS',
         };
       });
@@ -596,6 +605,7 @@ export const QuotationsView: React.FC<Props> = ({
           created_by_device_name: creatorName.trim() || undefined,
           top_margin_mm: topMarginMm,
           bottom_margin_mm: bottomMarginMm,
+          ...resolveSelectedBankFields(companyBankOptions, selectedBankIdx),
           terms_and_conditions: termsAndConditions,
           round_off: customRoundOff && customRoundOff.trim() !== '' ? customRoundOff.trim() : '0.00',
           items: finalItems,
@@ -653,6 +663,7 @@ export const QuotationsView: React.FC<Props> = ({
         created_by_device_name: creatorName.trim() || undefined,
         top_margin_mm: topMarginMm,
         bottom_margin_mm: bottomMarginMm,
+        ...resolveSelectedBankFields(companyBankOptions, selectedBankIdx),
         terms_and_conditions: termsAndConditions,
         round_off: customRoundOff && customRoundOff.trim() !== '' ? customRoundOff.trim() : '0.00',
         items: finalItems,
@@ -703,11 +714,10 @@ export const QuotationsView: React.FC<Props> = ({
       return;
     }
     try {
-      await api.convertQuotationToInvoice(companyId, quotationId);
+      const convertedInvoice = await api.convertQuotationToInvoice(companyId, quotationId);
       await loadQuotations();
       if (viewingQuotation?.id === quotationId) setViewingQuotation(null);
-      alert('Quotation converted to draft invoice successfully!');
-      if (onNavigateToInvoice) onNavigateToInvoice();
+      if (onNavigateToInvoice) onNavigateToInvoice(convertedInvoice);
     } catch (err: any) {
       alert(err.message || 'Error converting quotation');
     }
@@ -821,6 +831,7 @@ export const QuotationsView: React.FC<Props> = ({
     setCustomRoundOff('0.00');
     setAutoSaveNewItems(true);
     setEditingQuotation(null);
+    setSelectedBankIdx('');
   };
 
   const previewCalculatedLines = useMemo(() => {
@@ -830,7 +841,7 @@ export const QuotationsView: React.FC<Props> = ({
         quantity: qty || '0',
         rate: it.rate || '0.00',
         gstRate: it.gst_rate || '18.00',
-        isTaxInclusive: false,
+        isTaxInclusive: Boolean(it.is_tax_inclusive),
         isInterState: false,
       });
     });
@@ -1781,39 +1792,25 @@ export const QuotationsView: React.FC<Props> = ({
                   />
                 </div>
 
-                {/* Created By (Staff / Owner) */}
+                {/* Bank Account (Print / PDF) */}
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
                     <label className="font-semibold text-black dark:text-slate-300">
-                      <span>Created By (Staff / Owner)</span>
-                      {!isOwnerOrHost && (
-                        <span className="text-[10px] text-black font-normal ml-1">
-                          (Locked to your profile)
-                        </span>
-                      )}
+                      <span>Select Bank Account</span>
                     </label>
                   </div>
-                  <input
-                    type="text"
-                    list={isOwnerOrHost ? 'staff-creators-list' : undefined}
-                    value={creatorName}
-                    readOnly={!isOwnerOrHost}
-                    disabled={!isOwnerOrHost}
-                    onChange={(e) => isOwnerOrHost && setCreatorName(e.target.value)}
-                    placeholder="e.g. Veer, Sandhya, Admin / Owner"
-                    className={`w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs font-semibold outline-none ${
-                      isOwnerOrHost
-                        ? 'bg-white dark:bg-slate-700 font-semibold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-black dark:text-white'
-                        : 'bg-slate-100 dark:bg-slate-800 text-black dark:text-slate-400 cursor-not-allowed'
-                    }`}
-                  />
-                  {isOwnerOrHost && (
-                    <datalist id="staff-creators-list">
-                      {availableStaffNames.map((name) => (
-                        <option key={name} value={name} />
-                      ))}
-                    </datalist>
-                  )}
+                  <select
+                    value={selectedBankIdx}
+                    onChange={(e) => setSelectedBankIdx(e.target.value)}
+                    className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-medium"
+                  >
+                    <option value="">Company / Branch Default</option>
+                    {companyBankOptions.map((b, idx) => (
+                      <option key={idx} value={String(idx)}>
+                        {b.bank_name || `Bank #${idx + 1}`} — A/c: {b.bank_account_no || '-'}{b.bank_ifsc ? ` (${b.bank_ifsc})` : ''}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -1828,6 +1825,7 @@ export const QuotationsView: React.FC<Props> = ({
                       <th className="p-2 w-28 text-right">Base rate (₹)</th>
                       <th className="p-2 w-28 text-right">Taxable (₹)</th>
                       <th className="p-2 w-20 text-center">GST %</th>
+                      <th className="p-2 w-16 text-center">Incl. GST</th>
                       <th className="p-2 w-24 text-right">GST (₹)</th>
                       <th className="p-2 w-28 text-right">Total (₹)</th>
                       <th className="p-2 w-12 text-center">Action</th>
@@ -2006,6 +2004,19 @@ export const QuotationsView: React.FC<Props> = ({
                               ))}
                             </select>
                           </td>
+                          <td className="p-2 text-center align-top pt-3">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(item.is_tax_inclusive)}
+                              onChange={(e) => {
+                                const copy = [...items];
+                                copy[idx].is_tax_inclusive = e.target.checked;
+                                setItems(copy);
+                              }}
+                              title="Base rate already includes GST"
+                              className="w-4 h-4 text-black rounded border-slate-300 cursor-pointer"
+                            />
+                          </td>
                           <td className="p-2 text-right font-mono text-xs text-black dark:text-slate-300 align-top pt-3">
                             {formatIndianCurrency(lineCalc.totalTax)}
                           </td>
@@ -2121,29 +2132,15 @@ export const QuotationsView: React.FC<Props> = ({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block font-semibold text-black dark:text-slate-300">
-                      Terms &amp; Conditions
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_TERMS)}
-                      className="text-[11px] text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
-                      title="Reset terms to Settings defaults"
-                    >
-                      Reset to Settings Default
-                    </button>
-                  </div>
-                  <textarea
-                    rows={8}
+                  <TermsSelectorBox
+                    companyId={companyId}
+                    docType="QUOTATION"
+                    label="Terms & Conditions"
                     value={termsAndConditions}
-                    onChange={(e) => setTermsAndConditions(e.target.value)}
+                    onChange={setTermsAndConditions}
+                    onResetDefault={() => setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_TERMS)}
                     placeholder="Enter quotation terms and conditions..."
-                    className="w-full border border-slate-300 dark:border-slate-600 rounded p-2 text-xs font-mono leading-relaxed bg-white dark:bg-slate-800 text-black dark:text-slate-100"
                   />
-                  <p className="text-[10px] text-black mt-1">
-                    Pre-filled from Settings. You can edit, add, or delete points for this quotation. All points print on the quotation.
-                  </p>
                 </div>
               </div>
 

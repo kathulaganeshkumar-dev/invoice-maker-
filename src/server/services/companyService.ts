@@ -3,7 +3,7 @@ import { Knex } from 'knex';
 import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs';
 import path from 'path';
-import { Company, Branch, CompanySettings } from '../../shared/types';
+import { Company, Branch, CompanySettings, CustomerBankAccount } from '../../shared/types';
 import { STANDARD_UNITS } from '../../shared/constants';
 import { getDefaultDataDir } from '../database/connection';
 import { validateSafeLocalSaveDir } from './pathSecurity';
@@ -26,39 +26,59 @@ export const DEFAULT_VARUN_QUOTATION_TERMS = `Terms &Conditions: No warranty for
 export class CompanyService {
   constructor(private db: Knex) {}
 
+  private hydrateCompany(row: any): Company {
+    let additionalBanks: CustomerBankAccount[] = [];
+    if (Array.isArray(row.additional_bank_accounts)) {
+      additionalBanks = row.additional_bank_accounts;
+    } else if (typeof row.additional_bank_accounts === 'string' && row.additional_bank_accounts.trim()) {
+      try {
+        const parsed = JSON.parse(row.additional_bank_accounts);
+        if (Array.isArray(parsed)) additionalBanks = parsed;
+      } catch {
+        additionalBanks = [];
+      }
+    }
+    return {
+      ...row,
+      additional_bank_accounts: additionalBanks,
+      default_invoice_terms:
+        row.default_invoice_terms && row.default_invoice_terms.trim()
+          ? row.default_invoice_terms
+          : DEFAULT_VARUN_INVOICE_TERMS,
+      default_quotation_terms:
+        row.default_quotation_terms && row.default_quotation_terms.trim()
+          ? row.default_quotation_terms
+          : DEFAULT_VARUN_QUOTATION_TERMS,
+    };
+  }
+
+  private serializeAdditionalBanks(banks?: CustomerBankAccount[] | string): string | null {
+    if (!banks) return null;
+    if (typeof banks === 'string') return banks;
+    const cleaned = banks
+      .map((b) => ({
+        bank_name: b.bank_name?.trim() || '',
+        bank_account_no: b.bank_account_no?.trim() || '',
+        bank_ifsc: b.bank_ifsc?.trim().toUpperCase() || '',
+        bank_branch: b.bank_branch?.trim() || '',
+      }))
+      .filter((b) => b.bank_name || b.bank_account_no || b.bank_ifsc || b.bank_branch);
+    return cleaned.length > 0 ? JSON.stringify(cleaned) : null;
+  }
+
   async getAllCompanies(includeArchived = false): Promise<Company[]> {
     let query = this.db('companies').select('*').orderBy('name', 'asc');
     if (!includeArchived) {
       query = query.where({ is_archived: false });
     }
     const comps = await query;
-    return comps.map((c) => ({
-      ...c,
-      default_invoice_terms:
-        c.default_invoice_terms && c.default_invoice_terms.trim()
-          ? c.default_invoice_terms
-          : DEFAULT_VARUN_INVOICE_TERMS,
-      default_quotation_terms:
-        c.default_quotation_terms && c.default_quotation_terms.trim()
-          ? c.default_quotation_terms
-          : DEFAULT_VARUN_QUOTATION_TERMS,
-    }));
+    return comps.map((c) => this.hydrateCompany(c));
   }
 
   async getCompanyById(companyId: string): Promise<Company | null> {
     const comp = await this.db('companies').where({ id: companyId }).first();
     if (!comp) return null;
-    return {
-      ...comp,
-      default_invoice_terms:
-        comp.default_invoice_terms && comp.default_invoice_terms.trim()
-          ? comp.default_invoice_terms
-          : DEFAULT_VARUN_INVOICE_TERMS,
-      default_quotation_terms:
-        comp.default_quotation_terms && comp.default_quotation_terms.trim()
-          ? comp.default_quotation_terms
-          : DEFAULT_VARUN_QUOTATION_TERMS,
-    };
+    return this.hydrateCompany(comp);
   }
 
   async createCompany(data: Partial<Company>): Promise<Company> {
@@ -67,7 +87,8 @@ export class CompanyService {
       const branchId = uuidv4();
       const now = new Date().toISOString();
 
-      const newCompany: Company = {
+      const serializedBanks = this.serializeAdditionalBanks(data.additional_bank_accounts);
+      const newCompanyRow = {
         id: companyId,
         name: data.name || 'New Company',
         legal_name: data.legal_name || data.name || 'New Company',
@@ -91,6 +112,7 @@ export class CompanyService {
         bank_account_no: data.bank_account_no || undefined,
         bank_ifsc: data.bank_ifsc || undefined,
         bank_branch: data.bank_branch || undefined,
+        additional_bank_accounts: serializedBanks,
         upi_id: data.upi_id || undefined,
         default_invoice_terms: (data.default_invoice_terms && data.default_invoice_terms.trim()) || DEFAULT_VARUN_INVOICE_TERMS,
         default_quotation_terms: (data.default_quotation_terms && data.default_quotation_terms.trim()) || DEFAULT_VARUN_QUOTATION_TERMS,
@@ -103,11 +125,12 @@ export class CompanyService {
         updated_at: now,
       };
 
-      if (newCompany.is_default) {
+      if (newCompanyRow.is_default) {
         await trx('companies').update({ is_default: false });
       }
 
-      await trx('companies').insert(newCompany);
+      await trx('companies').insert(newCompanyRow);
+      const newCompany = this.hydrateCompany(newCompanyRow);
 
       // Create primary default branch
       const newBranch: Branch = {
@@ -249,6 +272,7 @@ export class CompanyService {
       'bank_account_no',
       'bank_ifsc',
       'bank_branch',
+      'additional_bank_accounts',
       'upi_id',
       'default_invoice_terms',
       'default_quotation_terms',
@@ -262,6 +286,9 @@ export class CompanyService {
       if (allowed.has(k)) {
         updateData[k] = v;
       }
+    }
+    if (updateData.additional_bank_accounts !== undefined) {
+      updateData.additional_bank_accounts = this.serializeAdditionalBanks(updateData.additional_bank_accounts);
     }
 
     if (updateData.is_default) {
@@ -474,6 +501,9 @@ export class CompanyService {
         updateData[k] = v;
       }
     }
+    if (updateData.additional_bank_accounts !== undefined) {
+      updateData.additional_bank_accounts = this.serializeAdditionalBanks(updateData.additional_bank_accounts);
+    }
 
     if (updateData.is_default) {
       await this.db('branches').where({ company_id: companyId }).update({ is_default: false });
@@ -567,5 +597,67 @@ export class CompanyService {
 
     await this.db('company_settings').where({ company_id: companyId }).update(updateData);
     return this.getCompanySettings(companyId);
+  }
+
+  async getTermsPoints(companyId: string): Promise<any[]> {
+    const rows = await this.db('company_terms_points')
+      .where({ company_id: companyId })
+      .orderBy('sort_order', 'asc')
+      .orderBy('created_at', 'asc');
+    if (rows.length > 0) return rows;
+
+    // Seed initial reusable points from default invoice & quotation terms
+    const starterPoints = [
+      { doc_type: 'INVOICE', text: 'Goods once sold will not be taken back.' },
+      { doc_type: 'INVOICE', text: 'Warranty as per OEM Terms & Conditions.' },
+      { doc_type: 'INVOICE', text: 'Standard warranty 11 months from the date of invoice.' },
+      { doc_type: 'INVOICE', text: "Warranty provided by Manufacturer's Authorized Service." },
+      { doc_type: 'INVOICE', text: 'Payments should be sent through A/C payee only.' },
+      { doc_type: 'INVOICE', text: 'Payments should be made within 14 days otherwise interest will be charged @24% P.A.' },
+      { doc_type: 'QUOTATION', text: 'No warranty for burn / Physical Damage.' },
+      { doc_type: 'QUOTATION', text: 'Taxes: Inclusive of GST.' },
+      { doc_type: 'QUOTATION', text: 'Payment: 100% Advance along with PO.' },
+      { doc_type: 'QUOTATION', text: 'Validity: 7 Days.' },
+      { doc_type: 'QUOTATION', text: 'Delivery: 1 week from the date of PO.' },
+      { doc_type: 'QUOTATION', text: 'Installation and transport included.' },
+    ];
+    const now = new Date().toISOString();
+    const inserted = starterPoints.map((pt, idx) => ({
+      id: uuidv4(),
+      company_id: companyId,
+      doc_type: pt.doc_type,
+      text: pt.text,
+      sort_order: idx,
+      created_at: now,
+    }));
+    await this.db('company_terms_points').insert(inserted);
+    return inserted;
+  }
+
+  async createTermsPoint(companyId: string, text: string, docType = 'ALL'): Promise<any> {
+    const cleanText = String(text || '').trim().replace(/^\d+[\.\)]\s*/, '');
+    if (!cleanText) throw new Error('Term text is required');
+    const existing = await this.db('company_terms_points')
+      .where({ company_id: companyId })
+      .whereRaw('LOWER(text) = ?', [cleanText.toLowerCase()])
+      .first();
+    if (existing) return existing;
+
+    const countRow = await this.db('company_terms_points').where({ company_id: companyId }).count('id as cnt').first();
+    const sortOrder = Number((countRow as any)?.cnt || 0);
+    const row = {
+      id: uuidv4(),
+      company_id: companyId,
+      doc_type: docType || 'ALL',
+      text: cleanText,
+      sort_order: sortOrder,
+      created_at: new Date().toISOString(),
+    };
+    await this.db('company_terms_points').insert(row);
+    return row;
+  }
+
+  async deleteTermsPoint(companyId: string, pointId: string): Promise<void> {
+    await this.db('company_terms_points').where({ id: pointId, company_id: companyId }).del();
   }
 }

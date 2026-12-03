@@ -71,6 +71,7 @@ export interface Company {
   bank_account_no?: string;
   bank_ifsc?: string;
   bank_branch?: string;
+  additional_bank_accounts?: CustomerBankAccount[];
   upi_id?: string;
   default_invoice_terms?: string;
   default_quotation_terms?: string;
@@ -78,6 +79,15 @@ export interface Company {
   is_archived: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface TermsPoint {
+  id: string;
+  company_id: string;
+  doc_type: string;
+  text: string;
+  sort_order: number;
+  created_at: string;
 }
 
 export interface Branch {
@@ -406,6 +416,10 @@ export interface Invoice {
   right_margin_mm?: number;
   print_letterhead_overlay?: boolean;
   sign_off_company?: string;
+  bank_name?: string;
+  bank_account_no?: string;
+  bank_ifsc?: string;
+  bank_branch?: string;
   created_by_device_id?: string;
   created_by_device_name?: string;
   created_at: string;
@@ -428,6 +442,7 @@ export interface QuotationItem {
   base_rate?: string;
   discount_percentage: string;
   discount_amount: string;
+  is_tax_inclusive?: boolean;
   taxable_value: string;
   taxable_amount?: string;
   gst_rate: string;
@@ -497,6 +512,10 @@ export interface Quotation {
   opening_text?: string; // default "With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following."
   closing_text?: string; // default "Thanking you and assuring of our best services and attention at all times."
   sign_off_company?: string;
+  bank_name?: string;
+  bank_account_no?: string;
+  bank_ifsc?: string;
+  bank_branch?: string;
   notes?: string;
   terms_conditions?: string;
   terms_and_conditions?: string;
