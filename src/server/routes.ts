@@ -328,9 +328,9 @@ export function createApiRouter(db: Knex): Router {
         } catch {}
       }
 
-      // Also clean up uploaded letterheads, icons, and temporary backups
+      // Clean up uploaded letterheads and icons (preserve backups so user can restore after wipe)
       const dataDir = getDefaultDataDir();
-      for (const sub of ['backups', 'letterheads', 'icons']) {
+      for (const sub of ['letterheads', 'icons']) {
         const subDir = path.join(dataDir, sub);
         if (fs.existsSync(subDir)) {
           try {
@@ -1073,6 +1073,19 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId } = getParams(req);
       const customer = await masterDataService.createCustomer(companyId, req.body);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'CUSTOMER',
+        entityId: customer.id,
+        action: 'CREATE',
+        details: `Created customer "${customer.name}"`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'CUSTOMERS',
+        partyName: customer.name,
+      });
       broadcastDataChange('customers', 'create', customer);
       res.status(201).json(customer);
     } catch (err: any) {
@@ -1084,6 +1097,19 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId, customerId } = getParams(req);
       const customer = await masterDataService.updateCustomer(companyId, customerId, req.body);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'CUSTOMER',
+        entityId: customer.id,
+        action: 'UPDATE',
+        details: `Updated customer "${customer.name}"`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'CUSTOMERS',
+        partyName: customer.name,
+      });
       broadcastDataChange('customers', 'update', customer);
       res.json(customer);
     } catch (err: any) {
@@ -1095,6 +1121,18 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId, customerId } = getParams(req);
       await masterDataService.archiveCustomer(companyId, customerId);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'CUSTOMER',
+        entityId: customerId,
+        action: 'DELETE',
+        details: `Archived customer ${customerId}`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'CUSTOMERS',
+      });
       broadcastDataChange('customers', 'delete', { id: customerId });
       res.json({ success: true });
     } catch (err: any) {
@@ -1118,6 +1156,19 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId } = getParams(req);
       const supplier = await masterDataService.createSupplier(companyId, req.body);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'SUPPLIER',
+        entityId: supplier.id,
+        action: 'CREATE',
+        details: `Created supplier "${supplier.name}"`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'SUPPLIERS',
+        partyName: supplier.name,
+      });
       broadcastDataChange('suppliers', 'create', supplier);
       res.status(201).json(supplier);
     } catch (err: any) {
@@ -1129,6 +1180,19 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId, supplierId } = getParams(req);
       const supplier = await masterDataService.updateSupplier(companyId, supplierId, req.body);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'SUPPLIER',
+        entityId: supplier.id,
+        action: 'UPDATE',
+        details: `Updated supplier "${supplier.name}"`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'SUPPLIERS',
+        partyName: supplier.name,
+      });
       broadcastDataChange('suppliers', 'update', supplier);
       res.json(supplier);
     } catch (err: any) {
@@ -1140,6 +1204,18 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId, supplierId } = getParams(req);
       await masterDataService.archiveSupplier(companyId, supplierId);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'SUPPLIER',
+        entityId: supplierId,
+        action: 'DELETE',
+        details: `Archived supplier ${supplierId}`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'SUPPLIERS',
+      });
       broadcastDataChange('suppliers', 'delete', { id: supplierId });
       res.json({ success: true });
     } catch (err: any) {
@@ -1166,6 +1242,19 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId } = getParams(req);
       const product = await masterDataService.createProduct(companyId, req.body);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'PRODUCT',
+        entityId: product.id,
+        action: 'CREATE',
+        details: `Created product "${product.name}"`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'PRODUCTS',
+        amount: product.selling_price,
+      });
       broadcastDataChange('products', 'create', product);
       res.status(201).json(product);
     } catch (err: any) {
@@ -1177,6 +1266,19 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId, productId } = getParams(req);
       const product = await masterDataService.updateProduct(companyId, productId, req.body);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'PRODUCT',
+        entityId: product.id,
+        action: 'UPDATE',
+        details: `Updated product "${product.name}"`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'PRODUCTS',
+        amount: product.selling_price,
+      });
       broadcastDataChange('products', 'update', product);
       res.json(product);
     } catch (err: any) {
@@ -1188,6 +1290,18 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId, productId } = getParams(req);
       await masterDataService.archiveProduct(companyId, productId);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'PRODUCT',
+        entityId: productId,
+        action: 'DELETE',
+        details: `Archived product ${productId}`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'PRODUCTS',
+      });
       broadcastDataChange('products', 'delete', { id: productId });
       res.json({ success: true });
     } catch (err: any) {
@@ -1588,6 +1702,21 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId, invoiceId } = getParams(req);
       const invoice = await invoiceService.finalizeInvoice(companyId, invoiceId);
+      const meta = getRequestDeviceMeta(req);
+      await activityService.recordActivity({
+        companyId,
+        entityType: 'INVOICE',
+        entityId: invoice.id,
+        action: 'FINALIZE',
+        details: `Finalized invoice ${invoice.invoice_number} for customer ${invoice.customer_name || ''} (Total: ₹ ${invoice.grand_total})`,
+        staffName: meta.staffName || meta.deviceName,
+        deviceName: meta.deviceName,
+        deviceId: meta.deviceId,
+        module: 'INVOICE',
+        documentNumber: invoice.invoice_number,
+        partyName: invoice.customer_name,
+        amount: invoice.grand_total,
+      });
       documentArchiveService.archiveInvoice(companyId, invoice.id).catch(() => {});
       broadcastDataChange('invoices', 'finalize', invoice);
       res.json(invoice);

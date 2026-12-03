@@ -78,10 +78,15 @@ export async function initDeviceIdentity(): Promise<{ deviceId: string; deviceNa
   try {
     const electronAPI = (window as any)?.electronAPI;
     let config: any = null;
+    const isLocalBrowser =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === '127.0.0.1' ||
+        window.location.hostname === 'localhost' ||
+        window.location.protocol === 'file:');
     if (electronAPI?.getLanConfig) {
       const info = await electronAPI.getLanConfig();
       config = info?.config;
-    } else {
+    } else if (isLocalBrowser) {
       try {
         const res = await request<{ config: any }>('/system/lan-config');
         config = res?.config;

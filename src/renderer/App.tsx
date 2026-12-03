@@ -123,6 +123,7 @@ export const App: React.FC = () => {
         // Case 1: Staff PC had NO active company (e.g. host created first company)
         if (!current && freshCompanies.length > 0) {
           const target = freshCompanies.find((c) => c.is_default) || freshCompanies[0];
+          setHasEnteredCompany(true);
           setIsCompanyModalOpen(false);
           api
             .getBranches(target.id)
@@ -150,8 +151,17 @@ export const App: React.FC = () => {
               return updated;
             }
           } else if (freshCompanies.length > 0) {
-            // Current company was deleted, switch to first available
+            // Current company was deleted or switched server, switch to first available and load its branch
             const fallback = freshCompanies.find((c) => c.is_default) || freshCompanies[0];
+            setHasEnteredCompany(true);
+            setIsCompanyModalOpen(false);
+            api
+              .getBranches(fallback.id)
+              .then((branches) => {
+                const b = branches.find((item) => item.is_default) || branches[0] || null;
+                setActiveBranch(b);
+              })
+              .catch(() => {});
             return fallback;
           }
         }
@@ -217,6 +227,19 @@ export const App: React.FC = () => {
       checkSystemStatus();
     }, 30000);
 
+    // Fast auto-reconnect every 3 seconds if Staff/Remote PC is still waiting for Host/Tailscale
+    const fastConnectTimer = setInterval(() => {
+      if (localStorage.getItem('eim_lan_host_ip')) {
+        setActiveCompany((current) => {
+          if (!current) {
+            syncLiveLanData();
+            loadMyPermissions();
+          }
+          return current;
+        });
+      }
+    }, 3000);
+
     // Live Server-Sent Events (SSE) listener for instantaneous multi-PC synchronization
     let sseSource: EventSource | null = null;
     try {
@@ -227,7 +250,13 @@ export const App: React.FC = () => {
           const payload = JSON.parse(event.data);
           if (payload?.type === 'data-changed') {
             window.dispatchEvent(new CustomEvent('eim-data-changed', { detail: payload }));
-            if (payload?.entity === 'workstations' || payload?.entity === 'settings') {
+            if (
+              payload?.entity === 'workstations' ||
+              payload?.entity === 'settings' ||
+              payload?.entity === 'companies' ||
+              payload?.entity === 'branches' ||
+              payload?.entity === 'backups'
+            ) {
               onPermissionsChanged();
             }
           }
@@ -248,6 +277,7 @@ export const App: React.FC = () => {
 
     return () => {
       clearInterval(syncTimer);
+      clearInterval(fastConnectTimer);
       if (sseSource) {
         try {
           sseSource.close();

@@ -62,10 +62,12 @@ const SQLITE_MAGIC_HEADER = Buffer.from('SQLite format 3\0', 'ascii');
 // Complete list of all application tables in strict parent -> child dependency order
 const ORDERED_TABLES = [
   'app_settings',
+  'workstation_permissions',
   'companies',
   'branches',
   'company_settings',
   'numbering_sequences',
+  'quotation_sequences',
   'categories',
   'units',
   'products',
@@ -87,6 +89,7 @@ const ORDERED_TABLES = [
   'supplier_payments',
   'payment_allocations',
   'letterhead_templates',
+  'letterhead_template_overrides',
   'audit_logs',
 ];
 

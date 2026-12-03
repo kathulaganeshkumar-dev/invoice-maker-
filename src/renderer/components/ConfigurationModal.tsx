@@ -744,23 +744,39 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           });
           return;
         }
+        const electronAPI = (window as any)?.electronAPI;
         if (roleToSave === 'LAN_CLIENT') {
           localStorage.setItem('eim_lan_role', 'LAN_CLIENT');
           localStorage.setItem('eim_lan_host_ip', lanHostIp.trim());
           localStorage.setItem('eim_lan_host_port', String(Number(lanPort) || 4200));
           localStorage.setItem('eim_staff_name', lanStaffName.trim());
           localStorage.setItem('eim_workstation_name', lanStaffName.trim());
-          api.saveLanConfig({
-            role: 'LAN_CLIENT',
+          const clientPayload = {
+            role: 'LAN_CLIENT' as const,
             hostIp: lanHostIp.trim(),
             port: Number(lanPort) || 4200,
             staffName: lanStaffName.trim(),
             deviceName: lanStaffName.trim(),
-          }).catch(() => {});
+          };
+          if (electronAPI?.setLanConfig) {
+            await electronAPI.setLanConfig(clientPayload).catch(() => {});
+          } else {
+            api.saveLanConfig(clientPayload).catch(() => {});
+          }
         } else {
-          localStorage.setItem('eim_lan_role', 'STANDALONE');
+          localStorage.setItem('eim_lan_role', roleToSave);
           localStorage.removeItem('eim_lan_host_ip');
-          api.saveLanConfig({ role: 'STANDALONE', hostIp: '', port: 4200 }).catch(() => {});
+          const hostOrStandalonePayload = {
+            role: roleToSave,
+            hostIp: '',
+            port: Number(lanPort) || 4200,
+            minimizeToTray: lanMinimizeToTray,
+            autoStartOnBoot: lanAutoStartOnBoot,
+          };
+          if (electronAPI?.setLanConfig) {
+            await electronAPI.setLanConfig(hostOrStandalonePayload).catch(() => {});
+          }
+          api.saveLanConfig(hostOrStandalonePayload).catch(() => {});
         }
         setLocalDeviceIdentity(
           lanDeviceId || 'web-pc',
@@ -769,6 +785,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         );
         window.dispatchEvent(new Event('eim-permissions-changed'));
         window.dispatchEvent(new Event('eim-data-sync'));
+        if (roleToSave === 'LAN_CLIENT') {
+          setTimeout(() => {
+            window.location.reload();
+          }, 400);
+        }
         setLanStatus({
           success: true,
           message:
@@ -839,6 +860,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         api.getMyWorkstationPermission().catch(() => {});
         window.dispatchEvent(new Event('eim-permissions-changed'));
         window.dispatchEvent(new Event('eim-data-sync'));
+        if (roleToSave === 'LAN_CLIENT') {
+          setTimeout(() => {
+            window.location.reload();
+          }, 400);
+        }
       }
 
       // Automatically synchronize database persistence without requiring manual user action

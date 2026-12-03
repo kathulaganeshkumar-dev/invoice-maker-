@@ -91,7 +91,8 @@ export class InvoiceService {
       const now = new Date().toISOString();
       const invoiceId = uuidv4();
 
-      // Fetch Branch to check supplier state code
+      // Fetch Company & Branch to check supplier state code and default terms
+      const comp = await trx('companies').where({ id: companyId }).first();
       let branch = null;
       if (input.branch_id) {
         branch = await trx('branches').where({ id: input.branch_id, company_id: companyId }).first();
@@ -102,7 +103,6 @@ export class InvoiceService {
       }
       if (!branch) {
         const newBranchId = uuidv4();
-        const comp = await trx('companies').where({ id: companyId }).first();
         await trx('branches').insert({
           id: newBranchId,
           company_id: companyId,
