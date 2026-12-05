@@ -22,6 +22,7 @@ import { ImportExportView } from './views/ImportExportView';
 import { BackupRestoreView } from './views/BackupRestoreView';
 import { QuickAddCustomerModal } from './components/QuickAddCustomerModal';
 import { ActivityView } from './views/ActivityView';
+import { TermsLibraryManager } from './components/TermsLibraryManager';
 import { RefreshCw, Building2, PlusCircle } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -187,6 +188,51 @@ export const App: React.FC = () => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
         setIsConfigModalOpen(true);
+        return;
+      }
+
+      // Individual views (for example Quotations and Purchases) own their Escape
+      // behavior. For dialogs in views that do not yet have a local handler,
+      // activate the close control in the topmost dialog only.
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        const overlays = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            '.fixed.inset-0.z-50, .fixed.inset-0.z-\\[60\\], .fixed.inset-0.z-\\[70\\], .fixed.inset-0.z-\\[100\\]'
+          )
+        );
+        const topOverlay = overlays
+          .map((element) => ({
+            element,
+            zIndex: Number.parseInt(window.getComputedStyle(element).zIndex, 10) || 0,
+          }))
+          .sort((a, b) => b.zIndex - a.zIndex)[0]?.element;
+
+        if (topOverlay) {
+          const dialog = topOverlay.firstElementChild as HTMLElement | null;
+          const dialogRect = (dialog || topOverlay).getBoundingClientRect();
+          const closeButton = Array.from(topOverlay.querySelectorAll<HTMLButtonElement>('button'))
+            .filter((button) => {
+              const rect = button.getBoundingClientRect();
+              const label = `${button.getAttribute('aria-label') || ''} ${button.title || ''} ${button.textContent || ''}`;
+              const hasCloseIcon = Array.from(button.querySelectorAll('svg path')).some((path) => {
+                const shape = path.getAttribute('d') || '';
+                return /m?\s*18\s*6.*12\s*12|m?\s*6\s*6.*12\s*12/i.test(shape);
+              });
+              const inDialogHeader = rect.top >= dialogRect.top && rect.top < dialogRect.top + 110;
+              const nearRightEdge = rect.right >= dialogRect.right - 125;
+              return /close|dismiss/i.test(label) || (hasCloseIcon && inDialogHeader && nearRightEdge);
+            })
+            .sort((a, b) => {
+              const aRect = a.getBoundingClientRect();
+              const bRect = b.getBoundingClientRect();
+              return aRect.top - bRect.top || bRect.right - aRect.right;
+            });
+
+          if (closeButton[0]) {
+            e.preventDefault();
+            closeButton[0].click();
+          }
+        }
       }
     };
 
@@ -443,7 +489,11 @@ export const App: React.FC = () => {
         onQuickNewQuotation={() => (activeCompany ? setIsQuickQuotationOpen(true) : setIsCompanyModalOpen(true))}
         onQuickNewCustomer={() => (activeCompany ? setIsQuickCustomerOpen(true) : setIsCompanyModalOpen(true))}
         onNavigate={(tab) => {
-          if (!allowedMenus || allowedMenus.includes(tab)) setActiveTab(tab);
+          if (
+            !allowedMenus ||
+            allowedMenus.includes(tab) ||
+            (tab === 'terms_library' && allowedMenus.some((id) => ['invoices', 'invoices_other', 'quotations'].includes(id)))
+          ) setActiveTab(tab);
         }}
         isDarkMode={isDarkMode}
         onToggleTheme={toggleTheme}
@@ -473,7 +523,12 @@ export const App: React.FC = () => {
         <Sidebar
           activeTab={activeTab}
           onSelectTab={(tab) => {
-            if (!allowedMenus || allowedMenus.includes(tab) || (tab === 'activity' && isOwnerOrHost)) {
+            if (
+              !allowedMenus ||
+              allowedMenus.includes(tab) ||
+              (tab === 'terms_library' && allowedMenus.some((id) => ['invoices', 'invoices_other', 'quotations'].includes(id))) ||
+              (tab === 'activity' && isOwnerOrHost)
+            ) {
               setActiveTab(tab);
             }
           }}
@@ -558,6 +613,17 @@ export const App: React.FC = () => {
                   }}
                   isOwnerOrHost={isOwnerOrHost}
                 />
+              )}
+              {activeTab === 'terms_library' && (
+                <section className="p-6 space-y-4" aria-labelledby="terms-library-heading">
+                  <div>
+                    <h1 id="terms-library-heading" className="text-xl font-bold text-black dark:text-slate-100">Other Terms</h1>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage saved terms and conditions for each document type.</p>
+                  </div>
+                  <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
+                    <TermsLibraryManager companyId={activeCompany.id} />
+                  </div>
+                </section>
               )}
               {activeTab === 'customers' && (
                 <CustomersView key={`customers-${activeCompany.id}`} companyId={activeCompany.id} />

@@ -5,7 +5,7 @@ import { Plus, Trash2, Check } from 'lucide-react';
 
 interface TermsSelectorBoxProps {
   companyId: string;
-  docType: 'INVOICE' | 'QUOTATION';
+  docType: string;
   label?: string;
   value: string;
   onChange: (nextTerms: string) => void;
@@ -63,11 +63,16 @@ export const TermsSelectorBox: React.FC<TermsSelectorBoxProps> = ({
 
   useEffect(() => {
     if (!companyId) return;
-    api
-      .getTermsPoints(companyId)
-      .then((pts) => setSavedPoints(Array.isArray(pts) ? pts : []))
-      .catch((err) => console.error('Failed to load terms points:', err));
-  }, [companyId]);
+    const loadPoints = () => {
+      api
+        .getTermsPoints(companyId, docType)
+        .then((pts) => setSavedPoints(Array.isArray(pts) ? pts : []))
+        .catch((err) => console.error('Failed to load terms points:', err));
+    };
+    loadPoints();
+    window.addEventListener('eim-terms-changed', loadPoints);
+    return () => window.removeEventListener('eim-terms-changed', loadPoints);
+  }, [companyId, docType]);
 
   const parsed = useMemo(() => parseTermLines(value), [value]);
   const activePointSet = useMemo(
@@ -77,14 +82,12 @@ export const TermsSelectorBox: React.FC<TermsSelectorBoxProps> = ({
 
   const visiblePoints = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    const sorted = [...savedPoints].sort((a, b) => {
-      const aMatch = a.doc_type === docType || a.doc_type === 'ALL' ? 0 : 1;
-      const bMatch = b.doc_type === docType || b.doc_type === 'ALL' ? 0 : 1;
-      if (aMatch !== bMatch) return aMatch - bMatch;
-      return (a.sort_order ?? 0) - (b.sort_order ?? 0);
-    });
-    if (!q) return sorted;
-    return sorted.filter((p) => p.text.toLowerCase().includes(q));
+    const targetType = (docType || '').trim().toUpperCase();
+    const scoped = savedPoints
+      .filter((p) => (p.doc_type || '').trim().toUpperCase() === targetType)
+      .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+    if (!q) return scoped;
+    return scoped.filter((p) => p.text.toLowerCase().includes(q));
   }, [savedPoints, docType, searchTerm]);
 
   const handleTogglePoint = (pointText: string) => {
@@ -104,11 +107,18 @@ export const TermsSelectorBox: React.FC<TermsSelectorBoxProps> = ({
     try {
       const created = await api.createTermsPoint(companyId, clean, docType);
       setSavedPoints((prev) => {
-        if (prev.some((p) => p.id === created.id || p.text.toLowerCase() === created.text.toLowerCase())) {
+        if (
+          prev.some(
+            (p) =>
+              p.id === created.id ||
+              (p.doc_type === created.doc_type && p.text.toLowerCase() === created.text.toLowerCase())
+          )
+        ) {
           return prev;
         }
         return [...prev, created];
       });
+      window.dispatchEvent(new Event('eim-terms-changed'));
       if (!activePointSet.has(clean.toLowerCase())) {
         onChange(formatTermLines(parsed.headers, [...parsed.points, clean]));
       }
@@ -125,6 +135,7 @@ export const TermsSelectorBox: React.FC<TermsSelectorBoxProps> = ({
     try {
       await api.deleteTermsPoint(companyId, pointId);
       setSavedPoints((prev) => prev.filter((p) => p.id !== pointId));
+      window.dispatchEvent(new Event('eim-terms-changed'));
     } catch (err: any) {
       alert(err.message || 'Could not delete term point');
     }

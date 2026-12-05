@@ -180,6 +180,11 @@ if (!gotSingleLock) {
         await startServer(activeLanConfig.port || 4200);
         const boundPort = process.env.ACTUAL_SERVER_PORT || String(activeLanConfig.port || 4200);
         activeAppOrigin = `http://127.0.0.1:${boundPort}`;
+        if (Number(boundPort) !== activeLanConfig.port) {
+          // startServer may move to the next free port; persist it so the host
+          // advertises the port that staff computers can actually reach.
+          activeLanConfig = saveLanConfig(resolvedDataDir, { ...activeLanConfig, port: Number(boundPort) });
+        }
         console.log(`[Server] Backend successfully started on ${process.env.SERVER_HOST}:${boundPort}`);
       } catch (err: any) {
         console.warn('[Server] Server active or bound:', err.message);

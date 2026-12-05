@@ -7,6 +7,7 @@ import { seedInitialData } from './seed';
 
 const BUSINESS_TABLES = [
   'payment_allocations',
+  'company_terms_points',
   'customer_payments',
   'supplier_payments',
   'invoice_items',

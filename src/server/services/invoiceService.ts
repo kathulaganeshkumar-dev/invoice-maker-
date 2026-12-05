@@ -11,7 +11,12 @@ import {
 import { calculateLineItem, calculateDocumentTotals } from '../finance/decimalCalc';
 import { convertAmountToWords } from '../finance/numberToWords';
 import { NumberingService } from './numberingService';
-import { DEFAULT_VARUN_INVOICE_TERMS } from './companyService';
+import {
+  resolveSupplierStateCode,
+  resolvePlaceOfSupplyStateCode,
+  isInterStateSupply,
+  stateNameFromCode,
+} from '../../shared/gstUtils';
 
 export class InvoiceService {
   constructor(private db: Knex) {}
@@ -121,9 +126,26 @@ export class InvoiceService {
         branch = await trx('branches').where({ id: newBranchId }).first();
       }
 
-      const supplierStateCode = branch?.state_code || '23';
-      const posCode = input.place_of_supply_code || supplierStateCode;
-      const isInterState = supplierStateCode !== posCode;
+      const custRec = input.customer_id
+        ? await trx('customers').where({ id: input.customer_id, company_id: companyId }).first()
+        : null;
+
+      const supplierStateCode = resolveSupplierStateCode(comp, branch, '23');
+      const posState = input.place_of_supply_state || custRec?.state || branch?.state || comp?.state || '';
+      const posCode = resolvePlaceOfSupplyStateCode({
+        placeOfSupplyCode: input.place_of_supply_code,
+        placeOfSupplyState: posState,
+        customerStateCode: custRec?.state_code || input.customer_state_code,
+        customerState: custRec?.state,
+        customerGstin: input.customer_gstin || custRec?.gstin,
+        fallbackStateCode: supplierStateCode,
+      });
+      const isInterState = isInterStateSupply(
+        supplierStateCode,
+        posCode,
+        comp?.state || branch?.state,
+        posState
+      );
 
       // Calculate Line Items
       const calculatedItems: InvoiceItem[] = [];
@@ -220,22 +242,19 @@ export class InvoiceService {
       let customerPan = input.customer_pan;
       let billingAddress = input.billing_address;
       let shippingAddress = input.shipping_address;
-      let posState = input.place_of_supply_state;
-      let posCodeToUse = posCode;
+      let resolvedPosState = posState;
+      const posCodeToUse = posCode;
 
-      if (input.customer_id) {
-        const custRec = await trx('customers').where({ id: input.customer_id, company_id: companyId }).first();
-        if (custRec) {
-          customerName = customerName || custRec.name;
-          customerGstin = customerGstin || custRec.gstin;
-          customerPan = customerPan || custRec.pan;
-          billingAddress = billingAddress || custRec.billing_address || custRec.address || '';
-          shippingAddress = shippingAddress || custRec.shipping_address || billingAddress || '';
-          posState = posState || custRec.state;
-          if (!input.place_of_supply_code && custRec.state_code) {
-            posCodeToUse = custRec.state_code;
-          }
-        }
+      if (custRec) {
+        customerName = customerName || custRec.name;
+        customerGstin = customerGstin || custRec.gstin;
+        customerPan = customerPan || custRec.pan;
+        billingAddress = billingAddress || custRec.billing_address || custRec.address || '';
+        shippingAddress = shippingAddress || custRec.shipping_address || billingAddress || '';
+        resolvedPosState = resolvedPosState || custRec.state;
+      }
+      if (!resolvedPosState && posCodeToUse) {
+        resolvedPosState = stateNameFromCode(posCodeToUse);
       }
 
       if (!customerName) {
@@ -256,7 +275,7 @@ export class InvoiceService {
         customer_pan: customerPan || undefined,
         billing_address: billingAddress || '',
         shipping_address: shippingAddress || billingAddress || '',
-        place_of_supply_state: posState || branch?.state || 'Madhya Pradesh',
+        place_of_supply_state: resolvedPosState || branch?.state || comp?.state || 'Madhya Pradesh',
         place_of_supply_code: posCodeToUse,
         is_inter_state: isInterState,
         is_reverse_charge: Boolean(input.is_reverse_charge),
@@ -289,11 +308,7 @@ export class InvoiceService {
         letterhead_template_id: input.letterhead_template_id || undefined,
         letterhead_background_id: input.letterhead_background_id || undefined,
         notes: input.notes || undefined,
-        terms_conditions:
-          (input.terms_conditions && input.terms_conditions.trim()) ||
-          (input.terms_and_conditions && input.terms_and_conditions.trim()) ||
-          (comp?.default_invoice_terms && comp.default_invoice_terms.trim()) ||
-          DEFAULT_VARUN_INVOICE_TERMS,
+        terms_conditions: String(input.terms_conditions ?? input.terms_and_conditions ?? '').trim(),
         top_margin_mm: input.top_margin_mm !== undefined ? Number(input.top_margin_mm) : 55.0,
         bottom_margin_mm: input.bottom_margin_mm !== undefined ? Number(input.bottom_margin_mm) : 32.0,
         left_margin_mm: input.left_margin_mm !== undefined ? Number(input.left_margin_mm) : 15.0,
@@ -398,14 +413,41 @@ export class InvoiceService {
         await trx('inventory_transactions').where({ reference_document_id: invoiceId, company_id: companyId }).del();
       }
 
-      // 2. Resolve branch and Place of Supply
+      // 2. Resolve company, branch, customer, and Place of Supply BEFORE line-item tax calculation
+      const comp = await trx('companies').where({ id: companyId }).first();
       let branch = null;
       if (input.branch_id || existing.branch_id) {
         branch = await trx('branches').where({ id: input.branch_id || existing.branch_id, company_id: companyId }).first();
       }
-      const supplierStateCode = branch?.state_code || '23';
-      const posCode = input.place_of_supply_code || existing.place_of_supply_code || supplierStateCode;
-      const isInterState = supplierStateCode !== posCode;
+      if (!branch) {
+        branch = await trx('branches').where({ company_id: companyId, is_default: true }).first()
+          || await trx('branches').where({ company_id: companyId }).first();
+      }
+      const customerId = input.customer_id !== undefined ? input.customer_id : existing.customer_id;
+      const customerChanged = input.customer_id !== undefined && input.customer_id !== existing.customer_id;
+      const custRec = customerId
+        ? await trx('customers').where({ id: customerId, company_id: companyId }).first()
+        : null;
+
+      const supplierStateCode = resolveSupplierStateCode(comp, branch, '23');
+      const posStateForUpdate =
+        input.place_of_supply_state ||
+        (customerChanged ? custRec?.state : (custRec?.state || existing.place_of_supply_state)) ||
+        '';
+      const posCode = resolvePlaceOfSupplyStateCode({
+        placeOfSupplyCode: input.place_of_supply_code,
+        placeOfSupplyState: posStateForUpdate,
+        customerStateCode: custRec?.state_code || input.customer_state_code,
+        customerState: custRec?.state,
+        customerGstin: input.customer_gstin || custRec?.gstin,
+        fallbackStateCode: customerChanged ? supplierStateCode : (existing.place_of_supply_code || supplierStateCode),
+      });
+      const isInterState = isInterStateSupply(
+        supplierStateCode,
+        posCode,
+        comp?.state || branch?.state,
+        posStateForUpdate
+      );
 
       // 3. Calculate Line Items
       const calculatedItems: InvoiceItem[] = [];
@@ -494,28 +536,24 @@ export class InvoiceService {
       const amountInWords = convertAmountToWords(docTotals.grandTotal);
 
       // 5. Customer info
-      let customerId = input.customer_id !== undefined ? input.customer_id : existing.customer_id;
       let customerName = input.customer_name || existing.customer_name;
       let customerGstin = input.customer_gstin !== undefined ? input.customer_gstin : existing.customer_gstin;
       let customerPan = input.customer_pan !== undefined ? input.customer_pan : existing.customer_pan;
       let billingAddress = input.billing_address !== undefined ? input.billing_address : existing.billing_address;
       let shippingAddress = input.shipping_address !== undefined ? input.shipping_address : existing.shipping_address;
-      let posState = input.place_of_supply_state || existing.place_of_supply_state;
-      let posCodeToUse = input.place_of_supply_code || existing.place_of_supply_code;
+      let posState = posStateForUpdate || existing.place_of_supply_state;
+      const posCodeToUse = posCode;
 
-      if (customerId) {
-        const custRec = await trx('customers').where({ id: customerId, company_id: companyId }).first();
-        if (custRec) {
-          customerName = input.customer_name || custRec.name;
-          customerGstin = input.customer_gstin !== undefined ? input.customer_gstin : custRec.gstin;
-          customerPan = input.customer_pan !== undefined ? input.customer_pan : custRec.pan;
-          billingAddress = input.billing_address !== undefined ? input.billing_address : (custRec.billing_address || custRec.address || '');
-          shippingAddress = input.shipping_address !== undefined ? input.shipping_address : (custRec.shipping_address || billingAddress || '');
-          posState = input.place_of_supply_state || custRec.state;
-          if (!input.place_of_supply_code && custRec.state_code) {
-            posCodeToUse = custRec.state_code;
-          }
-        }
+      if (custRec) {
+        customerName = input.customer_name || custRec.name;
+        customerGstin = input.customer_gstin !== undefined ? input.customer_gstin : custRec.gstin;
+        customerPan = input.customer_pan !== undefined ? input.customer_pan : custRec.pan;
+        billingAddress = input.billing_address !== undefined ? input.billing_address : (custRec.billing_address || custRec.address || '');
+        shippingAddress = input.shipping_address !== undefined ? input.shipping_address : (custRec.shipping_address || billingAddress || '');
+        posState = input.place_of_supply_state || custRec.state || posState;
+      }
+      if (!posState && posCodeToUse) {
+        posState = stateNameFromCode(posCodeToUse);
       }
 
       // 6. Recalculate Balance
@@ -562,7 +600,10 @@ export class InvoiceService {
         balance_amount: newBalanceDec.toFixed(2),
         amount_in_words: amountInWords,
         notes: input.notes !== undefined ? input.notes : existing.notes,
-        terms_conditions: input.terms_conditions || input.terms_and_conditions || existing.terms_conditions,
+        terms_conditions:
+          input.terms_conditions !== undefined || input.terms_and_conditions !== undefined
+            ? String(input.terms_conditions ?? input.terms_and_conditions ?? '').trim()
+            : existing.terms_conditions,
         top_margin_mm: input.top_margin_mm !== undefined ? Number(input.top_margin_mm) : existing.top_margin_mm,
         bottom_margin_mm: input.bottom_margin_mm !== undefined ? Number(input.bottom_margin_mm) : existing.bottom_margin_mm,
         created_by_device_name: input.created_by_device_name || existing.created_by_device_name,

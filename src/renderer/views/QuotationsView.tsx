@@ -6,6 +6,11 @@ import { getCompanyBankOptions, findMatchingBankIndex, resolveSelectedBankFields
 import { api } from '../services/api';
 import { formatIndianCurrency, calculateLineItem, calculateDocumentTotals } from '../../server/finance/decimalCalc';
 import { GST_RATES } from '../../shared/constants';
+import {
+  resolveSupplierStateCode,
+  resolvePlaceOfSupplyStateCode,
+  isInterStateSupply,
+} from '../../shared/gstUtils';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ModalPortal } from '../components/ModalPortal';
 import { QuickAddCustomerModal } from '../components/QuickAddCustomerModal';
@@ -43,15 +48,6 @@ interface Props {
   onQuotationCreated?: (quotation: Quotation) => void;
   isOwnerOrHost?: boolean;
 }
-
-export const DEFAULT_VARUN_TERMS = `Terms &Conditions: No warranty for burn / Physical Damage.
-1. Taxes: Inclusive of GST
-2. Payment: 100% Advance along with PO
-3. Validity: 7 Days
-4. Delivery: 1 week form the date of PO
-5. Installation and transport Included.`;
-
-export const DEFAULT_VARUN_QUOTATION_TERMS = DEFAULT_VARUN_TERMS;
 
 export const QuotationsView: React.FC<Props> = ({
   companyId,
@@ -92,11 +88,10 @@ export const QuotationsView: React.FC<Props> = ({
   );
   const [topMarginMm, setTopMarginMm] = useState<number>(55);
   const [bottomMarginMm, setBottomMarginMm] = useState<number>(32);
-  const [companyDefaultTerms, setCompanyDefaultTerms] = useState<string>(DEFAULT_VARUN_TERMS);
   const [companyBankOptions, setCompanyBankOptions] = useState<CustomerBankAccount[]>([]);
   const [selectedBankIdx, setSelectedBankIdx] = useState<string>('');
   const [companyInfo, setCompanyInfo] = useState<Company | null>(null);
-  const [termsAndConditions, setTermsAndConditions] = useState<string>(DEFAULT_VARUN_TERMS);
+  const [termsAndConditions, setTermsAndConditions] = useState<string>('');
   const [customRoundOff, setCustomRoundOff] = useState<string>('0.00');
   const [items, setItems] = useState<any[]>([
     { item_name: '', description: '', hsn_or_sac: '', quantity: '1', units: '01', rate: '', gst_rate: '18.00', unit: 'NOS' },
@@ -320,12 +315,6 @@ export const QuotationsView: React.FC<Props> = ({
       }
       setCompanyInfo(comp);
       setCompanyBankOptions(getCompanyBankOptions(comp));
-      const loadedTerms =
-        (comp?.default_quotation_terms && comp.default_quotation_terms.trim()) ||
-        DEFAULT_VARUN_TERMS;
-      setCompanyDefaultTerms(loadedTerms);
-      setTermsAndConditions((prev) => (!prev || prev === DEFAULT_VARUN_TERMS ? loadedTerms : prev));
-
       const staffList = ((wsRes as any)?.workstations || [])
         .map((w: any) => (w.name || w.device_name || '').trim())
         .filter((name: string) => name && name !== 'local-host-pc' && name !== 'Office PC');
@@ -497,7 +486,7 @@ export const QuotationsView: React.FC<Props> = ({
       setCreatorName(target.created_by_device_name || '');
       setTopMarginMm(target.top_margin_mm !== undefined && target.top_margin_mm !== null ? Number(target.top_margin_mm) : 55);
       setBottomMarginMm(target.bottom_margin_mm !== undefined && target.bottom_margin_mm !== null ? Number(target.bottom_margin_mm) : 32);
-      setTermsAndConditions(target.terms_and_conditions || companyDefaultTerms);
+      setTermsAndConditions(target.terms_and_conditions || '');
       setCustomRoundOff(target.round_off ? String(target.round_off) : '0.00');
       setNotes(target.notes || '');
       setSelectedBankIdx(findMatchingBankIndex(companyBankOptions, target));
@@ -827,12 +816,26 @@ export const QuotationsView: React.FC<Props> = ({
     setItems([{ item_name: '', description: '', hsn_or_sac: '', quantity: '1', units: '01', rate: '', gst_rate: '18.00', unit: 'NOS' }]);
     setNotes('');
     setSelectedLetterheadId(companyInfo?.default_letterhead_id || '');
-    setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_TERMS);
+    setTermsAndConditions('');
     setCustomRoundOff('0.00');
     setAutoSaveNewItems(true);
     setEditingQuotation(null);
     setSelectedBankIdx('');
   };
+
+  const previewIsInterState = useMemo(() => {
+    if (!companyInfo) return false;
+    const cust = customers.find((c) => c.id === selectedCustomerId);
+    if (!cust && !customerGstinInput.trim()) return false;
+    const supCode = resolveSupplierStateCode(companyInfo, null, '');
+    const posCode = resolvePlaceOfSupplyStateCode({
+      customerStateCode: cust?.state_code,
+      customerState: cust?.state,
+      customerGstin: cust?.gstin || customerGstinInput.trim(),
+      fallbackStateCode: supCode,
+    });
+    return isInterStateSupply(supCode, posCode, companyInfo.state, cust?.state);
+  }, [customers, selectedCustomerId, customerGstinInput, companyInfo]);
 
   const previewCalculatedLines = useMemo(() => {
     return items.map((it) => {
@@ -842,10 +845,10 @@ export const QuotationsView: React.FC<Props> = ({
         rate: it.rate || '0.00',
         gstRate: it.gst_rate || '18.00',
         isTaxInclusive: Boolean(it.is_tax_inclusive),
-        isInterState: false,
+        isInterState: previewIsInterState,
       });
     });
-  }, [items]);
+  }, [items, previewIsInterState]);
 
   const previewDocTotals = useMemo(() => {
     const roundOffVal =
@@ -860,6 +863,9 @@ export const QuotationsView: React.FC<Props> = ({
           quantity: line?.quantity || '0',
           rate: line?.rate || '0.00',
           taxable_value: line?.taxableValue || '0.00',
+          cgst_amount: line?.cgstAmount || '0.00',
+          sgst_amount: line?.sgstAmount || '0.00',
+          igst_amount: line?.igstAmount || '0.00',
           total_tax: line?.totalTax || '0.00',
           line_total: line?.lineTotal || '0.00',
         };
@@ -1512,56 +1518,113 @@ export const QuotationsView: React.FC<Props> = ({
                     </table>
                   </div>
                 ) : (
-                  /* GST FORMAT TABLE (Default matching docx) */
-                  <div className="border border-slate-800 dark:border-slate-300 rounded overflow-hidden">
-                    <table className="w-full text-xs border-collapse">
-                      <thead>
-                        <tr className="border-b border-slate-800 dark:border-slate-300 bg-slate-100 dark:bg-slate-800 font-bold text-[11px]">
-                          <th className="py-2 px-1.5 border-r border-slate-800 dark:border-slate-300 text-center w-9">Sl.No</th>
-                          <th className="py-2 px-2.5 border-r border-slate-800 dark:border-slate-300 text-left">Description of Goods</th>
-                          <th className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center w-14">Units</th>
-                          <th className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right w-18">Base rate</th>
-                          <th className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right w-20">Taxable Amount</th>
-                          <th className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center w-12">GST %</th>
-                          <th className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right w-18">GST Amount</th>
-                          <th className="py-2 px-2.5 text-right w-22">Total Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-300 dark:divide-slate-700">
-                        {viewingQuotation.items?.map((it, idx) => (
-                          <tr key={idx}>
-                            <td className="py-2 px-1.5 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{idx + 1}</td>
-                            <td className="py-2 px-2.5 border-r border-slate-800 dark:border-slate-300 text-left">
-                              <div className="font-bold text-black dark:text-slate-100">{it.item_name}</div>
-                              {it.description && <div className="text-[11px] text-black italic whitespace-pre-line mt-0.5">{it.description}</div>}
-                            </td>
-                            <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{it.quantity} {it.unit || 'NOS'}</td>
-                            <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.rate)}</td>
-                            <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.taxable_value)}</td>
-                            <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{it.gst_rate}%</td>
-                            <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.total_tax)}</td>
-                            <td className="py-2 px-2.5 text-right font-bold font-mono">{formatIndianCurrency(it.line_total)}</td>
-                          </tr>
-                        ))}
+                  /* GST FORMAT TABLE (CGST+SGST for intra-state, IGST for inter-state) */
+                  (() => {
+                    const vSupCode = resolveSupplierStateCode(companyInfo, null, '');
+                    const vRecCode = resolvePlaceOfSupplyStateCode({
+                      placeOfSupplyCode: viewingQuotation.place_of_supply_code,
+                      placeOfSupplyState: viewingQuotation.place_of_supply_state || viewingQuotation.customer_state,
+                      customerStateCode: viewingQuotation.customer_state_code,
+                      customerState: viewingQuotation.customer_state,
+                      customerGstin: viewingQuotation.customer_gstin,
+                      fallbackStateCode: vSupCode,
+                    });
+                    const vIsInterState =
+                      vSupCode && vRecCode
+                        ? isInterStateSupply(
+                            vSupCode,
+                            vRecCode,
+                            companyInfo?.state,
+                            viewingQuotation.place_of_supply_state || viewingQuotation.customer_state
+                          )
+                        : Number(viewingQuotation.igst_total || viewingQuotation.total_igst || 0) > 0 &&
+                          Number(viewingQuotation.cgst_total || viewingQuotation.total_cgst || 0) === 0;
+                    const summaryColSpan = vIsInterState ? 7 : 9;
 
-                        {/* TOTAL Row */}
-                        <tr className="border-t border-slate-800 dark:border-slate-300 bg-slate-50/70 dark:bg-slate-800/50 font-bold">
-                          <td colSpan={7} className="py-2 px-3 border-r border-slate-800 dark:border-slate-300 text-right">TOTAL</td>
-                          <td className="py-2 px-2.5 text-right font-mono">{formatIndianCurrency(viewingTotalOfProducts)}</td>
-                        </tr>
-                        {/* Round Off Row */}
-                        <tr className="border-t border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
-                          <td colSpan={7} className="py-1.5 px-3 border-r border-slate-800 dark:border-slate-300 text-right font-medium">Round Off</td>
-                          <td className="py-1.5 px-2.5 text-right font-mono">{formatIndianCurrency(viewingQuotation.round_off || '0.00')}</td>
-                        </tr>
-                        {/* Grand Total Row */}
-                        <tr className="border-t-2 border-slate-800 dark:border-slate-300 bg-slate-100 dark:bg-slate-800 font-extrabold text-sm">
-                          <td colSpan={7} className="py-2 px-3 border-r border-slate-800 dark:border-slate-300 text-right">Grand Total</td>
-                          <td className="py-2 px-2.5 text-right font-mono text-black dark:text-brand-400">{formatIndianCurrency(viewingGrandTotal)}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
+                    return (
+                      <div className="border border-slate-800 dark:border-slate-300 rounded overflow-hidden">
+                        <table className="w-full text-xs border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-800 dark:border-slate-300 bg-slate-100 dark:bg-slate-800 font-bold text-[11px]">
+                              <th className="py-2 px-1.5 border-r border-slate-800 dark:border-slate-300 text-center w-9">Sl.No</th>
+                              <th className="py-2 px-2.5 border-r border-slate-800 dark:border-slate-300 text-left">Description of Goods</th>
+                              <th className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center w-14">Units</th>
+                              <th className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right w-18">Base rate</th>
+                              <th className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right w-20">Taxable Amount</th>
+                              {vIsInterState ? (
+                                <>
+                                  <th className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center w-12">IGST %</th>
+                                  <th className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right w-18">IGST Amount</th>
+                                </>
+                              ) : (
+                                <>
+                                  <th className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center w-12">CGST %</th>
+                                  <th className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right w-16">CGST Amt</th>
+                                  <th className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center w-12">SGST %</th>
+                                  <th className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right w-16">SGST Amt</th>
+                                </>
+                              )}
+                              <th className="py-2 px-2.5 text-right w-22">Total Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-300 dark:divide-slate-700">
+                            {viewingQuotation.items?.map((it, idx) => {
+                              const halfRate = Number(it.gst_rate || 0) / 2;
+                              const halfTax = new Decimal(it.total_tax || it.gst_amount || 0).div(2).toFixed(2);
+                              const cgstRateDisp = Number(it.cgst_rate || 0) > 0 ? Number(it.cgst_rate) : halfRate;
+                              const sgstRateDisp = Number(it.sgst_rate || 0) > 0 ? Number(it.sgst_rate) : halfRate;
+                              const cgstAmtDisp = Number(it.cgst_amount || 0) > 0 ? it.cgst_amount : halfTax;
+                              const sgstAmtDisp = Number(it.sgst_amount || 0) > 0 ? it.sgst_amount : halfTax;
+                              const igstAmtDisp = Number(it.igst_amount || 0) > 0 ? it.igst_amount : (it.total_tax || it.gst_amount);
+
+                              return (
+                                <tr key={idx}>
+                                  <td className="py-2 px-1.5 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{idx + 1}</td>
+                                  <td className="py-2 px-2.5 border-r border-slate-800 dark:border-slate-300 text-left">
+                                    <div className="font-bold text-black dark:text-slate-100">{it.item_name}</div>
+                                    {it.description && <div className="text-[11px] text-black italic whitespace-pre-line mt-0.5">{it.description}</div>}
+                                  </td>
+                                  <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{it.quantity} {it.unit || 'NOS'}</td>
+                                  <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.rate)}</td>
+                                  <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(it.taxable_value)}</td>
+                                  {vIsInterState ? (
+                                    <>
+                                      <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{it.gst_rate}%</td>
+                                      <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(igstAmtDisp || '0.00')}</td>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{cgstRateDisp}%</td>
+                                      <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(cgstAmtDisp)}</td>
+                                      <td className="py-2 px-1 border-r border-slate-800 dark:border-slate-300 text-center font-medium">{sgstRateDisp}%</td>
+                                      <td className="py-2 px-2 border-r border-slate-800 dark:border-slate-300 text-right font-mono">{formatIndianCurrency(sgstAmtDisp)}</td>
+                                    </>
+                                  )}
+                                  <td className="py-2 px-2.5 text-right font-bold font-mono">{formatIndianCurrency(it.line_total)}</td>
+                                </tr>
+                              );
+                            })}
+
+                            {/* TOTAL Row */}
+                            <tr className="border-t border-slate-800 dark:border-slate-300 bg-slate-50/70 dark:bg-slate-800/50 font-bold">
+                              <td colSpan={summaryColSpan} className="py-2 px-3 border-r border-slate-800 dark:border-slate-300 text-right">TOTAL</td>
+                              <td className="py-2 px-2.5 text-right font-mono">{formatIndianCurrency(viewingTotalOfProducts)}</td>
+                            </tr>
+                            {/* Round Off Row */}
+                            <tr className="border-t border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
+                              <td colSpan={summaryColSpan} className="py-1.5 px-3 border-r border-slate-800 dark:border-slate-300 text-right font-medium">Round Off</td>
+                              <td className="py-1.5 px-2.5 text-right font-mono">{formatIndianCurrency(viewingQuotation.round_off || '0.00')}</td>
+                            </tr>
+                            {/* Grand Total Row */}
+                            <tr className="border-t-2 border-slate-800 dark:border-slate-300 bg-slate-100 dark:bg-slate-800 font-extrabold text-sm">
+                              <td colSpan={summaryColSpan} className="py-2 px-3 border-r border-slate-800 dark:border-slate-300 text-right">Grand Total</td>
+                              <td className="py-2 px-2.5 text-right font-mono text-black dark:text-brand-400">{formatIndianCurrency(viewingGrandTotal)}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    );
+                  })()
                 )}
 
                 {/* Amount in Words */}
@@ -2071,7 +2134,14 @@ export const QuotationsView: React.FC<Props> = ({
 
                 <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-50 dark:bg-slate-900/60 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
                   <span className="text-black">Taxable: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalTaxableValue)}</strong></span>
-                  <span className="text-black">GST: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalTax)}</strong></span>
+                  {previewIsInterState ? (
+                    <span className="text-black">IGST: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalIgst)}</strong></span>
+                  ) : (
+                    <>
+                      <span className="text-black">CGST: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalCgst)}</strong></span>
+                      <span className="text-black">SGST: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalSgst)}</strong></span>
+                    </>
+                  )}
                   <span className="text-black dark:text-slate-200">TOTAL: <strong className="text-black dark:text-slate-100 font-bold font-mono">{formatIndianCurrency(previewDocTotals.totalProductsAmount)}</strong></span>
                   
                   {/* Custom Round Off */}
@@ -2138,7 +2208,6 @@ export const QuotationsView: React.FC<Props> = ({
                     label="Terms & Conditions"
                     value={termsAndConditions}
                     onChange={setTermsAndConditions}
-                    onResetDefault={() => setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_TERMS)}
                     placeholder="Enter quotation terms and conditions..."
                   />
                 </div>

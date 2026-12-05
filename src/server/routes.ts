@@ -73,6 +73,17 @@ export function createApiRouter(db: Knex): Router {
     limits: { fileSize: 25 * 1024 * 1024 },
   });
 
+  // Unlimited disk-backed upload for database backups (no file size limit)
+  const backupUpload = multer({
+    storage: multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, os.tmpdir()),
+      filename: (_req, file, cb) => {
+        const safe = path.basename(file.originalname || 'backup.sqlite3').replace(/[^A-Za-z0-9._-]/g, '_');
+        cb(null, `eim_upload_${Date.now()}_${safe}`);
+      },
+    }),
+  });
+
   const getParams = (req: Request): Record<string, string> => req.params as any;
 
   const adminRateLimiter = createSimpleRateLimiter({
@@ -1033,17 +1044,18 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.get('/companies/:companyId/terms-points', async (req: Request, res: Response) => {
+  router.get('/companies/:companyId/terms-points', requireMenuAccess(['terms_library', 'invoices', 'invoices_other', 'quotations']), async (req: Request, res: Response) => {
     try {
       const { companyId } = getParams(req);
-      const points = await companyService.getTermsPoints(companyId);
+      const docType = typeof req.query.doc_type === 'string' ? req.query.doc_type : undefined;
+      const points = await companyService.getTermsPoints(companyId, docType);
       res.json(points);
     } catch (err: any) {
       sendInternalError(res, err, 'Failed to load terms points.');
     }
   });
 
-  router.post('/companies/:companyId/terms-points', async (req: Request, res: Response) => {
+  router.post('/companies/:companyId/terms-points', requireMenuAccess(['terms_library', 'invoices', 'invoices_other', 'quotations']), async (req: Request, res: Response) => {
     try {
       const { companyId } = getParams(req);
       const { text, doc_type } = req.body || {};
@@ -1054,7 +1066,7 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.delete('/companies/:companyId/terms-points/:pointId', async (req: Request, res: Response) => {
+  router.delete('/companies/:companyId/terms-points/:pointId', requireMenuAccess(['terms_library', 'invoices', 'invoices_other', 'quotations']), async (req: Request, res: Response) => {
     try {
       const { companyId, pointId } = getParams(req);
       await companyService.deleteTermsPoint(companyId, pointId);
@@ -2990,19 +3002,25 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.post('/backups/inspect-upload', requireMenuAccess('backup_restore'), upload.single('file'), async (req: Request, res: Response) => {
+  router.post('/backups/inspect-upload', requireMenuAccess('backup_restore'), backupUpload.single('file'), async (req: Request, res: Response) => {
+    const uploaded = req.file;
     try {
       if (!(await isHostOrAdmin(req))) {
         return res.status(403).json({ error: 'Backup inspection is restricted to the Host computer and Owner Admin.' });
       }
-      const uploaded = req.file;
       if (!uploaded) {
         return res.status(400).json({ error: 'Please select a .sqlite3 backup file.' });
       }
-      const info = await backupRestoreService.inspectUploadedBuffer(uploaded.buffer);
+      const info = uploaded.path
+        ? await backupRestoreService.inspectBackupFile(uploaded.path)
+        : await backupRestoreService.inspectUploadedBuffer(uploaded.buffer);
       res.json(info);
     } catch (err: any) {
       res.status(400).json({ error: err.message });
+    } finally {
+      if (uploaded?.path && fs.existsSync(uploaded.path)) {
+        try { fs.unlinkSync(uploaded.path); } catch {}
+      }
     }
   });
 
@@ -3025,12 +3043,12 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.post('/backups/upload-restore', pinRateLimiter, upload.single('file'), async (req: Request, res: Response) => {
+  router.post('/backups/upload-restore', pinRateLimiter, backupUpload.single('file'), async (req: Request, res: Response) => {
+    const uploaded = req.file;
     try {
       if (!(await isHostOrAdmin(req))) {
         return res.status(403).json({ error: 'Database restore is restricted to the Host computer and Owner Admin.' });
       }
-      const uploaded = req.file;
       if (!uploaded) {
         return res.status(400).json({ error: 'Please select a .sqlite3 backup file to restore.' });
       }
@@ -3040,14 +3058,24 @@ export function createApiRouter(db: Knex): Router {
       }
       const targetCompanyId = req.body?.targetCompanyId ? String(req.body.targetCompanyId) : undefined;
       const sourceCompanyId = req.body?.sourceCompanyId ? String(req.body.sourceCompanyId) : undefined;
-      const summary = await backupRestoreService.restoreFromUploadedFile(uploaded.buffer, uploaded.originalname, {
-        mode,
-        targetCompanyId,
-        sourceCompanyId,
-      });
+      const summary = uploaded.path
+        ? await backupRestoreService.restoreFromUploadedPath(uploaded.path, uploaded.originalname, {
+            mode,
+            targetCompanyId,
+            sourceCompanyId,
+          })
+        : await backupRestoreService.restoreFromUploadedFile(uploaded.buffer, uploaded.originalname, {
+            mode,
+            targetCompanyId,
+            sourceCompanyId,
+          });
       res.json({ success: true, message: 'Database restored from uploaded backup file.', summary });
     } catch (err: any) {
       res.status(400).json({ error: err.message });
+    } finally {
+      if (uploaded?.path && fs.existsSync(uploaded.path)) {
+        try { fs.unlinkSync(uploaded.path); } catch {}
+      }
     }
   });
 

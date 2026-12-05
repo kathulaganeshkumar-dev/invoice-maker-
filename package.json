@@ -18,6 +18,7 @@
     "build": "npm run build:vite && npm run build:server && npm run build:electron",
     "typecheck": "tsc --noEmit",
     "db:purge": "ts-node src/server/database/purge.ts",
+    "db:demo": "ts-node src/server/database/seedDemo.ts",
     "package:win": "npm run build && cross-env CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --win",
     "package:update": "node scripts/package-update.js",
     "package:mac": "npm run build && electron-builder --mac",

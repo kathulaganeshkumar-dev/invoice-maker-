@@ -8,6 +8,7 @@ export const ALL_MENU_IDS = [
   'invoices',
   'invoices_other',
   'quotations',
+  'terms_library',
   'customers',
   'suppliers',
   'products',
@@ -30,6 +31,7 @@ export const MENU_CATALOG: { id: MenuId; label: string; group: 'Insights' | 'Ope
   { id: 'invoices', label: 'Invoices (Sales)', group: 'Operations' },
   { id: 'invoices_other', label: 'Invoices (Other)', group: 'Operations' },
   { id: 'quotations', label: 'Quotations', group: 'Operations' },
+  { id: 'terms_library', label: 'Other Terms', group: 'Operations' },
   { id: 'customers', label: 'Customers', group: 'Operations' },
   { id: 'suppliers', label: 'Suppliers', group: 'Operations' },
   { id: 'products', label: 'Products & Services', group: 'Operations' },
@@ -42,7 +44,16 @@ export const MENU_CATALOG: { id: MenuId; label: string; group: 'Insights' | 'Ope
 ];
 
 export const DEFAULT_STAFF_MENUS: MenuId[] = [
-  ...ALL_MENU_IDS,
+  'invoices',
+  'invoices_other',
+  'quotations',
+  'terms_library',
+  'customers',
+  'suppliers',
+  'products',
+  'purchases',
+  'inventory',
+  'payments',
 ];
 
 export const PRESET_PERMISSIONS = {
@@ -63,6 +74,7 @@ export const PRESET_PERMISSIONS = {
       'invoices',
       'invoices_other',
       'quotations',
+      'terms_library',
       'customers',
       'suppliers',
       'products',
@@ -75,7 +87,7 @@ export const PRESET_PERMISSIONS = {
     label: 'Billing Staff (Sales & Quotations)',
     is_admin: false,
     can_open_settings: true,
-    allowed_menus: ['invoices', 'invoices_other', 'quotations', 'customers', 'products'] as MenuId[],
+    allowed_menus: ['invoices', 'invoices_other', 'quotations', 'terms_library', 'customers', 'products'] as MenuId[],
   },
   ACCOUNTS_STAFF: {
     label: 'Accounts & Inventory Staff',
@@ -439,7 +451,7 @@ export class WorkstationService {
         role: 'STAFF',
         is_admin: false,
         allowed_menus_json: JSON.stringify(defaultStaffMenus),
-        can_open_settings: true,
+        can_open_settings: false,
         last_ip: remoteIp || null,
         last_seen_at: now,
         created_at: now,
@@ -503,7 +515,7 @@ export class WorkstationService {
       role: 'STAFF',
       is_admin: false,
       allowed_menus_json: JSON.stringify(allowedMenus),
-      can_open_settings: true,
+      can_open_settings: false,
       last_ip: remoteIp || null,
       last_seen_at: now,
       created_at: now,

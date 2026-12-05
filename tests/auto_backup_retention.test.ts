@@ -45,7 +45,7 @@ describe('Automated Daily Backup, Custom Path & Retention Policy', () => {
       updated_at: new Date().toISOString(),
     });
 
-    service = new BackupRestoreService(db);
+    service = new BackupRestoreService(db, tempDir);
   });
 
   afterEach(async () => {

@@ -8,21 +8,6 @@ import { STANDARD_UNITS } from '../../shared/constants';
 import { getDefaultDataDir } from '../database/connection';
 import { validateSafeLocalSaveDir } from './pathSecurity';
 
-export const DEFAULT_VARUN_INVOICE_TERMS = `1. Goods once sold will not be taken back.
-2. Provider as per OEM Terms & Conditions.
-3. Standard warranty 11 months from the date of invoice.
-4. Warranty provided by Manufacturer's Authorized Service.
-5. Payments should be sent through A/C payee only.
-6. Payments should be made within 14 days otherwise interest will be charged @24% P.A.
-Thanking you and assuring of our best services and attention at all times.`;
-
-export const DEFAULT_VARUN_QUOTATION_TERMS = `Terms &Conditions: No warranty for burn / Physical Damage.
-1. Taxes: Inclusive of GST
-2. Payment: 100% Advance along with PO
-3. Validity: 7 Days
-4. Delivery: 1 week form the date of PO
-5. Installation and transport Included.`;
-
 export class CompanyService {
   constructor(private db: Knex) {}
 
@@ -41,14 +26,8 @@ export class CompanyService {
     return {
       ...row,
       additional_bank_accounts: additionalBanks,
-      default_invoice_terms:
-        row.default_invoice_terms && row.default_invoice_terms.trim()
-          ? row.default_invoice_terms
-          : DEFAULT_VARUN_INVOICE_TERMS,
-      default_quotation_terms:
-        row.default_quotation_terms && row.default_quotation_terms.trim()
-          ? row.default_quotation_terms
-          : DEFAULT_VARUN_QUOTATION_TERMS,
+      default_invoice_terms: row.default_invoice_terms || '',
+      default_quotation_terms: row.default_quotation_terms || '',
     };
   }
 
@@ -114,8 +93,8 @@ export class CompanyService {
         bank_branch: data.bank_branch || undefined,
         additional_bank_accounts: serializedBanks,
         upi_id: data.upi_id || undefined,
-        default_invoice_terms: (data.default_invoice_terms && data.default_invoice_terms.trim()) || DEFAULT_VARUN_INVOICE_TERMS,
-        default_quotation_terms: (data.default_quotation_terms && data.default_quotation_terms.trim()) || DEFAULT_VARUN_QUOTATION_TERMS,
+        default_invoice_terms: (data.default_invoice_terms && data.default_invoice_terms.trim()) || '',
+        default_quotation_terms: (data.default_quotation_terms && data.default_quotation_terms.trim()) || '',
         default_invoice_template_id: data.default_invoice_template_id || undefined,
         default_quotation_template_id: data.default_quotation_template_id || undefined,
         default_letterhead_id: data.default_letterhead_id || undefined,
@@ -599,46 +578,55 @@ export class CompanyService {
     return this.getCompanySettings(companyId);
   }
 
-  async getTermsPoints(companyId: string): Promise<any[]> {
-    const rows = await this.db('company_terms_points')
+  async getTermsPoints(companyId: string, docType?: string): Promise<any[]> {
+    let rows = await this.db('company_terms_points')
       .where({ company_id: companyId })
       .orderBy('sort_order', 'asc')
       .orderBy('created_at', 'asc');
-    if (rows.length > 0) return rows;
 
-    // Seed initial reusable points from default invoice & quotation terms
-    const starterPoints = [
-      { doc_type: 'INVOICE', text: 'Goods once sold will not be taken back.' },
-      { doc_type: 'INVOICE', text: 'Warranty as per OEM Terms & Conditions.' },
-      { doc_type: 'INVOICE', text: 'Standard warranty 11 months from the date of invoice.' },
-      { doc_type: 'INVOICE', text: "Warranty provided by Manufacturer's Authorized Service." },
-      { doc_type: 'INVOICE', text: 'Payments should be sent through A/C payee only.' },
-      { doc_type: 'INVOICE', text: 'Payments should be made within 14 days otherwise interest will be charged @24% P.A.' },
-      { doc_type: 'QUOTATION', text: 'No warranty for burn / Physical Damage.' },
-      { doc_type: 'QUOTATION', text: 'Taxes: Inclusive of GST.' },
-      { doc_type: 'QUOTATION', text: 'Payment: 100% Advance along with PO.' },
-      { doc_type: 'QUOTATION', text: 'Validity: 7 Days.' },
-      { doc_type: 'QUOTATION', text: 'Delivery: 1 week from the date of PO.' },
-      { doc_type: 'QUOTATION', text: 'Installation and transport included.' },
-    ];
-    const now = new Date().toISOString();
-    const inserted = starterPoints.map((pt, idx) => ({
-      id: uuidv4(),
-      company_id: companyId,
-      doc_type: pt.doc_type,
-      text: pt.text,
-      sort_order: idx,
-      created_at: now,
-    }));
-    await this.db('company_terms_points').insert(inserted);
-    return inserted;
+    if (rows.length === 0) {
+      // Seed initial reusable points from default invoice & quotation terms
+      const starterPoints = [
+        { doc_type: 'INVOICE', text: 'Goods once sold will not be taken back.' },
+        { doc_type: 'INVOICE', text: 'Warranty as per OEM Terms & Conditions.' },
+        { doc_type: 'INVOICE', text: 'Standard warranty 11 months from the date of invoice.' },
+        { doc_type: 'INVOICE', text: "Warranty provided by Manufacturer's Authorized Service." },
+        { doc_type: 'INVOICE', text: 'Payments should be sent through A/C payee only.' },
+        { doc_type: 'INVOICE', text: 'Payments should be made within 14 days otherwise interest will be charged @24% P.A.' },
+        { doc_type: 'QUOTATION', text: 'No warranty for burn / Physical Damage.' },
+        { doc_type: 'QUOTATION', text: 'Taxes: Inclusive of GST.' },
+        { doc_type: 'QUOTATION', text: 'Payment: 100% Advance along with PO.' },
+        { doc_type: 'QUOTATION', text: 'Validity: 7 Days.' },
+        { doc_type: 'QUOTATION', text: 'Delivery: 1 week from the date of PO.' },
+        { doc_type: 'QUOTATION', text: 'Installation and transport included.' },
+      ];
+      const now = new Date().toISOString();
+      const inserted = starterPoints.map((pt, idx) => ({
+        id: uuidv4(),
+        company_id: companyId,
+        doc_type: pt.doc_type,
+        text: pt.text,
+        sort_order: idx,
+        created_at: now,
+      }));
+      await this.db('company_terms_points').insert(inserted);
+      rows = inserted;
+    }
+
+    const filterType = (docType || '').trim().toUpperCase();
+    if (filterType && filterType !== 'ALL') {
+      return rows.filter((r) => (r.doc_type || '').trim().toUpperCase() === filterType);
+    }
+    return rows;
   }
 
-  async createTermsPoint(companyId: string, text: string, docType = 'ALL'): Promise<any> {
+  async createTermsPoint(companyId: string, text: string, docType = 'INVOICE'): Promise<any> {
     const cleanText = String(text || '').trim().replace(/^\d+[\.\)]\s*/, '');
     if (!cleanText) throw new Error('Term text is required');
+    const normalizedDocType = String(docType || 'INVOICE').trim().toUpperCase();
+
     const existing = await this.db('company_terms_points')
-      .where({ company_id: companyId })
+      .where({ company_id: companyId, doc_type: normalizedDocType })
       .whereRaw('LOWER(text) = ?', [cleanText.toLowerCase()])
       .first();
     if (existing) return existing;
@@ -648,7 +636,7 @@ export class CompanyService {
     const row = {
       id: uuidv4(),
       company_id: companyId,
-      doc_type: docType || 'ALL',
+      doc_type: normalizedDocType,
       text: cleanText,
       sort_order: sortOrder,
       created_at: new Date().toISOString(),

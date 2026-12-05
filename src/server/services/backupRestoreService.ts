@@ -60,12 +60,13 @@ export interface RestoreSummary {
 const SQLITE_MAGIC_HEADER = Buffer.from('SQLite format 3\0', 'ascii');
 
 // Complete list of all application tables in strict parent -> child dependency order
-const ORDERED_TABLES = [
+export const BACKUP_TABLE_ORDER = [
   'app_settings',
   'workstation_permissions',
   'companies',
   'branches',
   'company_settings',
+  'company_terms_points',
   'numbering_sequences',
   'quotation_sequences',
   'categories',
@@ -96,10 +97,10 @@ const ORDERED_TABLES = [
 export class BackupRestoreService {
   private cachedCustomBackupDir: string = '';
 
-  constructor(private db: Knex) {}
+  constructor(private db: Knex, private readonly dataDir: string = getDefaultDataDir()) {}
 
   getBackupDir(): string {
-    const backupDir = path.join(getDefaultDataDir(), 'backups');
+    const backupDir = path.join(this.dataDir, 'backups');
     if (!fs.existsSync(backupDir)) {
       fs.mkdirSync(backupDir, { recursive: true });
     }
@@ -146,6 +147,50 @@ export class BackupRestoreService {
     } catch (err) {
       console.warn('[Backup] WAL checkpoint warning (non-fatal):', err);
     }
+  }
+
+  /** Uses SQLite's online backup API so committed WAL data is included in a consistent snapshot. */
+  private async writeSqliteSnapshot(destinationPath: string): Promise<void> {
+    const tempPath = `${destinationPath}.${uuidv4()}.partial`;
+    const connection: any = await this.db.client.acquireConnection();
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const backup = connection.backup(tempPath);
+        const copyNextPageBatch = () => {
+          backup.step(256, (err: Error | null) => {
+            if (err) {
+              reject(err);
+            } else if (backup.completed) {
+              resolve();
+            } else {
+              setImmediate(copyNextPageBatch);
+            }
+          });
+        };
+        copyNextPageBatch();
+      });
+      fs.renameSync(tempPath, destinationPath);
+    } catch (err) {
+      try {
+        if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
+      } catch {
+        // Preserve the original snapshot error.
+      }
+      throw err;
+    } finally {
+      await this.db.client.releaseConnection(connection);
+    }
+  }
+
+  private getSqliteSnapshotSizeEstimate(): number {
+    const sqlitePath = this.getActiveSqliteFilename();
+    return [sqlitePath, `${sqlitePath}-wal`].reduce((total, filePath) => {
+      try {
+        return total + (fs.existsSync(filePath) ? fs.statSync(filePath).size : 0);
+      } catch {
+        return total;
+      }
+    }, 0);
   }
 
   resolveAuthorizedBackupPath(
@@ -205,6 +250,10 @@ export class BackupRestoreService {
       const existingTablesRows = await srcDb.raw(
         "SELECT name FROM sqlite_master WHERE type = 'table'"
       );
+      const integrityRows = await srcDb.raw('PRAGMA quick_check');
+      if (Array.isArray(integrityRows) && integrityRows.some((row: any) => Object.values(row)[0] !== 'ok')) {
+        throw new Error('Backup file failed SQLite integrity validation. The live database was not changed.');
+      }
       const srcTableSet = new Set<string>(
         (Array.isArray(existingTablesRows) ? existingTablesRows : []).map((r: any) => String(r.name))
       );
@@ -213,7 +262,7 @@ export class BackupRestoreService {
         throw new Error('Invalid backup file: missing core "companies" table.');
       }
 
-      for (const table of ORDERED_TABLES) {
+      for (const table of BACKUP_TABLE_ORDER) {
         if (srcTableSet.has(table)) {
           const rows = await srcDb(table).select('*');
           tableRows.set(table, rows);
@@ -227,7 +276,7 @@ export class BackupRestoreService {
 
   private async getLiveColumnsMap(): Promise<Map<string, Set<string>>> {
     const map = new Map<string, Set<string>>();
-    for (const table of ORDERED_TABLES) {
+    for (const table of BACKUP_TABLE_ORDER) {
       if (await this.db.schema.hasTable(table)) {
         const colInfo = await this.db(table).columnInfo();
         map.set(table, new Set(Object.keys(colInfo)));
@@ -329,17 +378,17 @@ export class BackupRestoreService {
   async createFullBackup(): Promise<BackupMetadata> {
     const sqlitePath = this.getActiveSqliteFilename();
     const backupDir = this.getBackupDir();
-    await assertDiskSpace(backupDir, 25 * 1024 * 1024);
+    const sourceBytes = this.getSqliteSnapshotSizeEstimate();
+    await assertDiskSpace(backupDir, sourceBytes + 25 * 1024 * 1024);
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const filename = `backup_full_${timestamp}.sqlite3`;
     const destPath = path.join(backupDir, filename);
 
     if (this.isSqliteClient() && fs.existsSync(sqlitePath)) {
-      await this.checkpointWal();
-      fs.copyFileSync(sqlitePath, destPath);
+      await this.writeSqliteSnapshot(destPath);
     } else {
       const dump: Record<string, any[]> = {};
-      for (const t of ORDERED_TABLES) {
+      for (const t of BACKUP_TABLE_ORDER) {
         if (await this.db.schema.hasTable(t)) {
           dump[t] = await this.db(t).select('*');
         }
@@ -489,7 +538,7 @@ export class BackupRestoreService {
       };
 
       await outDb.transaction(async (trx) => {
-        for (const table of ORDERED_TABLES) {
+        for (const table of BACKUP_TABLE_ORDER) {
           const rows = dataMap[table] || [];
           if (rows.length === 0) continue;
           const colInfo = await trx(table).columnInfo();
@@ -744,29 +793,28 @@ export class BackupRestoreService {
     }
 
     const primaryDir = customDir || internalRollingDir;
-    await assertDiskSpace(primaryDir, 25 * 1024 * 1024);
+    const sqlitePath = this.getActiveSqliteFilename();
+    const sourceBytes = this.getSqliteSnapshotSizeEstimate();
+    await assertDiskSpace(primaryDir, sourceBytes + 25 * 1024 * 1024);
 
     // Filename generation
     let filename = `auto_backup_${todayDate}.sqlite3`;
     const primaryPath = path.join(primaryDir, filename);
-    if (fs.existsSync(primaryPath) && force) {
+    if (fs.existsSync(primaryPath)) {
       const timeStr = new Date().toISOString().slice(11, 19).replace(/[:.]/g, '');
       filename = `auto_backup_${todayDate}_${timeStr}.sqlite3`;
     }
 
     const targetFilePath = path.join(primaryDir, filename);
     const internalFilePath = path.join(internalRollingDir, filename);
-    const sqlitePath = this.getActiveSqliteFilename();
-
     if (this.isSqliteClient() && fs.existsSync(sqlitePath)) {
-      await this.checkpointWal();
-      fs.copyFileSync(sqlitePath, targetFilePath);
+      await this.writeSqliteSnapshot(targetFilePath);
       if (customDir && customDir !== internalRollingDir) {
-        fs.copyFileSync(sqlitePath, internalFilePath);
+        await this.writeSqliteSnapshot(internalFilePath);
       }
     } else {
       const dump: Record<string, any[]> = {};
-      for (const t of ORDERED_TABLES) {
+      for (const t of BACKUP_TABLE_ORDER) {
         if (await this.db.schema.hasTable(t)) {
           dump[t] = await this.db(t).select('*');
         }
@@ -1066,7 +1114,7 @@ export class BackupRestoreService {
         const sanitizeTemplatePathForRestore = (p: any): string => {
           if (!p) return '';
           try {
-            const baseLetterheadDir = path.resolve(getDefaultDataDir(), 'letterheads');
+            const baseLetterheadDir = path.resolve(this.dataDir, 'letterheads');
             const resolved = path.resolve(String(p));
             return resolved.startsWith(baseLetterheadDir + path.sep) ? resolved : '';
           } catch {
@@ -1348,11 +1396,15 @@ export class BackupRestoreService {
         return null;
       }
     };
-    const baseLetterheadDir = path.resolve(getDefaultDataDir(), 'letterheads');
+    const baseLetterheadDir = path.resolve(this.dataDir, 'letterheads');
     const cleanTplPath = (val: any): string => {
       if (!val) return '';
       try {
-        const resolved = path.resolve(String(val));
+        const raw = String(val);
+        if (raw.includes('assets' + path.sep + 'templates') || raw.includes('assets/templates')) {
+          return raw;
+        }
+        const resolved = path.resolve(raw);
         return resolved.startsWith(baseLetterheadDir + path.sep) ? resolved : '';
       } catch {
         return '';
@@ -1405,18 +1457,25 @@ export class BackupRestoreService {
     let totalRows = 0;
     try {
       await this.db.transaction(async (trx) => {
-        for (let i = ORDERED_TABLES.length - 1; i >= 0; i--) {
-          const table = ORDERED_TABLES[i];
+        for (let i = BACKUP_TABLE_ORDER.length - 1; i >= 0; i--) {
+          const table = BACKUP_TABLE_ORDER[i];
           if (liveColumnsMap.has(table)) {
             await trx(table).del();
           }
         }
 
-        for (const table of ORDERED_TABLES) {
+        for (const table of BACKUP_TABLE_ORDER) {
           const validCols = liveColumnsMap.get(table);
           const rows = tableRows.get(table);
           if (!validCols || !rows || rows.length === 0) continue;
           totalRows += await this.insertRowsChunked(trx, table, rows, validCols);
+        }
+
+        if (isSqlite) {
+          const foreignKeyViolations = await trx.raw('PRAGMA foreign_key_check');
+          if (Array.isArray(foreignKeyViolations) && foreignKeyViolations.length > 0) {
+            throw new Error(`Restore rejected: ${foreignKeyViolations.length} foreign-key integrity issue(s) found.`);
+          }
         }
       });
     } finally {
@@ -1501,6 +1560,54 @@ export class BackupRestoreService {
     const savedPath = path.join(this.getBackupDir(), savedName);
     await this.createFullBackup();
     fs.writeFileSync(savedPath, buffer);
+    return this.applyFullSqliteBackupToLiveDb(savedPath);
+  }
+
+  /**
+   * Restores from an externally uploaded .sqlite3 file on disk (no file size limit)
+   */
+  async restoreFromUploadedPath(
+    tempFilePath: string,
+    originalName: string,
+    options: RestoreOptions = {}
+  ): Promise<RestoreSummary> {
+    if (!tempFilePath || !fs.existsSync(tempFilePath)) {
+      throw new Error('Uploaded backup file could not be read.');
+    }
+    const stat = fs.statSync(tempFilePath);
+    if (stat.size < 100) {
+      throw new Error('Uploaded backup file is empty or too small to be a valid SQLite database.');
+    }
+
+    const header = Buffer.alloc(16);
+    const fd = fs.openSync(tempFilePath, 'r');
+    try {
+      fs.readSync(fd, header, 0, 16, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+    if (!header.equals(SQLITE_MAGIC_HEADER)) {
+      throw new Error('Invalid file: Please upload a valid .sqlite3 backup file created by this software.');
+    }
+
+    const cleanOrig = path.basename(originalName || 'uploaded_backup.sqlite3').replace(/[^A-Za-z0-9._-]/g, '_');
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const savedName = `uploaded_${timestamp}_${cleanOrig.endsWith('.sqlite3') ? cleanOrig : `${cleanOrig}.sqlite3`}`;
+
+    if (options.mode === 'INTO_COMPANY' && options.targetCompanyId) {
+      await this.createCompanyBackup(options.targetCompanyId, 'pre_restore');
+      const savedPath = path.join(this.getCompanyBackupDir(options.targetCompanyId), savedName);
+      fs.copyFileSync(tempFilePath, savedPath);
+      return this.restoreBackupIntoTargetCompany(
+        savedPath,
+        options.targetCompanyId,
+        options.sourceCompanyId
+      );
+    }
+
+    const savedPath = path.join(this.getBackupDir(), savedName);
+    await this.createFullBackup();
+    fs.copyFileSync(tempFilePath, savedPath);
     return this.applyFullSqliteBackupToLiveDb(savedPath);
   }
 }

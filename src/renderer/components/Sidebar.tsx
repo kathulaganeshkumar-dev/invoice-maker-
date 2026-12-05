@@ -25,6 +25,7 @@ export const Sidebar: React.FC<Props> = ({
     { id: 'invoices', label: 'Invoices (Sales)' },
     { id: 'invoices_other', label: 'Invoices (Other)' },
     { id: 'quotations', label: 'Quotations' },
+    { id: 'terms_library', label: 'Other Terms' },
     { id: 'customers', label: 'Customers' },
     { id: 'suppliers', label: 'Suppliers' },
     { id: 'products', label: 'Products & Services' },
@@ -39,7 +40,10 @@ export const Sidebar: React.FC<Props> = ({
 
   const menuItems =
     allowedMenus && allowedMenus.length > 0
-      ? allMenuItems.filter((item) => allowedMenus.includes(item.id))
+      ? allMenuItems.filter((item) =>
+          allowedMenus.includes(item.id) ||
+          (item.id === 'terms_library' && allowedMenus.some((id) => ['invoices', 'invoices_other', 'quotations'].includes(id)))
+        )
       : allMenuItems;
 
   return (

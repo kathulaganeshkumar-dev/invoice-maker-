@@ -8,6 +8,7 @@ import { QuotationSequenceService } from '../src/server/services/quotationSequen
 import { PdfEngine } from '../src/server/services/pdfEngine';
 import { getSystemQuotationTemplates, LetterheadService } from '../src/server/services/letterheadService';
 import { Quotation, Company } from '../src/shared/types';
+import { PDFDocument } from 'pdf-lib';
 
 describe('Varun Systems Quotation Management & Precision Calculation', () => {
   it('accurately computes 8-column GST table numbers matching Varun Systems sample quote', () => {
@@ -320,6 +321,50 @@ describe('Varun Systems Quotation Management & Precision Calculation', () => {
     expect(pdfBytes).toBeDefined();
     expect(pdfBytes.length).toBeGreaterThan(2000);
     // PDF generated cleanly with 7-line terms and no errors
+  });
+
+  it('flows long customer, address, item and terms text without clipping it into fixed lines', async () => {
+    const longQuote: Quotation = {
+      id: 'quote-long-content',
+      company_id: 'comp-1',
+      quotation_number: 'VS-QT-VERY-LONG-REFERENCE-2026-000001',
+      quotation_date: '2026-12-05',
+      valid_until_date: '2027-01-05',
+      customer_name: 'National Infrastructure Development and Engineering Services Private Limited',
+      billing_address: 'Plot 123, International Business Park, Phase 4, Near Central Government Complex, Thiruvananthapuram, Kerala 695001',
+      customer_gstin: '32AABCN1234A1Z5',
+      status: 'DRAFT',
+      subtotal: '10000.00',
+      taxable_total: '10000.00',
+      cgst_total: '900.00',
+      sgst_total: '900.00',
+      igst_total: '0.00',
+      gst_total: '1800.00',
+      round_off: '0.00',
+      grand_total: '11800.00',
+      amount_in_words: 'Rupees Eleven Thousand Eight Hundred Only',
+      terms_and_conditions: [
+        'Terms and Conditions: Please review the complete commercial terms below.',
+        ...Array.from({ length: 24 }, (_, i) => `${i + 1}. Long-form delivery, installation, warranty and payment condition for the supplied equipment and services.`),
+      ].join('\n'),
+      items: [{
+        id: 'long-item-1', quotation_id: 'quote-long-content',
+        item_name: 'Enterprise Network Security Gateway With Centralized Management License 7P2R8Q4M6X9Z1K3',
+        description: 'Includes configuration, installation, three year warranty and on-site support across multiple locations.',
+        units: '01', quantity: '1', base_rate: '10000.00', rate: '10000.00',
+        taxable_amount: '10000.00', gst_rate: '18.00', gst_amount: '1800.00',
+        cgst_rate: '9.00', cgst_amount: '900.00', sgst_rate: '9.00', sgst_amount: '900.00',
+        total_amount: '11800.00',
+      }],
+      created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    };
+    const pdfBytes = await PdfEngine.generateVarunQuotationPdf(
+      longQuote,
+      { company: { id: 'comp-1', name: 'VARUN SYSTEMS', state: 'Kerala', state_code: '32', created_at: '', updated_at: '' } as Company },
+      true,
+    );
+    const pdf = await PDFDocument.load(pdfBytes);
+    expect(pdf.getPageCount()).toBeGreaterThan(1);
   });
 
   it('verifies custom round-off: 45.85 with 0 yields 45.85; with +15 yields 60.85', () => {

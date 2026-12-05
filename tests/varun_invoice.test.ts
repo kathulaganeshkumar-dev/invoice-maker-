@@ -305,6 +305,43 @@ describe('Varun Systems Named GST Invoice Template & Generation', () => {
     expect(Math.round(height)).toBe(842);
   });
 
+  it('keeps ten-item Varun Systems CGST/SGST and IGST tables on one page with matched description widths', async () => {
+    const templates = getSystemQuotationTemplates();
+    const template = templates.find((t) => t.id === 'builtin-varun-invoice-gst')!;
+    const company: Company = {
+      id: 'comp-1', name: 'VARUN SYSTEMS', legal_name: 'VARUN SYSTEMS', gstin: '36APLPV0118G1ZU',
+      state: 'Telangana', state_code: '36', currency: 'INR', created_at: '', updated_at: '',
+    };
+    const items = Array.from({ length: 10 }, (_, index) => ({
+      id: `standard-item-${index + 1}`, invoice_id: 'standard-invoice-10',
+      item_name: `Managed Network Switch Model ${index + 1}`,
+      description: 'Includes configuration and three-year manufacturer warranty.',
+      hsn_or_sac: '85176290', quantity: '1', unit: 'NOS', rate: '1910.00',
+      discount_percentage: '0.00', discount_amount: '0.00', is_tax_inclusive: false,
+      taxable_value: '1910.00', gst_rate: '18.00', cgst_rate: '9.00', cgst_amount: '171.90',
+      sgst_rate: '9.00', sgst_amount: '171.90', igst_rate: '18.00', igst_amount: '343.80',
+      total_tax: '343.80', line_total: '2253.80', sort_order: index,
+    }));
+    const invoiceBase = {
+      id: 'standard-invoice-10', company_id: company.id, branch_id: 'branch-1', document_type: 'TAX_INVOICE' as const,
+      invoice_number: 'VS/26-27/010', invoice_date: '2026-12-05', due_date: '2026-12-05', customer_id: 'cust-1',
+      customer_name: 'Sample Customer', billing_address: 'Hyderabad', items,
+      subtotal: '19100.00', total_taxable_value: '19100.00', total_tax: '3438.00', total_cgst: '1719.00',
+      total_sgst: '1719.00', total_igst: '0.00', round_off: '0.00', grand_total: '22538.00',
+      amount_in_words: 'Twenty two thousand five hundred thirty eight only.', paid_amount: '0.00',
+      balance_amount: '22538.00', status: 'FINALIZED' as const, created_at: '', updated_at: '',
+    };
+    const normalPdf = await PdfEngine.generateInvoicePdf({
+      ...invoiceBase, place_of_supply_state: 'Telangana', place_of_supply_code: '36', is_inter_state: false,
+    } as Invoice, { mode: 'DIGITAL_LETTERHEAD', template, company });
+    const igstPdf = await PdfEngine.generateInvoicePdf({
+      ...invoiceBase, place_of_supply_state: 'Andhra Pradesh', place_of_supply_code: '37', is_inter_state: true,
+    } as Invoice, { mode: 'DIGITAL_LETTERHEAD', template, company });
+
+    expect((await PDFDocument.load(normalPdf)).getPageCount()).toBe(1);
+    expect((await PDFDocument.load(igstPdf)).getPageCount()).toBe(1);
+  });
+
   it('allows custom terms and conditions to be checked, added or deleted on an invoice', async () => {
     const customTermsInvoice: Invoice = {
       id: 'inv-varun-custom-terms',
@@ -654,6 +691,46 @@ Thanking you and assuring of our best services and attention at all times.`,
     const { width, height } = page.getSize();
     expect(Math.round(width)).toBe(612);
     expect(Math.round(height)).toBe(792);
+  });
+
+  it('keeps a 10-item CGST/SGST table on the same page as its equivalent IGST table', async () => {
+    const templates = getSystemQuotationTemplates();
+    const normalTemplate = templates.find((t) => t.id === 'builtin-varun-shree-invoice-normal-gst')!;
+    const igstTemplate = templates.find((t) => t.id === 'builtin-varun-shree-igst-invoice')!;
+    const company: Company = {
+      id: 'comp-vsit', name: 'VARUN SHREE INFOTECH PVT LTD.', legal_name: 'VARUN SHREE INFOTECH PVT LTD.',
+      gstin: '36AAKCV1634J1Z3', pan: 'AAKCV1634J', state: 'Telangana', state_code: '36',
+      currency: 'INR', created_at: '', updated_at: '',
+    };
+    const tenItems = Array.from({ length: 10 }, (_, index) => ({
+      id: `item-${index + 1}`, invoice_id: 'inv-10-items', item_name: `Managed Network Switch and Security Equipment Model ${index + 1}`,
+      description: 'Includes configuration, installation and three-year manufacturer warranty.',
+      hsn_or_sac: '85176290', quantity: '1', unit: 'NOS', rate: '1910.00', discount_percentage: '0.00',
+      discount_amount: '0.00', is_tax_inclusive: false, taxable_value: '1910.00', gst_rate: '18.00',
+      cgst_rate: '9.00', cgst_amount: '171.90', sgst_rate: '9.00', sgst_amount: '171.90',
+      igst_rate: '18.00', igst_amount: '343.80', total_tax: '343.80', line_total: '2253.80', sort_order: index,
+    }));
+    const commonInvoice = {
+      id: 'inv-10-items', company_id: company.id, branch_id: 'branch-1', document_type: 'TAX_INVOICE' as const,
+      invoice_number: 'VSIT/26-27/G010', invoice_date: '2026-12-05', due_date: '2026-12-05', customer_id: 'cust-1',
+      customer_name: 'Sample Customer', customer_gstin: '36ABCFR2993N1ZJ', billing_address: 'Hyderabad, Telangana',
+      items: tenItems, subtotal: '19100.00', total_taxable_value: '19100.00', total_tax: '3438.00',
+      total_cgst: '1719.00', total_sgst: '1719.00', total_igst: '0.00', round_off: '0.00', grand_total: '22538.00',
+      amount_in_words: 'Twenty two thousand five hundred thirty eight rupees only.', paid_amount: '0.00',
+      balance_amount: '22538.00', status: 'FINALIZED' as const, created_at: '', updated_at: '',
+    };
+
+    const normalPdf = await PdfEngine.generateInvoicePdf({
+      ...commonInvoice, place_of_supply_state: 'Telangana', place_of_supply_code: '36', is_inter_state: false,
+      letterhead_template_id: normalTemplate.id,
+    } as Invoice, { mode: 'DIGITAL_LETTERHEAD', template: normalTemplate, company });
+    const igstPdf = await PdfEngine.generateInvoicePdf({
+      ...commonInvoice, place_of_supply_state: 'Andhra Pradesh', place_of_supply_code: '37', is_inter_state: true,
+      letterhead_template_id: igstTemplate.id,
+    } as Invoice, { mode: 'DIGITAL_LETTERHEAD', template: igstTemplate, company });
+
+    expect((await PDFDocument.load(normalPdf)).getPageCount()).toBe(1);
+    expect((await PDFDocument.load(igstPdf)).getPageCount()).toBe(1);
   });
 
   it('automatically detects table columns and generates aligned PDF for future uploaded templates', async () => {

@@ -101,14 +101,18 @@ export async function startServer(port = 4200): Promise<express.Express> {
   const isPrivateOrLoopbackHostname = (hostname: string): boolean => {
     const h = hostname.toLowerCase();
     if (h === '127.0.0.1' || h === 'localhost' || h === '::1' || h === '[::1]') return true;
-    if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
-    if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
-    const m172 = h.match(/^172\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/);
-    if (m172) {
-      const second = Number(m172[1]);
-      if (second >= 16 && second <= 31) return true;
+    const octets = h.split('.').map((part) => Number(part));
+    if (octets.length !== 4 || octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) {
+      return false;
     }
-    return false;
+    const [first, second] = octets;
+    return (
+      first === 10 ||
+      (first === 192 && second === 168) ||
+      (first === 172 && second >= 16 && second <= 31) ||
+      // Tailscale IPv4 addresses use the CGNAT block 100.64.0.0/10.
+      (first === 100 && second >= 64 && second <= 127)
+    );
   };
 
   // Restrict CORS strictly to loopback origins and same-host private LAN origins (no wildcard tunnels or file://)

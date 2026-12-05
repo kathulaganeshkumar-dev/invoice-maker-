@@ -206,6 +206,39 @@ describe('End-to-End Business Application Operations', () => {
     expect(pdfBytes.length).toBeGreaterThan(1000);
   });
 
+  it('applies CGST/SGST to same-state invoice and quotation when legacy state fields contain names', async () => {
+    const sameStateCustomer = await masterDataService.createCustomer(company.id, {
+      name: 'Legacy State Code Customer',
+      state: 'Madhya Pradesh',
+      state_code: 'Madhya Pradesh',
+      billing_address: 'Indore, Madhya Pradesh',
+    });
+    const item = [{ item_name: 'Tax Resolution Check', quantity: '1', rate: '100.00', gst_rate: '18.00' }];
+
+    const invoice = await invoiceService.createInvoice(company.id, {
+      branch_id: branch.id,
+      customer_id: sameStateCustomer.id,
+      place_of_supply_state: sameStateCustomer.state,
+      place_of_supply_code: sameStateCustomer.state_code,
+      items: item,
+    });
+    expect(invoice.is_inter_state).toBe(false);
+    expect(invoice.total_cgst).toBe('9.00');
+    expect(invoice.total_sgst).toBe('9.00');
+    expect(invoice.total_igst).toBe('0.00');
+
+    const quotation = await quotationService.createQuotation(company.id, {
+      branch_id: branch.id,
+      customer_id: sameStateCustomer.id,
+      place_of_supply_state: sameStateCustomer.state,
+      place_of_supply_code: sameStateCustomer.state_code,
+      items: item,
+    });
+    expect(quotation.total_cgst).toBe('9.00');
+    expect(quotation.total_sgst).toBe('9.00');
+    expect(quotation.total_igst).toBe('0.00');
+  });
+
   it('supports Paid toggle during invoice creation, custom non-catalog items, and markInvoiceAsPaid', async () => {
     // 1. Create Invoice with a non-catalog custom item AND mark_as_paid = true
     const paidCustomInv = await invoiceService.createInvoice(company.id, {
@@ -441,9 +474,15 @@ describe('End-to-End Business Application Operations', () => {
     const novEntry = novAll.monthlySales.find((m) => m.month === 'Nov');
     expect(novEntry?.sales).toBe(50740);
 
-    // Zero invoices in Dec 2026
-    expect(decOnly.totalSales).toBe('0.00');
-    expect(decOnly.totalInvoicesCount).toBe(0);
+    const decemberInvoices = await db('invoices')
+      .where({ company_id: company.id })
+      .andWhere('invoice_date', '>=', '2026-12-01')
+      .andWhere('invoice_date', '<=', '2026-12-31');
+    const expectedDecemberSales = decemberInvoices
+      .filter((invoice: any) => invoice.status === 'FINALIZED')
+      .reduce((sum: Decimal, invoice: any) => sum.add(new Decimal(invoice.grand_total || 0)), new Decimal(0));
+    expect(decOnly.totalSales).toBe(expectedDecemberSales.toFixed(2));
+    expect(decOnly.totalInvoicesCount).toBe(decemberInvoices.length);
   });
 
   it('imports PDF letterhead templates, reads header/entities via offline AI, isolates per company, and overlays PDFs', async () => {

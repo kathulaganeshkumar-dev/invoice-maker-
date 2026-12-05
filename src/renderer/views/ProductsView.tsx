@@ -362,6 +362,7 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
       const s = searchQuery.toLowerCase();
       return (
         p.name.toLowerCase().includes(s) ||
+        (p.description && p.description.toLowerCase().includes(s)) ||
         (p.sku && p.sku.toLowerCase().includes(s)) ||
         (p.hsn_or_sac && p.hsn_or_sac.toLowerCase().includes(s)) ||
         (p.custom_notes && p.custom_notes.some((n) => n.toLowerCase().includes(s)))
@@ -511,6 +512,11 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                       >
                         {p.name}
                       </button>
+                      {p.description && (
+                        <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-2 max-w-xs" title={p.description}>
+                          {p.description}
+                        </div>
+                      )}
                       {p.sku && <div className="text-[10px] text-black font-mono">SKU: {p.sku}</div>}
                       {p.custom_notes && p.custom_notes.length > 0 && (
                         <div className="mt-1 space-y-0.5">
@@ -730,6 +736,19 @@ export const ProductsView: React.FC<Props> = ({ companyId }) => {
                     )}
                   </div>
                 )}
+                <div className="col-span-2">
+                  <div className="flex items-center justify-between h-6 mb-1.5">
+                    <label className="font-semibold text-black dark:text-slate-300">Product / Service Description</label>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">Auto-fills on invoices &amp; quotations</span>
+                  </div>
+                  <textarea
+                    rows={2}
+                    placeholder="Detailed specification, model, or service scope (optional)"
+                    value={editingProduct.description || ''}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, description: e.target.value })}
+                    className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 resize-y"
+                  />
+                </div>
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
                     <label className="font-semibold text-black dark:text-slate-300">HSN or SAC Code *</label>

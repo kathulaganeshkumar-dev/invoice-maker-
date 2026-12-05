@@ -2,8 +2,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CompanySettings, AppSettings, Company, NumberingSequence } from '../../shared/types';
 import { api, setLocalDeviceIdentity, setSessionAdminPin, getSessionAdminPin } from '../services/api';
-import { DEFAULT_VARUN_INVOICE_TERMS } from '../views/InvoicesView';
-import { DEFAULT_VARUN_QUOTATION_TERMS } from '../views/QuotationsView';
 import { ModalPortal } from './ModalPortal';
 import {
   Settings,
@@ -103,6 +101,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
     'invoices',
     'invoices_other',
     'quotations',
+    'terms_library',
     'customers',
     'suppliers',
     'products',
@@ -383,17 +382,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         if (csRes.status === 'fulfilled') setCompanySettings(csRes.value);
         if (compRes.status === 'fulfilled' && compRes.value) {
           const c = compRes.value;
-          setCompany({
-            ...c,
-            default_invoice_terms:
-              c.default_invoice_terms && c.default_invoice_terms.trim()
-                ? c.default_invoice_terms
-                : DEFAULT_VARUN_INVOICE_TERMS,
-            default_quotation_terms:
-              c.default_quotation_terms && c.default_quotation_terms.trim()
-                ? c.default_quotation_terms
-                : DEFAULT_VARUN_QUOTATION_TERMS,
-          });
+          setCompany(c);
         }
         if (seqRes.status === 'fulfilled') setSequences(seqRes.value);
       } else {
@@ -438,22 +427,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         });
       }
       if (company) {
-        const companyToSave = {
-          ...company,
-          default_invoice_terms:
-            company.default_invoice_terms !== undefined && company.default_invoice_terms !== null && company.default_invoice_terms !== ''
-              ? company.default_invoice_terms
-              : DEFAULT_VARUN_INVOICE_TERMS,
-          default_quotation_terms:
-            company.default_quotation_terms !== undefined && company.default_quotation_terms !== null && company.default_quotation_terms !== ''
-              ? company.default_quotation_terms
-              : DEFAULT_VARUN_QUOTATION_TERMS,
-        };
-        await api.updateCompany(company.id, companyToSave);
+        await api.updateCompany(company.id, company);
       }
       if (activeCategory === 'Deployment_Mode') {
         try {
-          await handleSaveLanDesktopConfig(false);
+          await handleSaveLanDesktopConfig(true);
         } catch {
           // ignore
         }
@@ -746,11 +724,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         }
         const electronAPI = (window as any)?.electronAPI;
         if (roleToSave === 'LAN_CLIENT') {
-          localStorage.setItem('eim_lan_role', 'LAN_CLIENT');
-          localStorage.setItem('eim_lan_host_ip', lanHostIp.trim());
-          localStorage.setItem('eim_lan_host_port', String(Number(lanPort) || 4200));
-          localStorage.setItem('eim_staff_name', lanStaffName.trim());
-          localStorage.setItem('eim_workstation_name', lanStaffName.trim());
           const clientPayload = {
             role: 'LAN_CLIENT' as const,
             hostIp: lanHostIp.trim(),
@@ -758,11 +731,22 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             staffName: lanStaffName.trim(),
             deviceName: lanStaffName.trim(),
           };
-          if (electronAPI?.setLanConfig) {
-            await electronAPI.setLanConfig(clientPayload).catch(() => {});
-          } else {
-            api.saveLanConfig(clientPayload).catch(() => {});
+          // Save the workstation config to this PC's local server before
+          // changing the LAN_CLIENT flag that redirects API calls to the host.
+          const localConfigResponse = await fetch(`${window.location.origin}/api/system/lan-config`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(clientPayload),
+          });
+          if (!localConfigResponse.ok) {
+            const errorBody = await localConfigResponse.json().catch(() => ({}));
+            throw new Error(errorBody.error || 'Could not save this computer’s LAN client settings locally.');
           }
+          localStorage.setItem('eim_lan_role', 'LAN_CLIENT');
+          localStorage.setItem('eim_lan_host_ip', lanHostIp.trim());
+          localStorage.setItem('eim_lan_host_port', String(Number(lanPort) || 4200));
+          localStorage.setItem('eim_staff_name', lanStaffName.trim());
+          localStorage.setItem('eim_workstation_name', lanStaffName.trim());
         } else {
           localStorage.setItem('eim_lan_role', roleToSave);
           localStorage.removeItem('eim_lan_host_ip');
@@ -867,8 +851,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         }
       }
 
-      // Automatically synchronize database persistence without requiring manual user action
-      api.autoSyncDatabaseMode(roleToSave).then(loadDiagnosticsData).catch(() => {});
+      // The host listener must not restart before its database mode transition finishes.
+      // A LAN client must never send this host-only operation to the remote office server.
+      const isLocalHostWindow = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname);
+      if (roleToSave !== 'LAN_CLIENT' && isLocalHostWindow) {
+        await api.autoSyncDatabaseMode(roleToSave);
+        await loadDiagnosticsData();
+      }
 
       if (relaunchAfterSave && electronAPI.relaunchApp) {
         await electronAPI.relaunchApp();
@@ -970,7 +959,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         setHostNewStaffMenus(
           permDefaultStaffMenus.length > 0
             ? [...permDefaultStaffMenus]
-            : ['invoices', 'invoices_other', 'quotations', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments']
+            : ['invoices', 'invoices_other', 'quotations', 'terms_library', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments']
         );
         await loadWorkstationPermissions();
         setHostCreatingStaff(false);
@@ -1024,9 +1013,9 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       const isAdmin = r.role === 'OWNER';
       let menus: string[] = [];
       if (r.role === 'OWNER') menus = permMenuCatalog.length > 0 ? permMenuCatalog.map((m) => m.id) : [];
-      else if (r.role === 'MANAGER') menus = ['dashboard', 'reports', 'work_summary', 'invoices', 'invoices_other', 'quotations', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments'];
-      else if (r.role === 'BILLING') menus = ['invoices', 'invoices_other', 'quotations', 'customers', 'products'];
-      else if (r.role === 'ACCOUNTS') menus = ['invoices', 'invoices_other', 'quotations', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments'];
+      else if (r.role === 'MANAGER') menus = ['dashboard', 'reports', 'work_summary', 'invoices', 'invoices_other', 'quotations', 'terms_library', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments'];
+      else if (r.role === 'BILLING') menus = ['invoices', 'invoices_other', 'quotations', 'terms_library', 'customers', 'products'];
+      else if (r.role === 'ACCOUNTS') menus = ['invoices', 'invoices_other', 'quotations', 'terms_library', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments'];
       else if (r.role === 'INVENTORY') menus = ['products', 'purchases', 'inventory'];
       else if (r.role === 'AUDIT') menus = ['dashboard', 'reports', 'work_summary'];
       return {
@@ -1162,7 +1151,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         setHostNewStaffMenus(
           permDefaultStaffMenus.length > 0
             ? [...permDefaultStaffMenus]
-            : ['invoices', 'invoices_other', 'quotations', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments']
+            : ['invoices', 'invoices_other', 'quotations', 'terms_library', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments']
         );
         await loadWorkstationPermissions();
       } else if (pinPromptState.type === 'BATCH_STAFF') {
@@ -2113,34 +2102,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
                 <div className="space-y-4 text-xs">
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block font-semibold text-black dark:text-slate-300">Default Invoice Terms &amp; Conditions (Prints on every invoice):</label>
-                      <button
-                        type="button"
-                        onClick={() => updateCompanyField('default_invoice_terms', DEFAULT_VARUN_INVOICE_TERMS)}
-                        className="text-[11px] text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
-                        title="Fill standard 6-point warranty & payment terms"
-                      >
-                        Reset to Standard Defaults
-                      </button>
-                    </div>
-                    <textarea
-                      rows={8}
-                      value={
-                        company.default_invoice_terms !== undefined && company.default_invoice_terms !== null && company.default_invoice_terms !== ''
-                          ? company.default_invoice_terms
-                          : DEFAULT_VARUN_INVOICE_TERMS
-                      }
-                      onChange={(e) => updateCompanyField('default_invoice_terms', e.target.value)}
-                      placeholder={DEFAULT_VARUN_INVOICE_TERMS}
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500 leading-relaxed"
-                    />
-                    <p className="text-[11px] text-black dark:text-slate-400 mt-1">
-                      All points entered here will automatically be pre-filled on every new invoice. You can add, edit, or renumber points anytime.
-                    </p>
-                  </div>
-
-                  <div>
                     <label className="block font-semibold text-black dark:text-slate-300 mb-1">Default Invoice Notes / Bank Remittance instructions:</label>
                     <textarea
                       rows={3}
@@ -2188,34 +2149,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                       }
                       className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
                     />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block font-semibold text-black dark:text-slate-300">Default Quotation Terms &amp; Conditions:</label>
-                      <button
-                        type="button"
-                        onClick={() => updateCompanyField('default_quotation_terms', DEFAULT_VARUN_QUOTATION_TERMS)}
-                        className="text-[11px] text-black hover:text-black dark:text-slate-400 dark:hover:text-slate-200 font-semibold cursor-pointer"
-                        title="Fill standard 5-point quotation terms"
-                      >
-                        Reset to Standard Defaults
-                      </button>
-                    </div>
-                    <textarea
-                      rows={8}
-                      value={
-                        company.default_quotation_terms !== undefined && company.default_quotation_terms !== null && company.default_quotation_terms !== ''
-                          ? company.default_quotation_terms
-                          : DEFAULT_VARUN_QUOTATION_TERMS
-                      }
-                      onChange={(e) => updateCompanyField('default_quotation_terms', e.target.value)}
-                      placeholder={DEFAULT_VARUN_QUOTATION_TERMS}
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500 leading-relaxed"
-                    />
-                    <p className="text-[11px] text-black dark:text-slate-400 mt-1">
-                      All points entered here will automatically be pre-filled on every new quotation. You can add, edit, or renumber points anytime. You can also edit them per quotation while preparing it.
-                    </p>
                   </div>
 
                   <div>
@@ -3004,7 +2937,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               <button
                                 type="button"
                                 disabled={lanSaving}
-                                onClick={() => handleSaveLanDesktopConfig(false, 'LAN_HOST')}
+                                onClick={() => handleSaveLanDesktopConfig(true, 'LAN_HOST')}
                                 className="px-3.5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
                               >
                                 {lanSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
@@ -3125,7 +3058,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                             : 'bg-slate-100 dark:bg-slate-700 text-black dark:text-slate-300 border-slate-200 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600'
                                         }`}
                                       >
-                                        Owner / Full Admin (All 15 Access)
+                                        Owner / Full Admin (All 16 Access)
                                       </button>
                                       <button
                                         type="button"
@@ -3138,6 +3071,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                             'invoices',
                                             'invoices_other',
                                             'quotations',
+                                            'terms_library',
                                             'customers',
                                             'suppliers',
                                             'products',
@@ -3147,7 +3081,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           ]);
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
-                                          !hostNewStaffIsAdmin && hostNewStaffMenus.length === 12
+                                          !hostNewStaffIsAdmin && hostNewStaffMenus.length === 13
                                             ? 'bg-white dark:bg-slate-800 text-black dark:text-white border border-slate-900 dark:border-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300'
                                         }`}
@@ -3162,12 +3096,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                             'invoices',
                                             'invoices_other',
                                             'quotations',
+                                            'terms_library',
                                             'customers',
                                             'products',
                                           ]);
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
-                                          !hostNewStaffIsAdmin && hostNewStaffMenus.length === 5
+                                          !hostNewStaffIsAdmin && hostNewStaffMenus.length === 6
                                             ? 'bg-white dark:bg-slate-800 text-black dark:text-white border border-slate-900 dark:border-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300'
                                         }`}
@@ -3182,6 +3117,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                             'invoices',
                                             'invoices_other',
                                             'quotations',
+                                            'terms_library',
                                             'customers',
                                             'suppliers',
                                             'products',
@@ -3191,7 +3127,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           ]);
                                         }}
                                         className={`px-2 py-0.5 rounded font-semibold ${
-                                          !hostNewStaffIsAdmin && hostNewStaffMenus.length === 9
+                                          !hostNewStaffIsAdmin && hostNewStaffMenus.length === 10
                                             ? 'bg-white dark:bg-slate-800 text-black dark:text-white border border-slate-900 dark:border-white shadow-xs'
                                             : 'bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-black dark:text-slate-300'
                                         }`}

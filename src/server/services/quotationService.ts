@@ -7,13 +7,12 @@ import { calculateLineItem, calculateDocumentTotals } from '../finance/decimalCa
 import { convertAmountToWords } from '../finance/numberToWords';
 import { QuotationSequenceService } from './quotationSequenceService';
 import { InvoiceService } from './invoiceService';
-
-export const DEFAULT_VARUN_TERMS = `Terms &Conditions: No warranty for burn / Physical Damage.
-1. Taxes: Inclusive of GST
-2. Payment: 100% Advance along with PO
-3. Validity: 7 Days
-4. Delivery: 1 week form the date of PO
-5. Installation and transport Included.`;
+import {
+  resolveSupplierStateCode,
+  resolvePlaceOfSupplyStateCode,
+  isInterStateSupply,
+  stateNameFromCode,
+} from '../../shared/gstUtils';
 
 export class QuotationService {
   constructor(private db: Knex, private invoiceService: InvoiceService) {}
@@ -103,10 +102,27 @@ export class QuotationService {
         branch = await trx('branches').where({ id: newBranchId }).first();
       }
 
-      // Telangana (36) is Varun Systems' default state if unspecified
-      const supplierStateCode = branch?.state_code || '36';
-      const posCode = input.place_of_supply_code || input.customer_state_code || supplierStateCode;
-      const isInterState = supplierStateCode !== posCode;
+      const comp = await trx('companies').where({ id: companyId }).first();
+      const custRec = input.customer_id
+        ? await trx('customers').where({ id: input.customer_id, company_id: companyId }).first()
+        : null;
+
+      const supplierStateCode = resolveSupplierStateCode(comp, branch, '36');
+      const resolvedPosStateInput = input.place_of_supply_state || input.customer_state || custRec?.state || '';
+      const posCode = resolvePlaceOfSupplyStateCode({
+        placeOfSupplyCode: input.place_of_supply_code,
+        placeOfSupplyState: resolvedPosStateInput,
+        customerStateCode: custRec?.state_code || input.customer_state_code,
+        customerState: custRec?.state,
+        customerGstin: input.customer_gstin || custRec?.gstin,
+        fallbackStateCode: supplierStateCode,
+      });
+      const isInterState = isInterStateSupply(
+        supplierStateCode,
+        posCode,
+        comp?.state || branch?.state,
+        resolvedPosStateInput
+      );
 
       // Calculate Line Items using exact decimal math
       const calculatedItems: QuotationItem[] = [];
@@ -220,28 +236,25 @@ export class QuotationService {
       let customerGstin = input.customer_gstin;
       let billingAddress = input.billing_address;
       let shippingAddress = input.shipping_address;
-      let posState = input.place_of_supply_state || input.customer_state;
-      let posCodeToUse = posCode;
+      let posState = resolvedPosStateInput;
+      const posCodeToUse = posCode;
 
-      if (input.customer_id) {
-        const custRec = await trx('customers').where({ id: input.customer_id, company_id: companyId }).first();
-        if (custRec) {
-          customerName = customerName || custRec.name;
-          customerGstin = customerGstin || custRec.gstin;
-          billingAddress = billingAddress || custRec.billing_address || custRec.address || '';
-          shippingAddress = shippingAddress || custRec.shipping_address || billingAddress || '';
-          posState = posState || custRec.state;
-          if (!input.place_of_supply_code && custRec.state_code) {
-            posCodeToUse = custRec.state_code;
-          }
-        }
+      if (custRec) {
+        customerName = customerName || custRec.name;
+        customerGstin = customerGstin || custRec.gstin;
+        billingAddress = billingAddress || custRec.billing_address || custRec.address || '';
+        shippingAddress = shippingAddress || custRec.shipping_address || billingAddress || '';
+        posState = posState || custRec.state;
+      }
+      if (!posState && posCodeToUse) {
+        posState = stateNameFromCode(posCodeToUse);
       }
 
       if (!customerName) {
         customerName = 'Walk-in Customer';
       }
 
-      const terms = input.terms_and_conditions || input.terms_conditions || DEFAULT_VARUN_TERMS;
+      const terms = String(input.terms_and_conditions ?? input.terms_conditions ?? '').trim();
 
       const quotation: Quotation = {
         id: quotationId,
@@ -348,9 +361,41 @@ export class QuotationService {
       }
 
       const now = new Date().toISOString();
-      const supplierStateCode = '36';
-      const posCode = input.place_of_supply_code || input.customer_state_code || existing.place_of_supply_code || supplierStateCode;
-      const isInterState = supplierStateCode !== posCode;
+      const comp = await trx('companies').where({ id: companyId }).first();
+      let branch = null;
+      if (input.branch_id || existing.branch_id) {
+        branch = await trx('branches').where({ id: input.branch_id || existing.branch_id, company_id: companyId }).first();
+      }
+      if (!branch) {
+        branch = await trx('branches').where({ company_id: companyId, is_default: true }).first()
+          || await trx('branches').where({ company_id: companyId }).first();
+      }
+      const customerId = input.customer_id !== undefined ? input.customer_id : existing.customer_id;
+      const customerChanged = input.customer_id !== undefined && input.customer_id !== existing.customer_id;
+      const custRec = customerId
+        ? await trx('customers').where({ id: customerId, company_id: companyId }).first()
+        : null;
+
+      const supplierStateCode = resolveSupplierStateCode(comp, branch, '36');
+      const posStateForUpdate =
+        input.place_of_supply_state ||
+        input.customer_state ||
+        (customerChanged ? custRec?.state : (custRec?.state || existing.place_of_supply_state)) ||
+        '';
+      const posCode = resolvePlaceOfSupplyStateCode({
+        placeOfSupplyCode: input.place_of_supply_code,
+        placeOfSupplyState: posStateForUpdate,
+        customerStateCode: custRec?.state_code || input.customer_state_code,
+        customerState: custRec?.state,
+        customerGstin: input.customer_gstin || custRec?.gstin,
+        fallbackStateCode: customerChanged ? supplierStateCode : (existing.place_of_supply_code || supplierStateCode),
+      });
+      const isInterState = isInterStateSupply(
+        supplierStateCode,
+        posCode,
+        comp?.state || branch?.state,
+        posStateForUpdate
+      );
 
       const calculatedItems: QuotationItem[] = [];
       const lineInputs = input.items || [];
@@ -426,7 +471,10 @@ export class QuotationService {
       });
 
       const amountInWords = convertAmountToWords(docTotals.grandTotal);
-      const terms = input.terms_and_conditions || input.terms_conditions || existing.terms_conditions || DEFAULT_VARUN_TERMS;
+      const terms =
+        input.terms_and_conditions !== undefined || input.terms_conditions !== undefined
+          ? String(input.terms_and_conditions ?? input.terms_conditions ?? '').trim()
+          : existing.terms_and_conditions || '';
 
       const updateData: any = {
         quotation_date: input.quotation_date || existing.quotation_date,
@@ -436,7 +484,7 @@ export class QuotationService {
         customer_gstin: input.customer_gstin !== undefined ? input.customer_gstin : existing.customer_gstin,
         billing_address: input.billing_address !== undefined ? input.billing_address : existing.billing_address,
         shipping_address: input.shipping_address !== undefined ? input.shipping_address : existing.shipping_address,
-        place_of_supply_state: input.place_of_supply_state || existing.place_of_supply_state,
+        place_of_supply_state: posStateForUpdate || (posCode ? stateNameFromCode(posCode) : '') || existing.place_of_supply_state,
         place_of_supply_code: posCode,
         subtotal: docTotals.subtotal,
         overall_discount_amount: docTotals.overallDiscountAmount,

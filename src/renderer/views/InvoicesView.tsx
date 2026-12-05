@@ -1,11 +1,16 @@
 // src/renderer/views/InvoicesView.tsx - Invoicing Engine, Template Selection, Document Viewer & Cancellation
 import React, { useState, useEffect, useMemo } from 'react';
 import Decimal from 'decimal.js';
-import { Invoice, Customer, Product, DocumentType, LetterheadTemplate, CustomerBankAccount } from '../../shared/types';
+import { Invoice, Customer, Product, DocumentType, LetterheadTemplate, CustomerBankAccount, Company } from '../../shared/types';
 import { getCompanyBankOptions, findMatchingBankIndex, resolveSelectedBankFields } from '../utils/bankUtils';
 import { api } from '../services/api';
 import { formatIndianCurrency, calculateLineItem, calculateDocumentTotals } from '../../server/finance/decimalCalc';
 import { GST_RATES } from '../../shared/constants';
+import {
+  resolveSupplierStateCode,
+  resolvePlaceOfSupplyStateCode,
+  isInterStateSupply,
+} from '../../shared/gstUtils';
 import { SearchableSelect } from '../components/SearchableSelect';
 import { ModalPortal } from '../components/ModalPortal';
 import { QuickAddCustomerModal } from '../components/QuickAddCustomerModal';
@@ -45,33 +50,6 @@ const SALES_DOC_TYPES: { value: DocumentType; label: string }[] = [
   { value: 'TAX_INVOICE', label: 'GST Tax Invoice' },
   { value: 'SERVICE_INVOICE', label: 'Service Invoice' },
 ];
-
-export const DEFAULT_VARUN_INVOICE_TERMS = `1. Goods once sold will not be taken back.
-2. Provider as per OEM Terms & Conditions.
-3. Standard warranty 11 months from the date of invoice.
-4. Warranty provided by Manufacturer's Authorized Service.
-5. Payments should be sent through A/C payee only.
-6. Payments should be made within 14 days otherwise interest will be charged @24% P.A.
-Thanking you and assuring of our best services and attention at all times.`;
-
-export const DEFAULT_VARUN_SHREE_INVOICE_TERMS = `1. Goods once sold will not be taken back.
-2. All disputes are subjected to local jurisdiction.
-3. Cheque Bounce Will Be Charged Rs.500/-+Taxes
-4. All payments Chqes/DD Payable to the Company.
-5. Warranty as per manufacturers standard warranty policy and shall be directly provided by the company.
-6. Payments should be made within 14 days otherwise interest will be charged @24% P.A.
-Thanking you and assuring of our best services and attention at all times.`;
-
-export const isVarunShreeTemplateId = (id?: string) => {
-  if (!id) return false;
-  const lower = id.toLowerCase();
-  return (
-    id === 'builtin-varun-shree-igst-invoice' ||
-    id === 'builtin-varun-shree-invoice-normal-gst' ||
-    lower.includes('varun shree') ||
-    lower.includes('varun sree')
-  );
-};
 
 function addDaysIso(dateStr: string, days: number): string {
   const part = (dateStr || '').split('T')[0];
@@ -219,10 +197,10 @@ export const InvoicesView: React.FC<Props> = ({
   ]);
   const [topMarginMm, setTopMarginMm] = useState<number>(55);
   const [bottomMarginMm, setBottomMarginMm] = useState<number>(32);
-  const [companyDefaultTerms, setCompanyDefaultTerms] = useState<string>(DEFAULT_VARUN_INVOICE_TERMS);
+  const [companyInfo, setCompanyInfo] = useState<Company | null>(null);
   const [companyBankOptions, setCompanyBankOptions] = useState<CustomerBankAccount[]>([]);
   const [selectedBankIdx, setSelectedBankIdx] = useState<string>('');
-  const [termsAndConditions, setTermsAndConditions] = useState<string>(DEFAULT_VARUN_INVOICE_TERMS);
+  const [termsAndConditions, setTermsAndConditions] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
   const [savingToCatalogIdx, setSavingToCatalogIdx] = useState<number | null>(null);
 
@@ -452,14 +430,8 @@ export const InvoicesView: React.FC<Props> = ({
         setSelectedLetterheadId(comp.default_letterhead_id);
         setActiveLetterheadId(comp.default_letterhead_id);
       }
+      setCompanyInfo(comp);
       setCompanyBankOptions(getCompanyBankOptions(comp));
-      const isVarunShree = isVarunShreeTemplateId(defTemplate?.id);
-      const loadedTerms = isVarunShree
-        ? DEFAULT_VARUN_SHREE_INVOICE_TERMS
-        : ((comp?.default_invoice_terms && comp.default_invoice_terms.trim()) || DEFAULT_VARUN_INVOICE_TERMS);
-      setCompanyDefaultTerms(loadedTerms);
-      setTermsAndConditions((prev) => (!prev || prev === DEFAULT_VARUN_INVOICE_TERMS || prev === DEFAULT_VARUN_SHREE_INVOICE_TERMS ? loadedTerms : prev));
-
       const staffList = ((wsRes as any)?.workstations || [])
         .map((w: any) => (w.name || w.device_name || '').trim())
         .filter((name: string) => name && name !== 'local-host-pc' && name !== 'Office PC');
@@ -801,7 +773,7 @@ export const InvoicesView: React.FC<Props> = ({
       setCreatorName(target.created_by_device_name || '');
       setTopMarginMm(target.top_margin_mm !== undefined && target.top_margin_mm !== null ? Number(target.top_margin_mm) : 55);
       setBottomMarginMm(target.bottom_margin_mm !== undefined && target.bottom_margin_mm !== null ? Number(target.bottom_margin_mm) : 32);
-      setTermsAndConditions(target.terms_conditions || companyDefaultTerms || DEFAULT_VARUN_INVOICE_TERMS);
+      setTermsAndConditions(target.terms_conditions || '');
       setNotes(target.notes || '');
       setSelectedBankIdx(findMatchingBankIndex(companyBankOptions, target));
 
@@ -1034,16 +1006,25 @@ export const InvoicesView: React.FC<Props> = ({
         is_custom: false,
       },
     ]);
-    setTermsAndConditions(
-      isVarunShreeTemplateId(selectedTemplateId)
-        ? DEFAULT_VARUN_SHREE_INVOICE_TERMS
-        : companyDefaultTerms || DEFAULT_VARUN_INVOICE_TERMS
-    );
+    setTermsAndConditions('');
     setTopMarginMm(55);
     setBottomMarginMm(32);
     setNotes('');
     setSelectedBankIdx('');
   };
+
+  const previewIsInterState = useMemo(() => {
+    const cust = customers.find((c) => c.id === selectedCustomerId);
+    if (!cust || !companyInfo) return false;
+    const supCode = resolveSupplierStateCode(companyInfo, null, '');
+    const posCode = resolvePlaceOfSupplyStateCode({
+      customerStateCode: cust.state_code,
+      customerState: cust.state,
+      customerGstin: cust.gstin,
+      fallbackStateCode: supCode,
+    });
+    return isInterStateSupply(supCode, posCode, companyInfo.state, cust.state);
+  }, [customers, selectedCustomerId, companyInfo]);
 
   // Compute live preview totals for Create Invoice modal using Decimal precision
   const previewCalculatedLines = items.map((it) =>
@@ -1052,7 +1033,7 @@ export const InvoicesView: React.FC<Props> = ({
       rate: it.rate || 0,
       gstRate: it.gst_rate || 0,
       isTaxInclusive: Boolean(it.is_tax_inclusive),
-      isInterState: false,
+      isInterState: previewIsInterState,
     })
   );
   const previewDocTotals = calculateDocumentTotals({ items: previewCalculatedLines });
@@ -1953,7 +1934,10 @@ export const InvoicesView: React.FC<Props> = ({
                   </div>
                   <select
                     value={docType}
-                    onChange={(e) => setDocType(e.target.value as DocumentType)}
+                    onChange={(e) => {
+                      const nextDocType = e.target.value as DocumentType;
+                      setDocType(nextDocType);
+                    }}
                     className="w-full h-9 border border-slate-300 dark:border-slate-600 rounded-lg px-3 text-xs bg-white dark:bg-slate-700 font-medium outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
                   >
                     {allowedDocTypes.map((opt) => (
@@ -2085,15 +2069,6 @@ export const InvoicesView: React.FC<Props> = ({
                     value={selectedTemplateId}
                     onChange={(val) => {
                       setSelectedTemplateId(val);
-                      if (isVarunShreeTemplateId(val)) {
-                        if (!termsAndConditions || termsAndConditions === DEFAULT_VARUN_INVOICE_TERMS) {
-                          setTermsAndConditions(DEFAULT_VARUN_SHREE_INVOICE_TERMS);
-                        }
-                      } else {
-                        if (!termsAndConditions || termsAndConditions === DEFAULT_VARUN_SHREE_INVOICE_TERMS) {
-                          setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_INVOICE_TERMS);
-                        }
-                      }
                     }}
                     placeholder="Select print template..."
                   />
@@ -2486,9 +2461,16 @@ export const InvoicesView: React.FC<Props> = ({
                   </button>
                 </div>
 
-                <div className="flex items-center space-x-4 text-xs bg-slate-50 dark:bg-slate-900/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                <div className="flex flex-wrap items-center gap-3 text-xs bg-slate-50 dark:bg-slate-900/60 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
                   <span className="text-black">Taxable: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalTaxableValue)}</strong></span>
-                  <span className="text-black">Tax: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalTax)}</strong></span>
+                  {previewIsInterState ? (
+                    <span className="text-black">IGST: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalIgst)}</strong></span>
+                  ) : (
+                    <>
+                      <span className="text-black">CGST: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalCgst)}</strong></span>
+                      <span className="text-black">SGST: <strong className="text-black dark:text-slate-200">{formatIndianCurrency(previewDocTotals.totalSgst)}</strong></span>
+                    </>
+                  )}
                   <span className="text-black">Grand Total: <strong className="text-black text-sm font-bold">{formatIndianCurrency(previewDocTotals.grandTotal)}</strong></span>
                 </div>
               </div>
@@ -2531,21 +2513,10 @@ export const InvoicesView: React.FC<Props> = ({
                 <div>
                   <TermsSelectorBox
                     companyId={companyId}
-                    docType="INVOICE"
-                    label={
-                      isVarunShreeTemplateId(selectedTemplateId)
-                        ? 'Terms & Conditions (Compact Format)'
-                        : 'Terms & Conditions (Standard)'
-                    }
+                    docType={docType === 'TAX_INVOICE' ? 'INVOICE' : docType}
+                    label={`Terms & Conditions (${allowedDocTypes.find((d) => d.value === docType)?.label || docType})`}
                     value={termsAndConditions}
                     onChange={setTermsAndConditions}
-                    onResetDefault={() => {
-                      if (isVarunShreeTemplateId(selectedTemplateId)) {
-                        setTermsAndConditions(DEFAULT_VARUN_SHREE_INVOICE_TERMS);
-                      } else {
-                        setTermsAndConditions(companyDefaultTerms || DEFAULT_VARUN_INVOICE_TERMS);
-                      }
-                    }}
                     placeholder="Enter invoice terms and conditions..."
                   />
                 </div>
