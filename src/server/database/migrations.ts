@@ -1395,4 +1395,20 @@ export async function runMigrations(db: Knex): Promise<void> {
       table.string('updated_at').notNullable();
     });
   }
+
+  // High-volume performance indexes (safe for both fresh and existing SQLite/PostgreSQL DBs)
+  const perfIndexes = [
+    'CREATE INDEX IF NOT EXISTS idx_invoices_company_created_at ON invoices (company_id, created_at)',
+    'CREATE INDEX IF NOT EXISTS idx_invoices_company_invoice_date ON invoices (company_id, invoice_date)',
+    'CREATE INDEX IF NOT EXISTS idx_customers_company_mobile ON customers (company_id, mobile)',
+    'CREATE INDEX IF NOT EXISTS idx_products_company_sku ON products (company_id, sku)',
+    'CREATE INDEX IF NOT EXISTS idx_inv_tx_company_ref_doc ON inventory_transactions (company_id, reference_document_id)',
+  ];
+  for (const sql of perfIndexes) {
+    try {
+      await db.raw(sql);
+    } catch {
+      // ignore if dialect/index already exists
+    }
+  }
 }

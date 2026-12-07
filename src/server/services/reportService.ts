@@ -3,6 +3,7 @@ import { Knex } from 'knex';
 import Decimal from 'decimal.js';
 import ExcelJS from 'exceljs';
 import { generateHsnSummary, HsnSummaryRow, validateGSTIN } from '../finance/gstEngine';
+import { whereInChunked } from '../database/queryUtils';
 import { INDIAN_STATES } from '../../shared/constants';
 import { InvoiceItem } from '../../shared/types';
 
@@ -400,9 +401,7 @@ export class ReportService {
       totalTax = totalTax.add(new Decimal(inv.total_tax).mul(factor));
     }
 
-    const items: InvoiceItem[] = invoiceIds.length > 0
-      ? await this.db('invoice_items').whereIn('invoice_id', invoiceIds)
-      : [];
+    const items: InvoiceItem[] = await whereInChunked(this.db, 'invoice_items', 'invoice_id', invoiceIds);
 
     const hsnSummary = generateHsnSummary(items);
 
@@ -452,9 +451,7 @@ export class ReportService {
     }
 
     const invoiceIds = includedInvoices.map((i) => i.id);
-    const allItems: any[] = invoiceIds.length > 0
-      ? await this.db('invoice_items').whereIn('invoice_id', invoiceIds).orderBy('sort_order', 'asc')
-      : [];
+    const allItems: any[] = await whereInChunked(this.db, 'invoice_items', 'invoice_id', invoiceIds, 'sort_order', 'asc');
 
     const itemsByInvoiceId = new Map<string, any[]>();
     for (const it of allItems) {
@@ -512,7 +509,7 @@ export class ReportService {
     for (const inv of includedInvoices) {
       const gstin = (inv.customer_gstin || '').toUpperCase().trim();
       const isRegistered = gstin.length === 15;
-      const isValidGst = isRegistered ? validateGSTIN(gstin).isValid : false;
+      const isValidGst = isRegistered ? validateGSTIN(gstin) : false;
       if (isRegistered && !isValidGst) {
         mismatchCount++;
       }
@@ -734,9 +731,9 @@ export class ReportService {
         tableNo: '12',
         voucherCount: hsnSummary.length,
         taxableValue: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.taxable_value || 0)), new Decimal(0)).toFixed(2),
-        integratedTax: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.igst_amount || 0)), new Decimal(0)).toFixed(2),
-        centralTax: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.cgst_amount || 0)), new Decimal(0)).toFixed(2),
-        stateTax: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.sgst_amount || 0)), new Decimal(0)).toFixed(2),
+        integratedTax: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.integrated_tax || 0)), new Decimal(0)).toFixed(2),
+        centralTax: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.central_tax || 0)), new Decimal(0)).toFixed(2),
+        stateTax: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.state_ut_tax || 0)), new Decimal(0)).toFixed(2),
         cess: '0.00',
         totalTax: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.total_tax || 0)), new Decimal(0)).toFixed(2),
         totalInvoiceValue: hsnSummary.reduce((acc, h) => acc.add(new Decimal(h.total_value || 0)), new Decimal(0)).toFixed(2),
@@ -860,7 +857,7 @@ export class ReportService {
 
     const purchaseIds = purchases.map((p) => p.id);
     if (purchaseIds.length > 0) {
-      const pItems = await this.db('purchase_invoice_items').whereIn('purchase_invoice_id', purchaseIds);
+      const pItems = await whereInChunked(this.db, 'purchase_invoice_items', 'purchase_invoice_id', purchaseIds);
       for (const pi of pItems) {
         itcTaxable = itcTaxable.add(new Decimal(pi.taxable_value || 0));
         itcIgst = itcIgst.add(new Decimal(pi.igst_amount || 0));
@@ -940,9 +937,7 @@ export class ReportService {
     const bills = await query.orderBy('bill_date', 'asc');
 
     const billIds = bills.map((b) => b.id);
-    const pItems = billIds.length > 0
-      ? await this.db('purchase_invoice_items').whereIn('purchase_invoice_id', billIds)
-      : [];
+    const pItems = await whereInChunked(this.db, 'purchase_invoice_items', 'purchase_invoice_id', billIds);
 
     const itemsByBillId = new Map<string, any[]>();
     for (const it of pItems) {
@@ -1198,9 +1193,9 @@ export class ReportService {
         total_quantity: parseFloat(row.total_quantity),
         total_value: parseFloat(row.total_value),
         taxable_value: parseFloat(row.taxable_value),
-        igst_amount: parseFloat(row.igst_amount),
-        cgst_amount: parseFloat(row.cgst_amount),
-        sgst_amount: parseFloat(row.sgst_amount),
+        igst_amount: parseFloat(row.integrated_tax),
+        cgst_amount: parseFloat(row.central_tax),
+        sgst_amount: parseFloat(row.state_ut_tax),
         cess_amount: 0,
       });
     });
@@ -1325,9 +1320,9 @@ export class ReportService {
           qty: parseFloat(h.total_quantity),
           val: parseFloat(h.total_value),
           txval: parseFloat(h.taxable_value),
-          iamt: parseFloat(h.igst_amount),
-          camt: parseFloat(h.cgst_amount),
-          samt: parseFloat(h.sgst_amount),
+          iamt: parseFloat(h.integrated_tax),
+          camt: parseFloat(h.central_tax),
+          samt: parseFloat(h.state_ut_tax),
           csamt: 0,
         })),
       },

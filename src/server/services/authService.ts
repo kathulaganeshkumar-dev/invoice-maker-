@@ -283,11 +283,6 @@ export class AuthService {
     ip_address?: string;
     user_agent?: string;
   }): Promise<{ employee: EmployeeRecord; token: string; session: AuthenticatedEmployee }> {
-    const needs = await this.needsBootstrap();
-    if (!needs) {
-      throw new Error('Host administrator account already exists. Please log in with your credentials.');
-    }
-
     const fullName = String(input.full_name || '').trim();
     const employeeCode = String(input.employee_code || '').trim().toUpperCase();
     const username = String(input.username || '').trim().toLowerCase();
@@ -303,22 +298,29 @@ export class AuthService {
     const permissions = buildFullAdminPermissions();
     const passwordHash = hashPassword(input.password);
 
-    await this.db('employees').insert({
-      id,
-      employee_code: employeeCode,
-      full_name: fullName,
-      username,
-      password_hash: passwordHash,
-      designation: String(input.designation || 'Host Administrator').trim(),
-      role: 'ADMIN',
-      status: 'ACTIVE',
-      is_admin: true,
-      permissions_json: JSON.stringify(permissions),
-      created_by: id,
-      last_login_at: now,
-      last_sync_at: now,
-      created_at: now,
-      updated_at: now,
+    await this.db.transaction(async (trx) => {
+      const row = await trx('employees').count('id as cnt').first();
+      if (Number((row as any)?.cnt || 0) > 0) {
+        throw new Error('Host administrator account already exists. Please log in with your credentials.');
+      }
+
+      await trx('employees').insert({
+        id,
+        employee_code: employeeCode,
+        full_name: fullName,
+        username,
+        password_hash: passwordHash,
+        designation: String(input.designation || 'Host Administrator').trim(),
+        role: 'ADMIN',
+        status: 'ACTIVE',
+        is_admin: true,
+        permissions_json: JSON.stringify(permissions),
+        created_by: id,
+        last_login_at: now,
+        last_sync_at: now,
+        created_at: now,
+        updated_at: now,
+      });
     });
 
     return this.createSessionForEmployee(id, {
@@ -685,6 +687,20 @@ export class AuthService {
       updated_at: new Date().toISOString(),
     });
     await this.terminateEmployeeSessions(employeeId, 'Password reset by administrator');
+  }
+
+  async changeOwnPassword(employeeId: string, currentPassword: string, newPassword: string): Promise<void> {
+    const existing = await this.db('employees').where({ id: employeeId }).first();
+    if (!existing) throw new Error('Employee not found.');
+    if (!verifyPassword(currentPassword, existing.password_hash)) {
+      throw new Error('Current password is incorrect.');
+    }
+    const passwordHash = hashPassword(newPassword);
+    await this.db('employees').where({ id: employeeId }).update({
+      password_hash: passwordHash,
+      updated_at: new Date().toISOString(),
+    });
+    await this.terminateEmployeeSessions(employeeId, 'Password changed by employee');
   }
 
   async setEmployeeStatus(employeeId: string, status: EmployeeStatus, reason?: string): Promise<EmployeeRecord> {

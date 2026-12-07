@@ -16,11 +16,14 @@ describe('Production Offline-Readiness, Durability & Precision Test Suite', () =
   let testCompany: any;
   let tempDataDir: string;
   let prevAppDataDir: string | undefined;
+  let prevAppDataPath: string | undefined;
 
   beforeAll(async () => {
     tempDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eim-offline-test-'));
     prevAppDataDir = process.env.APPDATA;
+    prevAppDataPath = process.env.APP_DATA_DIR;
     process.env.APPDATA = tempDataDir;
+    process.env.APP_DATA_DIR = tempDataDir;
 
     db = await initDatabase({ type: 'sqlite' });
     await seedInitialData(db);
@@ -40,6 +43,11 @@ describe('Production Offline-Readiness, Durability & Precision Test Suite', () =
       process.env.APPDATA = prevAppDataDir;
     } else {
       delete process.env.APPDATA;
+    }
+    if (prevAppDataPath !== undefined) {
+      process.env.APP_DATA_DIR = prevAppDataPath;
+    } else {
+      delete process.env.APP_DATA_DIR;
     }
     try {
       fs.rmSync(tempDataDir, { recursive: true, force: true });

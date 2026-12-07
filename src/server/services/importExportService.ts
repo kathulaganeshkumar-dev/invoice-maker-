@@ -4,6 +4,7 @@ import ExcelJS from 'exceljs';
 import Decimal from 'decimal.js';
 import { v4 as uuidv4 } from 'uuid';
 import { MasterDataService } from './masterDataService';
+import { whereInChunked } from '../database/queryUtils';
 import { PurchaseService } from './purchaseService';
 import { PaymentService } from './paymentService';
 import { CustomerBankAccount, CustomerType, PaymentMethod } from '../../shared/types';
@@ -573,9 +574,7 @@ export class ImportExportService {
 
     const whMap = new Map<string, string>(warehouses.map((w: any) => [w.id, `${w.name} (${w.code})`]));
     const billIds = bills.map((b: any) => b.id);
-    const items = billIds.length > 0
-      ? await this.db('purchase_invoice_items').whereIn('purchase_invoice_id', billIds)
-      : [];
+    const items = await whereInChunked(this.db, 'purchase_invoice_items', 'purchase_invoice_id', billIds);
     const billMap = new Map<string, any>(bills.map((b: any) => [b.id, b]));
 
     const workbook = new ExcelJS.Workbook();
@@ -793,9 +792,7 @@ export class ImportExportService {
     ]);
 
     const payIds = payments.map((p: any) => p.id);
-    const allocations = payIds.length > 0
-      ? await this.db('payment_allocations').whereIn('payment_id', payIds)
-      : [];
+    const allocations = await whereInChunked(this.db, 'payment_allocations', 'payment_id', payIds);
 
     const allocMap = new Map<string, any[]>();
     for (const a of allocations) {
@@ -884,9 +881,7 @@ export class ImportExportService {
     ]);
 
     const payIds = payments.map((p: any) => p.id);
-    const allocations = payIds.length > 0
-      ? await this.db('payment_allocations').whereIn('payment_id', payIds)
-      : [];
+    const allocations = await whereInChunked(this.db, 'payment_allocations', 'payment_id', payIds);
 
     const allocMap = new Map<string, any[]>();
     for (const a of allocations) {

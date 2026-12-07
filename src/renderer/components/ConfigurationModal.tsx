@@ -154,6 +154,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
   const [hostNewStaffPassword, setHostNewStaffPassword] = useState<string>('');
   const [workstationNewPasswords, setWorkstationNewPasswords] = useState<Record<string, string>>({});
   const [adminNewLoginPassword, setAdminNewLoginPassword] = useState<string>('');
+  const [adminCurrentLoginPassword, setAdminCurrentLoginPassword] = useState<string>('');
   const [adminPwdSaving, setAdminPwdSaving] = useState<boolean>(false);
   const [hostNewStaffIsAdmin, setHostNewStaffIsAdmin] = useState<boolean>(false);
   const [hostNewStaffMenus, setHostNewStaffMenus] = useState<string[]>([
@@ -3519,9 +3520,16 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               Change My Login Password (Admin / Current Account)
                             </div>
                             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                              Update the login password for your currently signed-in account (minimum 6 characters).
+                              Enter your current password and a new password (minimum 6 characters).
                             </p>
                             <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <input
+                                type="password"
+                                value={adminCurrentLoginPassword}
+                                onChange={(e) => setAdminCurrentLoginPassword(e.target.value)}
+                                placeholder="Current password"
+                                className="flex-1 min-w-[180px] border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100"
+                              />
                               <input
                                 type="password"
                                 value={adminNewLoginPassword}
@@ -3531,11 +3539,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               />
                               <button
                                 type="button"
-                                disabled={adminPwdSaving || adminNewLoginPassword.trim().length < 6}
+                                disabled={adminPwdSaving || !adminCurrentLoginPassword || adminNewLoginPassword.trim().length < 6}
                                 onClick={async () => {
                                   setAdminPwdSaving(true);
                                   try {
-                                    await api.changeMyPassword(adminNewLoginPassword.trim());
+                                    await api.changeMyPassword(adminCurrentLoginPassword, adminNewLoginPassword.trim());
+                                    setAdminCurrentLoginPassword('');
                                     setAdminNewLoginPassword('');
                                     setPermStatus({
                                       success: true,

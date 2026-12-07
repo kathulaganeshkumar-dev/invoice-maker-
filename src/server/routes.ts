@@ -321,13 +321,18 @@ export function createApiRouter(db: Knex): Router {
       return null;
     }
 
-    if (p.startsWith('/employees') || p.startsWith('/monitoring')) {
+    if (p.startsWith('/employees') || p.startsWith('/monitoring') || p.includes('/activity')) {
       return { modules: ['employees'], action: 'admin' };
     }
     if (p.startsWith('/backups')) {
       return { modules: ['backup_restore'], action: m === 'GET' ? 'view' : p.includes('restore') ? 'admin' : 'create' };
     }
-    if (p === '/reset-all-data' || p.startsWith('/database/switch') || p.startsWith('/database/auto-sync')) {
+    if (
+      p === '/reset-all-data' ||
+      p.startsWith('/database/switch') ||
+      p.startsWith('/database/auto-sync') ||
+      (m !== 'GET' && (p.startsWith('/system/lan-config') || p.startsWith('/system/install-offline-update')))
+    ) {
       return { modules: ['settings'], action: 'admin' };
     }
 
@@ -338,7 +343,7 @@ export function createApiRouter(db: Knex): Router {
         ? 'export'
         : m === 'DELETE'
         ? 'delete'
-        : m === 'PUT'
+        : m === 'PUT' || m === 'PATCH'
         ? 'edit'
         : m === 'POST'
         ? 'create'
@@ -351,17 +356,20 @@ export function createApiRouter(db: Knex): Router {
     if (p.includes('/products') || p.includes('/categories') || p.includes('/units')) {
       return { modules: ['products', 'invoices', 'quotations', 'purchases'], action: m === 'GET' ? 'view' : action };
     }
-    if (p.includes('/purchase-orders') || p.includes('/purchase-invoices')) return { modules: ['purchases'], action };
+    if (p.includes('/purchases') || p.includes('/purchase-orders') || p.includes('/purchase-invoices')) return { modules: ['purchases'], action };
     if (p.includes('/inventory') || p.includes('/warehouses') || p.includes('/stock')) return { modules: ['inventory', 'stock'], action };
     if (p.includes('/customer-payments') || p.includes('/supplier-payments') || p.includes('/payments')) {
       return { modules: ['invoices', 'purchases', 'reports'], action };
     }
-    if (p.includes('/reports') || p.includes('/activity')) return { modules: ['reports', 'dashboard'], action };
+    if (p.includes('/reports')) return { modules: ['reports', 'dashboard'], action };
     if (p.includes('/import')) return { modules: ['settings', 'products', 'customers'], action: 'create' };
     if (p.includes('/export')) return { modules: ['reports'], action: 'export' };
     if (p.includes('/settings') || p.includes('/sequences') || p.includes('/terms-points') || p.includes('/letterheads') || p.includes('/workstations')) {
       if (m === 'GET') return null; // Allow reading company settings/templates/terms needed by invoice/quotation forms
       if (p.includes('/terms-points')) return { modules: ['settings', 'invoices', 'quotations'], action };
+      return { modules: ['settings'], action };
+    }
+    if (m !== 'GET' && (p === '/companies' || p.startsWith('/companies/'))) {
       return { modules: ['settings'], action };
     }
     return null;
@@ -438,11 +446,15 @@ export function createApiRouter(db: Knex): Router {
 
   router.post('/auth/change-password', async (req: Request, res: Response) => {
     try {
+      const currentPwd = String(req.body?.current_password || '');
       const newPwd = String(req.body?.new_password || '').trim();
+      if (!currentPwd) {
+        return res.status(400).json({ error: 'Current password is required.' });
+      }
       if (!newPwd || newPwd.length < 6) {
         return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
       }
-      await authService.resetEmployeePassword(req.authUser!.employeeId, newPwd);
+      await authService.changeOwnPassword(req.authUser!.employeeId, currentPwd, newPwd);
       notifySessionRevoked({ employeeId: req.authUser!.employeeId, reason: 'Password changed in Settings' });
       res.json({ success: true });
     } catch (err: any) {
@@ -1333,7 +1345,7 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.post('/companies', async (req: Request, res: Response) => {
+  router.post('/companies', requireAdmin, async (req: Request, res: Response) => {
     try {
       const company = await companyService.createCompany(req.body);
       res.status(201).json(company);
@@ -1353,7 +1365,7 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.put('/companies/:companyId', async (req: Request, res: Response) => {
+  router.put('/companies/:companyId', requireAdmin, async (req: Request, res: Response) => {
     try {
       const { companyId } = getParams(req);
       const company = await companyService.updateCompany(companyId, req.body);
@@ -1363,7 +1375,7 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.post('/companies/:companyId/default', async (req: Request, res: Response) => {
+  router.post('/companies/:companyId/default', requireAdmin, async (req: Request, res: Response) => {
     try {
       const { companyId } = getParams(req);
       await companyService.setDefaultCompany(companyId);
@@ -1396,7 +1408,7 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.post('/companies/:companyId/branches', async (req: Request, res: Response) => {
+  router.post('/companies/:companyId/branches', requireAdmin, async (req: Request, res: Response) => {
     try {
       const { companyId } = getParams(req);
       const branch = await companyService.createBranch(companyId, req.body);
@@ -1406,7 +1418,7 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.delete('/companies/:companyId/branches/:branchId', async (req: Request, res: Response) => {
+  router.delete('/companies/:companyId/branches/:branchId', requireAdmin, async (req: Request, res: Response) => {
     try {
       if (!(await isHostOrAdmin(req))) {
         return res.status(403).json({ error: 'Permission denied. Only the Host computer or Admin Owner can delete branches.' });
@@ -1419,7 +1431,7 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.put('/companies/:companyId/branches/:branchId', async (req: Request, res: Response) => {
+  router.put('/companies/:companyId/branches/:branchId', requireAdmin, async (req: Request, res: Response) => {
     try {
       const { companyId, branchId } = getParams(req);
       const branch = await companyService.updateBranch(companyId, branchId, req.body);
@@ -2278,7 +2290,7 @@ export function createApiRouter(db: Knex): Router {
         partyName: invoice.customer_name,
       }).catch(() => {});
 
-      res.json({ ...invoice, saved_on_host_path: archiveResult?.pdfPath || null });
+      res.json({ ...invoice, saved_on_host_path: archiveResult?.savedPath || null });
     } catch (err: any) {
       res.status(400).json({ error: err.message });
     }
@@ -2602,7 +2614,7 @@ export function createApiRouter(db: Knex): Router {
         partyName: q.customer_name,
       }).catch(() => {});
 
-      res.json({ ...q, saved_on_host_path: archiveResult?.pdfPath || null });
+      res.json({ ...q, saved_on_host_path: archiveResult?.savedPath || null });
     } catch (err: any) {
       res.status(400).json({ error: err.message });
     }
