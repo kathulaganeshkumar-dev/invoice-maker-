@@ -35,6 +35,11 @@ const BUSINESS_TABLES = [
   'branches',
   'companies',
   'audit_logs',
+  'sync_events',
+  'employee_login_history',
+  'employee_sessions',
+  'employees',
+  'server_connection_profiles',
   'workstation_permissions',
 ];
 

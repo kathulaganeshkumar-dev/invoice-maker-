@@ -1,6 +1,6 @@
 // src/renderer/components/Navbar.tsx - Desktop Top Navigation Bar
 import React, { useState, useEffect } from 'react';
-import { Company, Branch } from '../../shared/types';
+import { Company, Branch, AuthenticatedEmployee, HostConnectionState } from '../../shared/types';
 import {
   Building2,
   GitBranch,
@@ -17,6 +17,10 @@ import {
   Sparkles,
   ArrowRight,
   Info,
+  LogOut,
+  Wifi,
+  WifiOff,
+  RefreshCw,
 } from 'lucide-react';
 import { getIndianFinancialYear } from '../../server/services/numberingService';
 import { NotificationsBell } from './NotificationsBell';
@@ -38,6 +42,9 @@ interface Props {
   canOpenSettings?: boolean;
   hasEnteredCompany?: boolean;
   savedServerIp?: string;
+  authUser?: AuthenticatedEmployee | null;
+  connectionState?: HostConnectionState;
+  onLogout?: () => void;
 }
 
 export const Navbar: React.FC<Props> = ({
@@ -56,6 +63,9 @@ export const Navbar: React.FC<Props> = ({
   canOpenSettings = true,
   hasEnteredCompany = false,
   savedServerIp,
+  authUser,
+  connectionState = 'CONNECTED',
+  onLogout,
 }) => {
   const [liveFy, setLiveFy] = useState<string>(() => getIndianFinancialYear());
   const [isMaximized, setIsMaximized] = useState<boolean>(false);
@@ -213,6 +223,73 @@ export const Navbar: React.FC<Props> = ({
         >
           <Settings className="w-4 h-4" />
         </button>
+
+        {/* Host Connection & Sync Status Badge */}
+        {authUser && (
+          <div
+            className={`hidden xl:inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
+              connectionState === 'SYNCHRONIZED' || connectionState === 'CONNECTED'
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                : connectionState === 'SYNCHRONIZING' || connectionState === 'CONNECTING' || connectionState === 'RECONNECTING'
+                ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+                : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+            }`}
+            title={`Host Status: ${connectionState}`}
+          >
+            {connectionState === 'SYNCHRONIZING' || connectionState === 'RECONNECTING' || connectionState === 'CONNECTING' ? (
+              <RefreshCw className="w-3 h-3 animate-spin" />
+            ) : connectionState === 'CONNECTION_LOST' || connectionState === 'HOST_UNAVAILABLE' || connectionState === 'AUTHENTICATION_FAILED' ? (
+              <WifiOff className="w-3 h-3" />
+            ) : (
+              <Wifi className="w-3 h-3" />
+            )}
+            <span>
+              {connectionState === 'SYNCHRONIZED'
+                ? 'Synchronized'
+                : connectionState === 'SYNCHRONIZING'
+                ? 'Synchronizing...'
+                : connectionState === 'CONNECTED'
+                ? 'Connected'
+                : connectionState === 'CONNECTING'
+                ? 'Connecting...'
+                : connectionState === 'RECONNECTING'
+                ? 'Reconnecting...'
+                : connectionState === 'AUTHENTICATION_FAILED'
+                ? 'Auth Failed'
+                : connectionState === 'HOST_UNAVAILABLE'
+                ? 'Host Unavailable'
+                : 'Connection Lost'}
+            </span>
+          </div>
+        )}
+
+        {/* Authenticated Employee Identity & Logout */}
+        {authUser && (
+          <div className="inline-flex items-center space-x-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+            <div
+              className="hidden sm:flex flex-col text-right leading-tight"
+              title={`Username: ${authUser.username} | Device: ${authUser.deviceName}`}
+            >
+              <span className="text-[11px] font-bold text-black dark:text-slate-100">
+                {authUser.fullName}
+              </span>
+              <span className="text-[10px] text-slate-600 dark:text-slate-400">
+                {authUser.employeeCode} • {authUser.role}
+              </span>
+            </div>
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 dark:bg-slate-800 dark:hover:bg-rose-950/40 dark:text-slate-200 text-xs font-semibold transition-colors"
+                title="Sign Out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline">Logout</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Custom Desktop Window Controls (hidden automatically whenever any modal/window is open) */}
         {hasWindowControls && (

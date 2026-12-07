@@ -9,7 +9,14 @@ import { seedInitialData } from './database/seed';
 import { createApiRouter } from './routes';
 import { BackupRestoreService } from './services/backupRestoreService';
 import { logger } from './services/logger';
-import { serverEvents, NOTIFY_DATA_CHANGE } from './events';
+import {
+  serverEvents,
+  NOTIFY_DATA_CHANGE,
+  registerRealtimeClient,
+  unregisterRealtimeClient,
+} from './events';
+import { AuthService } from './services/authService';
+import { extractBearerToken } from './middleware/authMiddleware';
 
 let activeHttpServer: any = null;
 let activeWatchInterval: NodeJS.Timeout | null = null;
@@ -128,6 +135,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
         'X-EIM-Device-Name',
         'X-EIM-Admin-Pin',
         'X-EIM-Staff-Name',
+        'X-Idempotency-Key',
       ],
     };
 
@@ -206,11 +214,28 @@ export async function startServer(port = 4200): Promise<express.Express> {
   }
 
   // Mount API router
+  const authService = new AuthService(db);
   app.use('/api', createApiRouter(db));
 
-  // Health check endpoint
-  app.get('/health', (req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  // Health check endpoint with real database verification
+  app.get('/health', async (_req, res) => {
+    try {
+      await db.raw('SELECT 1');
+      res.json({
+        status: 'ok',
+        dbConnected: true,
+        timestamp: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development',
+      });
+    } catch (err: any) {
+      res.status(503).json({
+        status: 'degraded',
+        dbConnected: false,
+        code: 'DATABASE_UNAVAILABLE',
+        error: err?.message || 'Database health check failed',
+        timestamp: new Date().toISOString(),
+      });
+    }
   });
 
   // Local LAN & Tailscale network info for Direct Desktop-to-Desktop & Remote Worker setup
@@ -261,14 +286,30 @@ export async function startServer(port = 4200): Promise<express.Express> {
     }
   });
 
-  app.get('/api/realtime-sync', (req, res) => {
+  app.get('/api/realtime-sync', async (req, res) => {
+    const token = extractBearerToken(req);
+    const authUser = token ? await authService.validateSessionToken(token) : null;
+    if (!authUser) {
+      return res.status(401).json({ error: 'Authentication required for real-time sync.', code: 'AUTH_REQUIRED' });
+    }
+
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
     res.flushHeaders?.();
-    res.write(`data: ${JSON.stringify({ type: 'connected', timestamp: Date.now() })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: 'connected', employeeId: authUser.employeeId, sessionId: authUser.sessionId, timestamp: Date.now() })}\n\n`);
 
+    const clientEntry = {
+      sessionId: authUser.sessionId,
+      employeeId: authUser.employeeId,
+      deviceId: authUser.deviceId,
+      deviceName: authUser.deviceName,
+      res,
+      connectedAt: new Date().toISOString(),
+    };
     realtimeClients.add(res);
+    registerRealtimeClient(clientEntry);
+    authService.markSessionSynced(authUser.sessionId, authUser.employeeId).catch(() => {});
 
     const heartbeat = setInterval(() => {
       try {
@@ -276,12 +317,14 @@ export async function startServer(port = 4200): Promise<express.Express> {
       } catch {
         clearInterval(heartbeat);
         realtimeClients.delete(res);
+        unregisterRealtimeClient(clientEntry);
       }
     }, 20000);
 
     req.on('close', () => {
       clearInterval(heartbeat);
       realtimeClients.delete(res);
+      unregisterRealtimeClient(clientEntry);
     });
   });
 

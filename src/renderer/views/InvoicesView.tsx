@@ -155,10 +155,14 @@ export const InvoicesView: React.FC<Props> = ({
   const closeCreateModal = () => {
     setIsCreateModalOpen(false);
     setEditingInvoice(null);
+    setShowEbillReminderModal(false);
+    setEbillReminderAcknowledged(false);
     if (modalOnly && onCloseModal) {
       onCloseModal();
     }
   };
+  const [showEbillReminderModal, setShowEbillReminderModal] = useState<boolean>(false);
+  const [ebillReminderAcknowledged, setEbillReminderAcknowledged] = useState<boolean>(false);
   const [cancelModalInvoice, setCancelModalInvoice] = useState<Invoice | null>(null);
   const [cancelReason, setCancelReason] = useState<string>('');
   const [viewingInvoice, setViewingInvoice] = useState<Invoice | null>(null);
@@ -201,6 +205,7 @@ export const InvoicesView: React.FC<Props> = ({
   const [companyBankOptions, setCompanyBankOptions] = useState<CustomerBankAccount[]>([]);
   const [selectedBankIdx, setSelectedBankIdx] = useState<string>('');
   const [termsAndConditions, setTermsAndConditions] = useState<string>('');
+  const [defaultTaxInclusiveFromTerms, setDefaultTaxInclusiveFromTerms] = useState<boolean>(false);
   const [notes, setNotes] = useState<string>('');
   const [savingToCatalogIdx, setSavingToCatalogIdx] = useState<number | null>(null);
 
@@ -397,12 +402,13 @@ export const InvoicesView: React.FC<Props> = ({
 
   const loadMasterData = async () => {
     try {
-      const [cList, pList, tList, comp, wsRes] = await Promise.all([
+      const [cList, pList, tList, comp, wsRes, savedInvoiceTerms] = await Promise.all([
         api.getCustomers(companyId),
         api.getProducts(companyId),
         api.getLetterheads(companyId),
         api.getCompany(companyId).catch(() => null),
         api.getWorkstations().catch(() => ({ workstations: [] })),
+        api.getTermsPoints(companyId, 'INVOICE').catch(() => []),
       ]);
       setCustomers(cList);
       setProducts(pList);
@@ -432,6 +438,10 @@ export const InvoicesView: React.FC<Props> = ({
       }
       setCompanyInfo(comp);
       setCompanyBankOptions(getCompanyBankOptions(comp));
+      const hasTaxInclusiveTerm = (Array.isArray(savedInvoiceTerms) ? savedInvoiceTerms : []).some((pt: any) =>
+        /tax[- ]?inclusive|mrp mode/i.test(String(pt?.text || ''))
+      );
+      setDefaultTaxInclusiveFromTerms(hasTaxInclusiveTerm);
       const staffList = ((wsRes as any)?.workstations || [])
         .map((w: any) => (w.name || w.device_name || '').trim())
         .filter((name: string) => name && name !== 'local-host-pc' && name !== 'Office PC');
@@ -455,7 +465,7 @@ export const InvoicesView: React.FC<Props> = ({
         quantity: '',
         rate: '',
         gst_rate: '18.00',
-        is_tax_inclusive: false,
+        is_tax_inclusive: defaultTaxInclusiveFromTerms,
         is_custom: isCustom,
       },
     ]);
@@ -541,7 +551,7 @@ export const InvoicesView: React.FC<Props> = ({
     }
   };
 
-  const handleCreateInvoice = async () => {
+  const handleCreateInvoice = async (skipEbillReminder = false) => {
     const cust = customers.find((c) => c.id === selectedCustomerId);
     if (!cust) {
       alert('Please select a customer');
@@ -583,6 +593,16 @@ export const InvoicesView: React.FC<Props> = ({
         `Selling Price Range Warning:\n\n${priceWarnings.join('\n')}\n\nDo you still want to create this invoice with the entered rate?`
       );
       if (!proceed) return;
+    }
+
+    // E-Bill Reminder Gate: Only for GST Sales Invoice (TAX_INVOICE) when total > 49999.
+    // Standalone blocking reminder — intentionally not connected to normal notifications.
+    const isGstSalesInvoice = !isOtherMode && docType === 'TAX_INVOICE';
+    const grandTotalDec = new Decimal(previewDocTotals.grandTotal || '0');
+    if (!skipEbillReminder && isGstSalesInvoice && grandTotalDec.gt(49999)) {
+      setEbillReminderAcknowledged(false);
+      setShowEbillReminderModal(true);
+      return;
     }
 
     try {
@@ -740,7 +760,7 @@ export const InvoicesView: React.FC<Props> = ({
         if (enableAndRetry) {
           try {
             await api.updateCompanySettings(companyId, { allow_negative_stock: true });
-            await handleCreateInvoice();
+            await handleCreateInvoice(true);
             return;
           } catch (retryErr: any) {
             alert(retryErr.message || 'Error updating settings');
@@ -1916,7 +1936,7 @@ export const InvoicesView: React.FC<Props> = ({
       {isCreateModalOpen && (
         <ModalPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3">
-          <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-[96vw] max-w-[90rem] max-h-[92vh] flex flex-col overflow-hidden">
+          <div className="relative bg-white dark:bg-slate-800 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-700 w-[96vw] max-w-[90rem] max-h-[92vh] flex flex-col overflow-hidden">
             <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900/50">
               <h2 className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
                 <span>{editingInvoice ? `Edit Sales Document: ${editingInvoice.invoice_number}` : (isOtherMode ? 'Create Other Invoice / Document' : 'Create Sales Document')}</span>
@@ -2546,7 +2566,7 @@ export const InvoicesView: React.FC<Props> = ({
               </button>
               <button
                 type="button"
-                onClick={handleCreateInvoice}
+                onClick={() => handleCreateInvoice(false)}
                 className="px-4 py-1.5 rounded-lg font-bold text-xs shadow-xs border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200"
               >
                 {editingInvoice
@@ -2560,6 +2580,92 @@ export const InvoicesView: React.FC<Props> = ({
                   : 'Save as Draft'}
               </button>
             </div>
+
+            {/* Standalone E-Bill Reminder Gate centered inside Create Sales Document modal */}
+            {showEbillReminderModal && (
+              <div className="absolute inset-0 z-30 flex items-center justify-center p-4 bg-transparent">
+                <div className="bg-white dark:bg-slate-800 rounded-xl p-5 w-full max-w-md shadow-2xl border-2 border-amber-400 dark:border-amber-500 space-y-4 text-xs">
+                  <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                    <div className="flex items-center space-x-2.5">
+                      <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
+                        <AlertCircle className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-sm text-black dark:text-amber-300">
+                          E-Bill Reminder Required
+                        </h3>
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                          GST Sales Invoice exceeds ₹49,999
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowEbillReminderModal(false);
+                        setEbillReminderAcknowledged(false);
+                      }}
+                      className="text-slate-500 hover:text-black dark:hover:text-white"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs font-semibold text-black dark:text-slate-200">
+                      <span>Invoice Grand Total:</span>
+                      <span className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                        {formatIndianCurrency(previewDocTotals.grandTotal)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                      Please do the <strong>E-Bill (E-Way Bill)</strong> for this GST Sales Invoice. You must clear this reminder before saving the invoice.
+                    </p>
+                  </div>
+
+                  <label className="flex items-start space-x-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={ebillReminderAcknowledged}
+                      onChange={(e) => setEbillReminderAcknowledged(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                    />
+                    <span className="text-xs font-semibold text-black dark:text-slate-200">
+                      I have cleared the E-Bill reminder and want to proceed to save this invoice.
+                    </span>
+                  </label>
+
+                  <div className="flex justify-end space-x-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowEbillReminderModal(false);
+                        setEbillReminderAcknowledged(false);
+                      }}
+                      className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-semibold text-black dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    >
+                      Go Back
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!ebillReminderAcknowledged}
+                      onClick={() => {
+                        setShowEbillReminderModal(false);
+                        setEbillReminderAcknowledged(false);
+                        handleCreateInvoice(true);
+                      }}
+                      className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                        ebillReminderAcknowledged
+                          ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-sm'
+                          : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                      }`}
+                    >
+                      Clear Reminder & Save Invoice
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
         </ModalPortal>
@@ -2829,6 +2935,94 @@ export const InvoicesView: React.FC<Props> = ({
         </ModalPortal>
       )}
 
+      {/* Standalone E-Bill Reminder Gate for GST Sales Invoices > ₹49,999 */}
+      {showEbillReminderModal && (
+        <ModalPortal>
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-5 w-full max-w-md shadow-2xl border-2 border-amber-400 dark:border-amber-500 space-y-4 text-xs">
+              <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                <div className="flex items-center space-x-2.5">
+                  <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
+                    <AlertCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-black dark:text-amber-300">
+                      E-Bill Reminder Required
+                    </h3>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                      GST Sales Invoice exceeds ₹49,999
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEbillReminderModal(false);
+                    setEbillReminderAcknowledged(false);
+                  }}
+                  className="text-slate-500 hover:text-black dark:hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-black dark:text-slate-200">
+                  <span>Invoice Grand Total:</span>
+                  <span className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                    {formatIndianCurrency(previewDocTotals.grandTotal)}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  Please do the <strong>E-Bill (E-Way Bill)</strong> for this GST Sales Invoice. You must clear this reminder before saving the invoice.
+                </p>
+              </div>
+
+              <label className="flex items-start space-x-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={ebillReminderAcknowledged}
+                  onChange={(e) => setEbillReminderAcknowledged(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                />
+                <span className="text-xs font-semibold text-black dark:text-slate-200">
+                  I have cleared the E-Bill reminder and want to proceed to save this invoice.
+                </span>
+              </label>
+
+              <div className="flex justify-end space-x-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEbillReminderModal(false);
+                    setEbillReminderAcknowledged(false);
+                  }}
+                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-semibold text-black dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+                >
+                  Go Back
+                </button>
+                <button
+                  type="button"
+                  disabled={!ebillReminderAcknowledged}
+                  onClick={() => {
+                    setShowEbillReminderModal(false);
+                    setEbillReminderAcknowledged(false);
+                    handleCreateInvoice(true);
+                  }}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    ebillReminderAcknowledged
+                      ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-sm'
+                      : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                  }`}
+                >
+                  Clear Reminder & Save Invoice
+                </button>
+              </div>
+            </div>
+          </div>
+        </ModalPortal>
+      )}
+
       {/* Cancellation Reason Modal */}
       {cancelModalInvoice && (
         <ModalPortal>
@@ -2868,6 +3062,94 @@ export const InvoicesView: React.FC<Props> = ({
             </div>
           </div>
         </div>
+        </ModalPortal>
+      )}
+
+      {/* Standalone E-Bill Reminder Gate for GST Sales Invoices > ₹49,999 */}
+      {showEbillReminderModal && (
+        <ModalPortal>
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+            <div className="bg-white dark:bg-slate-800 rounded-xl p-5 w-full max-w-md shadow-2xl border-2 border-amber-400 dark:border-amber-500 space-y-4 text-xs">
+              <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-700 pb-3">
+                <div className="flex items-center space-x-2.5">
+                  <div className="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">
+                    <AlertCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-black dark:text-amber-300">
+                      E-Bill Reminder Required
+                    </h3>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                      GST Sales Invoice exceeds ₹49,999
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEbillReminderModal(false);
+                    setEbillReminderAcknowledged(false);
+                  }}
+                  className="text-slate-500 hover:text-black dark:hover:text-white"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-black dark:text-slate-200">
+                  <span>Invoice Grand Total:</span>
+                  <span className="text-sm font-bold text-amber-800 dark:text-amber-300">
+                    {formatIndianCurrency(previewDocTotals.grandTotal)}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  Please do the <strong>E-Bill (E-Way Bill)</strong> for this GST Sales Invoice. You must clear this reminder before saving the invoice.
+                </p>
+              </div>
+
+              <label className="flex items-start space-x-2.5 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={ebillReminderAcknowledged}
+                  onChange={(e) => setEbillReminderAcknowledged(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500"
+                />
+                <span className="text-xs font-semibold text-black dark:text-slate-200">
+                  I have cleared the E-Bill reminder and want to proceed to save this invoice.
+                </span>
+              </label>
+
+              <div className="flex justify-end space-x-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEbillReminderModal(false);
+                    setEbillReminderAcknowledged(false);
+                  }}
+                  className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-semibold text-black dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
+                >
+                  Go Back
+                </button>
+                <button
+                  type="button"
+                  disabled={!ebillReminderAcknowledged}
+                  onClick={() => {
+                    setShowEbillReminderModal(false);
+                    setEbillReminderAcknowledged(false);
+                    handleCreateInvoice(true);
+                  }}
+                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                    ebillReminderAcknowledged
+                      ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-sm'
+                      : 'bg-slate-200 dark:bg-slate-700 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                  }`}
+                >
+                  Clear Reminder & Save Invoice
+                </button>
+              </div>
+            </div>
+          </div>
         </ModalPortal>
       )}
 

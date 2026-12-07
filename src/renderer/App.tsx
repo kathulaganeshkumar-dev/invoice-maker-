@@ -1,9 +1,10 @@
 // src/renderer/App.tsx - Main Application Shell & View Routing
 import React, { useState, useEffect } from 'react';
-import { Company, Branch, Invoice } from '../shared/types';
-import { api, initDeviceIdentity, getBaseUrl } from './services/api';
+import { Company, Branch, Invoice, AuthenticatedEmployee, HostConnectionState } from '../shared/types';
+import { api, initDeviceIdentity, getBaseUrl, getAuthToken, clearAuthSession } from './services/api';
 import { Navbar } from './components/Navbar';
 import { Sidebar } from './components/Sidebar';
+import { LoginScreen } from './components/LoginScreen';
 import { CompanyBranchModal } from './components/CompanyBranchModal';
 import { ConfigurationModal } from './components/ConfigurationModal';
 import { DashboardView } from './views/DashboardView';
@@ -22,8 +23,8 @@ import { ImportExportView } from './views/ImportExportView';
 import { BackupRestoreView } from './views/BackupRestoreView';
 import { QuickAddCustomerModal } from './components/QuickAddCustomerModal';
 import { ActivityView } from './views/ActivityView';
-import { TermsLibraryManager } from './components/TermsLibraryManager';
-import { RefreshCw, Building2, PlusCircle } from 'lucide-react';
+import { EmployeeManagementView } from './views/EmployeeManagementView';
+import { RefreshCw, Building2, PlusCircle, WifiOff } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [activeCompany, setActiveCompany] = useState<Company | null>(null);
@@ -50,6 +51,28 @@ export const App: React.FC = () => {
     }
   });
   const [isOwnerOrHost, setIsOwnerOrHost] = useState<boolean>(true);
+  const [authUser, setAuthUser] = useState<AuthenticatedEmployee | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [connectionState, setConnectionState] = useState<HostConnectionState>('CONNECTING');
+
+  const deriveMenusFromEmployee = (user: AuthenticatedEmployee | null): string[] | null => {
+    if (!user || user.isAdmin) return null;
+    const p = user.permissions;
+    const menus: string[] = [];
+    if (p?.dashboard?.view) menus.push('dashboard');
+    if (p?.invoices?.view) menus.push('invoices', 'invoices_other', 'payments');
+    if (p?.quotations?.view) menus.push('quotations');
+    if (p?.customers?.view) menus.push('customers');
+    if (p?.suppliers?.view) menus.push('suppliers');
+    if (p?.products?.view) menus.push('products');
+    if (p?.purchases?.view) menus.push('purchases');
+    if (p?.inventory?.view || p?.stock?.view) menus.push('inventory');
+    if (p?.reports?.view) menus.push('reports', 'work_summary');
+    if (p?.settings?.view) menus.push('letterheads', 'import_export');
+    if (p?.backup_restore?.view) menus.push('backup_restore');
+    if (p?.employees?.admin) menus.push('employees');
+    return menus;
+  };
 
   const applyBrowserFavicon = (iconDataUrl: string | null) => {
     let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement | null;
@@ -78,29 +101,16 @@ export const App: React.FC = () => {
     }
   }, [softwareIcon]);
 
-  const loadMyPermissions = async () => {
-    try {
-      const res = await api.getMyWorkstationPermission();
-      const ws = res?.workstation;
-      if (ws) {
-        const isOwner = Boolean(
-          ws.is_admin ||
-          ws.device_id === 'HOST_LOCAL' ||
-          ws.device_name === 'Host Server (Primary PC)'
-        );
-        setIsOwnerOrHost(isOwner);
-        const menus = isOwner ? null : ws.allowed_menus;
-        setAllowedMenus(menus);
-        // Staff always allowed to open Settings to disconnect or switch to Standalone mode
-        setCanOpenSettings(true);
-        if (menus && menus.length > 0) {
-          setActiveTab((prev) => (menus.includes(prev) ? prev : (prev === 'activity' ? 'invoices' : menus[0])));
-        } else if (!isOwner && activeTab === 'activity') {
-          setActiveTab('invoices');
-        }
-      }
-    } catch {
-      // keep existing permissions on transient error
+  const loadMyPermissions = async (currentUser?: AuthenticatedEmployee | null) => {
+    const user = currentUser !== undefined ? currentUser : authUser;
+    if (!user) return;
+    const isOwner = Boolean(user.isAdmin || user.permissions?.employees?.admin);
+    setIsOwnerOrHost(isOwner);
+    const menus = deriveMenusFromEmployee(user);
+    setAllowedMenus(menus);
+    setCanOpenSettings(Boolean(isOwner || user.permissions?.settings?.view));
+    if (menus && menus.length > 0) {
+      setActiveTab((prev) => (menus.includes(prev) ? prev : menus[0]));
     }
   };
 
@@ -266,65 +276,157 @@ export const App: React.FC = () => {
       }
     };
 
-    // Auto-sync fallback timer every 30 seconds (SSE pushes real-time changes immediately)
-    const syncTimer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      syncLiveLanData();
-      loadMyPermissions();
-      checkSystemStatus();
-    }, 30000);
+    const onAuthInvalid = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ message?: string }>).detail;
+      clearAuthSession();
+      setAuthUser(null);
+      setActiveCompany(null);
+      setActiveBranch(null);
+      setHasEnteredCompany(false);
+      setIsCompanyModalOpen(false);
+      setIsConfigModalOpen(false);
+      setConnectionState('AUTHENTICATION_FAILED');
+      setAuthError(detail?.message || 'Your session has expired or been revoked by the Host Administrator.');
+    };
 
-    // Fast auto-reconnect every 3 seconds if Staff/Remote PC is still waiting for Host/Tailscale
-    const fastConnectTimer = setInterval(() => {
-      if (localStorage.getItem('eim_lan_host_ip')) {
-        setActiveCompany((current) => {
-          if (!current) {
-            syncLiveLanData();
-            loadMyPermissions();
-          }
-          return current;
-        });
+    const onHostConnection = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ online?: boolean }>).detail;
+      if (detail && detail.online === false) {
+        setConnectionState((prev) =>
+          prev === 'AUTHENTICATION_FAILED' ? prev : 'CONNECTION_LOST'
+        );
       }
-    }, 3000);
+    };
 
-    // Live Server-Sent Events (SSE) listener for instantaneous multi-PC synchronization
+    window.addEventListener('eim-software-icon-changed', onIconChanged);
+    window.addEventListener('eim-permissions-changed', onPermissionsChanged);
+    window.addEventListener('eim-auth-invalid', onAuthInvalid);
+    window.addEventListener('eim-host-connection', onHostConnection);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    bootstrap();
+
+    return () => {
+      window.removeEventListener('eim-software-icon-changed', onIconChanged);
+      window.removeEventListener('eim-permissions-changed', onPermissionsChanged);
+      window.removeEventListener('eim-auth-invalid', onAuthInvalid);
+      window.removeEventListener('eim-host-connection', onHostConnection);
+      window.removeEventListener('eim-data-sync', onPermissionsChanged);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('wheel', onWheel);
+    };
+  }, []);
+
+  // Authenticated Real-Time SSE & Strict Online Reconnection Manager
+  useEffect(() => {
+    if (!authUser) return;
+    const token = getAuthToken();
+    if (!token) return;
+
     let sseSource: EventSource | null = null;
     try {
-      const sseUrl = `${getBaseUrl()}/realtime-sync`;
+      const sseUrl = `${getBaseUrl()}/realtime-sync?token=${encodeURIComponent(token)}`;
       sseSource = new EventSource(sseUrl);
+      sseSource.onopen = () => {
+        setConnectionState('SYNCHRONIZED');
+      };
       sseSource.onmessage = (event) => {
         try {
           const payload = JSON.parse(event.data);
-          if (payload?.type === 'data-changed') {
+          if (payload?.type === 'connected') {
+            setConnectionState('SYNCHRONIZED');
+          } else if (payload?.type === 'session-revoked') {
+            clearAuthSession();
+            setAuthUser(null);
+            setActiveCompany(null);
+            setActiveBranch(null);
+            setHasEnteredCompany(false);
+            setIsCompanyModalOpen(false);
+            setIsConfigModalOpen(false);
+            setConnectionState('AUTHENTICATION_FAILED');
+            setAuthError(payload?.reason || 'Session revoked by Host Administrator.');
+          } else if (payload?.type === 'data-changed') {
+            setConnectionState('SYNCHRONIZING');
             window.dispatchEvent(new CustomEvent('eim-data-changed', { detail: payload }));
-            if (
-              payload?.entity === 'workstations' ||
-              payload?.entity === 'settings' ||
-              payload?.entity === 'companies' ||
-              payload?.entity === 'branches' ||
-              payload?.entity === 'backups'
-            ) {
-              onPermissionsChanged();
+            syncLiveLanData().finally(() => {
+              setConnectionState('SYNCHRONIZED');
+            });
+            if (payload?.entity === 'server-config') {
+              api.syncAndCacheRemoteServerConfig().catch(() => {});
+            }
+            if (payload?.entity === 'employees') {
+              api.getMe().then((r) => {
+                if (r?.session) {
+                  setAuthUser(r.session);
+                  loadMyPermissions(r.session);
+                }
+              }).catch(() => {});
             }
           }
         } catch {
           // ignore parsing error
         }
       };
+      sseSource.onerror = () => {
+        setConnectionState((prev) =>
+          prev === 'AUTHENTICATION_FAILED' ? prev : 'RECONNECTING'
+        );
+      };
     } catch {
       // EventSource not supported or blocked
     }
 
-    window.addEventListener('eim-software-icon-changed', onIconChanged);
-    window.addEventListener('eim-permissions-changed', onPermissionsChanged);
-    window.addEventListener('focus', onPermissionsChanged);
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('wheel', onWheel, { passive: true });
-    bootstrap();
+    // Strict Online Health & Session Revalidation Loop with Exponential Backoff (2s -> 4s -> 8s -> 16s -> 30s)
+    let backoffMs = 5000;
+    let monitorTimeout: ReturnType<typeof setTimeout> | null = null;
+    let cancelled = false;
+
+    const runHealthCheck = async () => {
+      if (cancelled) return;
+      const health = await api.checkHostHealthDetailed();
+      if (!health.reachable) {
+        setConnectionState((prev) =>
+          prev === 'AUTHENTICATION_FAILED' || prev === 'AUTHENTICATION_REQUIRED' ? prev : 'CONNECTION_LOST'
+        );
+        backoffMs = Math.min(30000, backoffMs === 5000 ? 2000 : backoffMs * 2);
+      } else if (!health.dbConnected) {
+        setConnectionState('DATABASE_UNAVAILABLE');
+        backoffMs = Math.min(30000, backoffMs === 5000 ? 4000 : backoffMs * 2);
+      } else {
+        backoffMs = 5000;
+        try {
+          const me = await api.getMe();
+          if (me?.session) {
+            setAuthUser(me.session);
+            loadMyPermissions(me.session);
+            setConnectionState((prev) => {
+              if (
+                prev === 'CONNECTION_LOST' ||
+                prev === 'RECONNECTING' ||
+                prev === 'HOST_UNAVAILABLE' ||
+                prev === 'SERVER_UNAVAILABLE' ||
+                prev === 'DATABASE_UNAVAILABLE'
+              ) {
+                syncLiveLanData();
+                window.dispatchEvent(new CustomEvent('eim-data-changed', { detail: { entity: 'all', action: 'reconnect-sync' } }));
+              }
+              return 'SYNCHRONIZED';
+            });
+          }
+        } catch {
+          // 401 handled by eim-auth-invalid
+        }
+      }
+      if (!cancelled) {
+        monitorTimeout = setTimeout(runHealthCheck, backoffMs);
+      }
+    };
+
+    monitorTimeout = setTimeout(runHealthCheck, 5000);
 
     return () => {
-      clearInterval(syncTimer);
-      clearInterval(fastConnectTimer);
+      cancelled = true;
+      if (monitorTimeout) clearTimeout(monitorTimeout);
       if (sseSource) {
         try {
           sseSource.close();
@@ -332,98 +434,116 @@ export const App: React.FC = () => {
           // ignore
         }
       }
-      window.removeEventListener('eim-software-icon-changed', onIconChanged);
-      window.removeEventListener('eim-permissions-changed', onPermissionsChanged);
-      window.removeEventListener('eim-data-sync', onPermissionsChanged);
-      window.removeEventListener('focus', onPermissionsChanged);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('wheel', onWheel);
     };
-  }, []);
+  }, [authUser?.sessionId]);
+
+  const loadAuthenticatedWorkspace = async (verifiedSession: AuthenticatedEmployee) => {
+    setConnectionState('SYNCHRONIZING');
+    await loadMyPermissions(verifiedSession);
+    const [companies, appSettings] = await Promise.all([
+      api.getCompanies(),
+      api.getAppSettings().catch(() => null),
+      checkSystemStatus(),
+    ]);
+
+    if (appSettings && Object.prototype.hasOwnProperty.call(appSettings, 'software_icon')) {
+      const iconVal = appSettings.software_icon || null;
+      setSoftwareIcon(iconVal);
+      const electronAPI = (window as any)?.electronAPI;
+      if (iconVal && electronAPI?.setSoftwareIcon) {
+        electronAPI.setSoftwareIcon(iconVal).catch(() => {});
+      }
+    }
+
+    if (companies.length > 0) {
+      const restoredCompId = sessionStorage.getItem('eim_restore_active_company_id');
+      if (restoredCompId) {
+        sessionStorage.removeItem('eim_restore_active_company_id');
+      }
+      const defaultComp =
+        (restoredCompId ? companies.find((c) => c.id === restoredCompId) : null) ||
+        companies.find((c) => c.is_default) ||
+        companies[0];
+      setActiveCompany(defaultComp);
+
+      const branches = await api.getBranches(defaultComp.id).catch(() => []);
+      const defaultBranch = branches.find((b) => b.is_default) || branches[0];
+      setActiveBranch(defaultBranch || null);
+      setHasEnteredCompany(true);
+      setIsCompanyModalOpen(false);
+    } else if (!verifiedSession.isAdmin) {
+      setActiveCompany(null);
+      setActiveBranch(null);
+      setHasEnteredCompany(false);
+      setIsCompanyModalOpen(false);
+    } else {
+      setActiveCompany(null);
+      setActiveBranch(null);
+      setHasEnteredCompany(false);
+      setIsCompanyModalOpen(true);
+    }
+    await api.ackSync().catch(() => {});
+    setConnectionState('SYNCHRONIZED');
+  };
 
   const bootstrap = async () => {
     try {
       await initDeviceIdentity();
-      const isStaffMode =
-        localStorage.getItem('eim_lan_role') === 'LAN_CLIENT' ||
-        Boolean(localStorage.getItem('eim_lan_host_ip'));
       const hostIp = localStorage.getItem('eim_lan_host_ip') || '';
-      const hostPort = localStorage.getItem('eim_lan_host_port') || '4200';
       if (hostIp) setSavedServerIp(hostIp);
 
-      // In browser mode: if accessed via localhost on a staff PC, automatically forward directly to Host Server
-      if (
-        isStaffMode &&
-        hostIp &&
-        (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') &&
-        !(window as any)?.electronAPI?.setLanConfig
-      ) {
-        if (hostIp !== '127.0.0.1' && hostIp !== 'localhost') {
-          window.location.replace(`http://${hostIp}:${hostPort}${window.location.pathname}`);
-          return;
-        }
+      const token = getAuthToken();
+      if (!token) {
+        setAuthUser(null);
+        setInitializing(false);
+        return;
       }
 
-      const [companies, appSettings] = await Promise.all([
-        api.getCompanies(),
-        api.getAppSettings().catch(() => null),
-        loadMyPermissions(),
-        checkSystemStatus(),
-      ]);
-
-      if (appSettings && Object.prototype.hasOwnProperty.call(appSettings, 'software_icon')) {
-        const iconVal = appSettings.software_icon || null;
-        setSoftwareIcon(iconVal);
-        const electronAPI = (window as any)?.electronAPI;
-        if (iconVal && electronAPI?.setSoftwareIcon) {
-          electronAPI.setSoftwareIcon(iconVal).catch(() => {});
-        }
+      const meRes = await api.getMe();
+      if (!meRes?.session) {
+        clearAuthSession();
+        setAuthUser(null);
+        setInitializing(false);
+        return;
       }
 
-      if (companies.length > 0) {
-        // Automatically enter active/default company so all connected machines (Host, Staff, Remote Tailscale)
-        // immediately see identical data, invoices, and full layout without blank screens.
-        const restoredCompId = sessionStorage.getItem('eim_restore_active_company_id');
-        if (restoredCompId) {
-          sessionStorage.removeItem('eim_restore_active_company_id');
-        }
-        const defaultComp =
-          (restoredCompId ? companies.find((c) => c.id === restoredCompId) : null) ||
-          companies.find((c) => c.is_default) ||
-          companies[0];
-        setActiveCompany(defaultComp);
-
-        const branches = await api.getBranches(defaultComp.id).catch(() => []);
-        const defaultBranch = branches.find((b) => b.is_default) || branches[0];
-        setActiveBranch(defaultBranch || null);
-        setHasEnteredCompany(true);
-        setIsCompanyModalOpen(false);
-      } else if (isStaffMode) {
-        // Staff PC with saved server IP: NEVER pop up "Create Company" modal.
-        // Instead, keep waiting and auto-connecting to host server
-        setActiveCompany(null);
-        setActiveBranch(null);
-        setHasEnteredCompany(false);
-        setIsCompanyModalOpen(false);
-      } else {
-        // First run on Host / Standalone PC - force open company creation modal
-        setActiveCompany(null);
-        setActiveBranch(null);
-        setHasEnteredCompany(false);
-        setIsCompanyModalOpen(true);
-      }
+      setAuthUser(meRes.session);
+      await loadAuthenticatedWorkspace(meRes.session);
     } catch (err) {
       console.error('Bootstrap error:', err);
-      const isStaffMode =
-        localStorage.getItem('eim_lan_role') === 'LAN_CLIENT' ||
-        Boolean(localStorage.getItem('eim_lan_host_ip'));
-      setActiveCompany(null);
-      setActiveBranch(null);
-      setHasEnteredCompany(false);
-      setIsCompanyModalOpen(!isStaffMode);
+      clearAuthSession();
+      setAuthUser(null);
     } finally {
       setInitializing(false);
     }
+  };
+
+  const handleLoginSuccess = async (session: AuthenticatedEmployee) => {
+    setAuthError(null);
+    setAuthUser(session);
+    setInitializing(true);
+    try {
+      await loadAuthenticatedWorkspace(session);
+    } finally {
+      setInitializing(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+    } catch {
+      // ignore
+    }
+    clearAuthSession();
+    setAuthUser(null);
+    setAuthError(null);
+    setActiveCompany(null);
+    setActiveBranch(null);
+    setHasEnteredCompany(false);
+    setIsCompanyModalOpen(false);
+    setIsConfigModalOpen(false);
+    setConnectionState('CONNECTING');
   };
 
   const handleSelectCompanyBranch = (company: Company | null, branch?: Branch | null) => {
@@ -476,8 +596,53 @@ export const App: React.FC = () => {
     );
   }
 
+  if (!authUser) {
+    return <LoginScreen onLoginSuccess={handleLoginSuccess} initialError={authError} />;
+  }
+
   return (
     <div className={`h-screen w-screen flex flex-col overflow-hidden bg-slate-50 dark:bg-slate-950 text-black dark:text-slate-100 ${isDarkMode ? 'dark' : ''}`}>
+      {/* Strict Online Policy Blocking Overlay when Host or Database Connection is Lost */}
+      {(connectionState === 'CONNECTION_LOST' ||
+        connectionState === 'HOST_UNAVAILABLE' ||
+        connectionState === 'SERVER_UNAVAILABLE' ||
+        connectionState === 'DATABASE_UNAVAILABLE' ||
+        connectionState === 'VPN_REQUIRED' ||
+        connectionState === 'RECONNECTING') && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-slate-900 border-2 border-rose-500 rounded-2xl p-6 max-w-md w-full shadow-2xl text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center mx-auto">
+              <WifiOff className="w-6 h-6" />
+            </div>
+            <h2 className="text-base font-bold text-black dark:text-slate-100">
+              {connectionState === 'DATABASE_UNAVAILABLE'
+                ? 'Central Database Temporarily Unavailable'
+                : connectionState === 'VPN_REQUIRED'
+                ? 'Private VPN Connection Required'
+                : 'Central Host Connection Lost'}
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              {connectionState === 'DATABASE_UNAVAILABLE'
+                ? 'The Host API is reachable, but the central database is temporarily unavailable. Unsaved inputs remain on screen while waiting for recovery.'
+                : 'Strict Online Policy is active. Business operations are locked until the connection to the Central Host Server is restored and your session is revalidated.'}
+            </p>
+            <div className="inline-flex items-center space-x-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              <span>Attempting automatic reconnection...</span>
+            </div>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="px-4 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                Return to Login Screen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top Navbar */}
       <Navbar
         company={activeCompany}
@@ -489,11 +654,7 @@ export const App: React.FC = () => {
         onQuickNewQuotation={() => (activeCompany ? setIsQuickQuotationOpen(true) : setIsCompanyModalOpen(true))}
         onQuickNewCustomer={() => (activeCompany ? setIsQuickCustomerOpen(true) : setIsCompanyModalOpen(true))}
         onNavigate={(tab) => {
-          if (
-            !allowedMenus ||
-            allowedMenus.includes(tab) ||
-            (tab === 'terms_library' && allowedMenus.some((id) => ['invoices', 'invoices_other', 'quotations'].includes(id)))
-          ) setActiveTab(tab);
+          if (!allowedMenus || allowedMenus.includes(tab)) setActiveTab(tab);
         }}
         isDarkMode={isDarkMode}
         onToggleTheme={toggleTheme}
@@ -501,6 +662,9 @@ export const App: React.FC = () => {
         canOpenSettings={canOpenSettings}
         hasEnteredCompany={hasEnteredCompany && !isCompanyModalOpen}
         savedServerIp={savedServerIp}
+        authUser={authUser}
+        connectionState={connectionState}
+        onLogout={handleLogout}
       />
 
       {/* Top Critical Status Banners */}
@@ -526,7 +690,6 @@ export const App: React.FC = () => {
             if (
               !allowedMenus ||
               allowedMenus.includes(tab) ||
-              (tab === 'terms_library' && allowedMenus.some((id) => ['invoices', 'invoices_other', 'quotations'].includes(id))) ||
               (tab === 'activity' && isOwnerOrHost)
             ) {
               setActiveTab(tab);
@@ -614,17 +777,6 @@ export const App: React.FC = () => {
                   isOwnerOrHost={isOwnerOrHost}
                 />
               )}
-              {activeTab === 'terms_library' && (
-                <section className="p-6 space-y-4" aria-labelledby="terms-library-heading">
-                  <div>
-                    <h1 id="terms-library-heading" className="text-xl font-bold text-black dark:text-slate-100">Other Terms</h1>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">Manage saved terms and conditions for each document type.</p>
-                  </div>
-                  <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                    <TermsLibraryManager companyId={activeCompany.id} />
-                  </div>
-                </section>
-              )}
               {activeTab === 'customers' && (
                 <CustomersView key={`customers-${activeCompany.id}`} companyId={activeCompany.id} />
               )}
@@ -648,6 +800,9 @@ export const App: React.FC = () => {
               )}
               {activeTab === 'reports' && (
                 <ReportsView key={`reports-${activeCompany.id}`} companyId={activeCompany.id} />
+              )}
+              {activeTab === 'employees' && isOwnerOrHost && (
+                <EmployeeManagementView />
               )}
               {activeTab === 'work_summary' && (
                 <WorkSummaryView key={`work_summary-${activeCompany.id}`} companyId={activeCompany.id} />

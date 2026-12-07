@@ -953,3 +953,161 @@ export interface ActivitySummary {
     quotations_count: number;
   }>;
 }
+
+export type AppModuleKey =
+  | 'dashboard'
+  | 'invoices'
+  | 'quotations'
+  | 'customers'
+  | 'suppliers'
+  | 'products'
+  | 'inventory'
+  | 'stock'
+  | 'purchases'
+  | 'reports'
+  | 'settings'
+  | 'employees'
+  | 'backup_restore';
+
+export type PermissionAction =
+  | 'view'
+  | 'create'
+  | 'edit'
+  | 'delete'
+  | 'approve'
+  | 'export'
+  | 'admin';
+
+export type ModulePermissionSet = Record<PermissionAction, boolean>;
+export type EmployeePermissions = Record<AppModuleKey, ModulePermissionSet>;
+
+export type EmployeeStatus = 'ACTIVE' | 'INACTIVE' | 'REVOKED' | 'DISABLED';
+export type EmployeeRole = 'ADMIN' | 'MANAGER' | 'BILLING' | 'ACCOUNTS' | 'WAREHOUSE' | 'VIEWER' | string;
+
+export interface EmployeeRecord {
+  id: string;
+  employee_code: string;
+  full_name: string;
+  username: string;
+  designation?: string | null;
+  role: EmployeeRole;
+  status: EmployeeStatus;
+  permissions: EmployeePermissions;
+  is_admin: boolean;
+  created_by?: string | null;
+  last_login_at?: string | null;
+  last_sync_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuthenticatedEmployee {
+  employeeId: string;
+  employeeCode: string;
+  username: string;
+  fullName: string;
+  designation?: string | null;
+  role: EmployeeRole;
+  isAdmin: boolean;
+  status: EmployeeStatus;
+  permissions: EmployeePermissions;
+  sessionId: string;
+  deviceId: string;
+  deviceName: string;
+  expiresAt: string;
+}
+
+export interface EmployeeSessionRecord {
+  id: string;
+  employee_id: string;
+  employee_code?: string;
+  full_name?: string;
+  username?: string;
+  role?: string;
+  device_id: string;
+  device_name: string;
+  ip_address?: string | null;
+  status: 'ACTIVE' | 'REVOKED' | 'EXPIRED';
+  expires_at: string;
+  last_seen_at: string;
+  last_sync_at?: string | null;
+  created_at: string;
+  revoked_at?: string | null;
+  revoked_reason?: string | null;
+  is_connected?: boolean;
+}
+
+export interface EmployeeLoginHistoryRecord {
+  id: string;
+  employee_id?: string | null;
+  username: string;
+  full_name?: string | null;
+  employee_code?: string | null;
+  device_id?: string | null;
+  device_name?: string | null;
+  ip_address?: string | null;
+  success: boolean;
+  failure_reason?: string | null;
+  created_at: string;
+}
+
+export interface SyncEventRecord {
+  id: string;
+  company_id?: string | null;
+  employee_id?: string | null;
+  employee_name?: string | null;
+  device_id?: string | null;
+  entity: string;
+  action: string;
+  record_id?: string | null;
+  idempotency_key?: string | null;
+  created_at: string;
+}
+
+export type HostConnectionState =
+  | 'CONNECTING'
+  | 'CONNECTED'
+  | 'SYNCHRONIZING'
+  | 'SYNCHRONIZED'
+  | 'CONNECTION_LOST'
+  | 'RECONNECTING'
+  | 'AUTHENTICATION_FAILED'
+  | 'AUTHENTICATION_REQUIRED'
+  | 'HOST_UNAVAILABLE'
+  | 'SERVER_UNAVAILABLE'
+  | 'SERVER_NOT_CONFIGURED'
+  | 'VPN_REQUIRED'
+  | 'DATABASE_UNAVAILABLE';
+
+export type ServerConnectionMode = 'LOCAL_DEV' | 'OFFICE_LAN' | 'PRIVATE_VPN' | 'PUBLIC_HTTPS';
+export type ServerEnvironment = 'development' | 'testing' | 'production';
+
+export interface CentralServerConfig {
+  id: string;
+  server_name: string;
+  server_hostname: string;
+  server_ip: string;
+  connection_mode: ServerConnectionMode;
+  api_protocol: 'http' | 'https';
+  api_port: number;
+  api_base_path: string;
+  db_type: 'sqlite' | 'postgres';
+  connection_timeout_ms: number;
+  retry_interval_ms: number;
+  environment: ServerEnvironment;
+  config_version: number;
+  last_successful_connection?: string | null;
+  has_previous_config?: boolean;
+  updated_at: string;
+}
+
+export interface HostMonitoringSummary {
+  total_employees: number;
+  active_employees: number;
+  inactive_employees: number;
+  connected_employees: number;
+  disconnected_employees: number;
+  active_sessions: number;
+  registered_devices: number;
+  recent_sync_count: number;
+}

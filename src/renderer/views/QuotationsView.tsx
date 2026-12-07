@@ -83,6 +83,7 @@ export const QuotationsView: React.FC<Props> = ({
   const [customerGstinInput, setCustomerGstinInput] = useState<string>('');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('');
   const [quoteDate, setQuoteDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [defaultValidityDaysFromTerms, setDefaultValidityDaysFromTerms] = useState<number>(30);
   const [validUntil, setValidUntil] = useState<string>(
     new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0]
   );
@@ -284,12 +285,13 @@ export const QuotationsView: React.FC<Props> = ({
 
   const loadMaster = async () => {
     try {
-      const [cList, pList, tList, comp, wsRes] = await Promise.all([
+      const [cList, pList, tList, comp, wsRes, savedQuoteTerms] = await Promise.all([
         api.getCustomers(companyId),
         api.getProducts(companyId),
         api.getLetterheads(companyId),
         api.getCompany(companyId).catch(() => null),
         api.getWorkstations().catch(() => ({ workstations: [] })),
+        api.getTermsPoints(companyId, 'QUOTATION').catch(() => []),
       ]);
       setCustomers(cList);
       setProducts(pList);
@@ -315,6 +317,19 @@ export const QuotationsView: React.FC<Props> = ({
       }
       setCompanyInfo(comp);
       setCompanyBankOptions(getCompanyBankOptions(comp));
+      const validityTerm = (Array.isArray(savedQuoteTerms) ? savedQuoteTerms : []).find((pt: any) =>
+        /validity[:\s-]+(\d+)\s*day/i.test(String(pt?.text || ''))
+      );
+      if (validityTerm) {
+        const match = String(validityTerm.text).match(/validity[:\s-]+(\d+)\s*day/i);
+        const days = match ? Number(match[1]) : 0;
+        if (days > 0) {
+          setDefaultValidityDaysFromTerms(days);
+          if (!editingQuotation) {
+            setValidUntil(new Date(Date.now() + days * 86400000).toISOString().split('T')[0]);
+          }
+        }
+      }
       const staffList = ((wsRes as any)?.workstations || [])
         .map((w: any) => (w.name || w.device_name || '').trim())
         .filter((name: string) => name && name !== 'local-host-pc' && name !== 'Office PC');
@@ -821,6 +836,7 @@ export const QuotationsView: React.FC<Props> = ({
     setAutoSaveNewItems(true);
     setEditingQuotation(null);
     setSelectedBankIdx('');
+    setValidUntil(new Date(Date.now() + defaultValidityDaysFromTerms * 86400000).toISOString().split('T')[0]);
   };
 
   const previewIsInterState = useMemo(() => {

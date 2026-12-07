@@ -1,8 +1,9 @@
 // src/renderer/components/ConfigurationModal.tsx - Comprehensive Business & Global Configuration
 import React, { useState, useEffect, useRef } from 'react';
 import { CompanySettings, AppSettings, Company, NumberingSequence } from '../../shared/types';
-import { api, setLocalDeviceIdentity, setSessionAdminPin, getSessionAdminPin } from '../services/api';
+import { api, setLocalDeviceIdentity, setSessionAdminPin, getSessionAdminPin, getAuthToken } from '../services/api';
 import { ModalPortal } from './ModalPortal';
+import { TermsLibraryManager } from './TermsLibraryManager';
 import {
   Settings,
   DollarSign,
@@ -96,6 +97,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
   // Host Staff Creation & Permissions state
   const [hostNewStaffName, setHostNewStaffName] = useState<string>('');
+  const [hostNewStaffUsername, setHostNewStaffUsername] = useState<string>('');
+  const [hostNewStaffPassword, setHostNewStaffPassword] = useState<string>('');
+  const [workstationNewPasswords, setWorkstationNewPasswords] = useState<Record<string, string>>({});
+  const [adminNewLoginPassword, setAdminNewLoginPassword] = useState<string>('');
+  const [adminPwdSaving, setAdminPwdSaving] = useState<boolean>(false);
   const [hostNewStaffIsAdmin, setHostNewStaffIsAdmin] = useState<boolean>(false);
   const [hostNewStaffMenus, setHostNewStaffMenus] = useState<string[]>([
     'invoices',
@@ -181,11 +187,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
     Array<{
       id: string;
       name: string;
+      username?: string;
+      password?: string;
       role: 'OWNER' | 'MANAGER' | 'BILLING' | 'ACCOUNTS' | 'INVENTORY' | 'AUDIT';
     }>
   >([
-    { id: '1', name: '', role: 'OWNER' },
-    { id: '2', name: '', role: 'OWNER' },
+    { id: '1', name: '', username: '', password: '', role: 'OWNER' },
+    { id: '2', name: '', username: '', password: '', role: 'OWNER' },
   ]);
 
   // 4-Digit PIN Authorization Modal state
@@ -733,9 +741,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           };
           // Save the workstation config to this PC's local server before
           // changing the LAN_CLIENT flag that redirects API calls to the host.
+          const token = getAuthToken();
           const localConfigResponse = await fetch(`${window.location.origin}/api/system/lan-config`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
             body: JSON.stringify(clientPayload),
           });
           if (!localConfigResponse.ok) {
@@ -748,6 +760,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           localStorage.setItem('eim_staff_name', lanStaffName.trim());
           localStorage.setItem('eim_workstation_name', lanStaffName.trim());
         } else {
+          setLanRole(roleToSave);
           localStorage.setItem('eim_lan_role', roleToSave);
           localStorage.removeItem('eim_lan_host_ip');
           const hostOrStandalonePayload = {
@@ -757,10 +770,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             minimizeToTray: lanMinimizeToTray,
             autoStartOnBoot: lanAutoStartOnBoot,
           };
-          if (electronAPI?.setLanConfig) {
-            await electronAPI.setLanConfig(hostOrStandalonePayload).catch(() => {});
-          }
-          api.saveLanConfig(hostOrStandalonePayload).catch(() => {});
+          await api.saveLanConfig(hostOrStandalonePayload);
         }
         setLocalDeviceIdentity(
           lanDeviceId || 'web-pc',
@@ -936,6 +946,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       return;
     }
 
+    const staffUsername = hostNewStaffUsername.trim();
+    const staffPassword = hostNewStaffPassword.trim();
+    if (!staffPassword || staffPassword.length < 6) {
+      setPermStatus({ success: false, message: 'Please enter a login password (minimum 6 characters) for the staff member.' });
+      return;
+    }
+
     const pinToTry = sessionAdminPin || (!permHasCustomPin ? '1234' : '');
     const allowedMenus = hostNewStaffIsAdmin ? [...permMenuCatalog.map((m) => m.id)] : [...hostNewStaffMenus];
     const canOpenSettings = hostNewStaffIsAdmin || hostNewStaffCanSettings;
@@ -945,16 +962,28 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
     if (pinToTry) {
       setHostCreatingStaff(true);
       try {
-        await api.createStaffMember(clean, allowedMenus, canOpenSettings, pinToTry, isAdmin, detectedNames);
+        const res = await api.createStaffMember(
+          clean,
+          allowedMenus,
+          canOpenSettings,
+          pinToTry,
+          isAdmin,
+          detectedNames,
+          staffUsername || undefined,
+          staffPassword
+        );
         setSessionAdminPin(pinToTry);
+        const createdUsernames = (res?.employees || []).map((e: any) => e.username).filter(Boolean);
         setPermStatus({
           success: true,
           message:
             detectedNames.length > 1
-              ? `Successfully created ${detectedNames.length} ${isAdmin ? 'owners' : 'workers'} (${detectedNames.join(', ')}) simultaneously!`
-              : `Worker "${detectedNames[0]}" created successfully!`,
+              ? `Created ${detectedNames.length} ${isAdmin ? 'owners' : 'staff'} logins (${createdUsernames.join(', ')})! They can now log in with their password.`
+              : `Worker "${detectedNames[0]}" created! Login Username: ${createdUsernames[0] || staffUsername || detectedNames[0].toLowerCase()}`,
         });
         setHostNewStaffName('');
+        setHostNewStaffUsername('');
+        setHostNewStaffPassword('');
         setHostNewStaffIsAdmin(false);
         setHostNewStaffMenus(
           permDefaultStaffMenus.length > 0
@@ -1008,6 +1037,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       return;
     }
 
+    const missingPwd = validRows.find((r) => !r.password || r.password.trim().length < 6);
+    if (missingPwd) {
+      setPermStatus({ success: false, message: `Please enter a password (min 6 chars) for "${missingPwd.name}".` });
+      return;
+    }
+
     const pinToTry = sessionAdminPin || (!permHasCustomPin ? '1234' : '');
     const staffList = validRows.map((r) => {
       const isAdmin = r.role === 'OWNER';
@@ -1020,6 +1055,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       else if (r.role === 'AUDIT') menus = ['dashboard', 'reports', 'work_summary'];
       return {
         staff_name: r.name,
+        username: r.username?.trim() || undefined,
+        password: r.password?.trim() || undefined,
         is_admin: isAdmin,
         allowed_menus: menus,
         can_open_settings: true,
@@ -1082,11 +1119,18 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             is_admin: Boolean(ws.is_admin),
             allowed_menus: ws.allowed_menus,
             can_open_settings: Boolean(ws.can_open_settings),
+            new_password: workstationNewPasswords[ws.device_id]?.trim() || undefined,
           },
           pinToTry
         );
         setSessionAdminPin(pinToTry);
-        setPermStatus({ success: true, message: `Saved menu permissions for "${cleanName}"!` });
+        setWorkstationNewPasswords((prev) => ({ ...prev, [ws.device_id]: '' }));
+        setPermStatus({
+          success: true,
+          message: workstationNewPasswords[ws.device_id]?.trim()
+            ? `Saved permissions and updated login password for "${cleanName}"!`
+            : `Saved menu permissions for "${cleanName}"!`,
+        });
         window.dispatchEvent(new Event('eim-permissions-changed'));
         await loadWorkstationPermissions();
         setPermSavingId(null);
@@ -1177,9 +1221,11 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             is_admin: Boolean(ws.is_admin),
             allowed_menus: ws.allowed_menus,
             can_open_settings: Boolean(ws.can_open_settings),
+            new_password: workstationNewPasswords[ws.device_id]?.trim() || undefined,
           },
           cleanPin
         );
+        setWorkstationNewPasswords((prev) => ({ ...prev, [ws.device_id]: '' }));
         setPermStatus({ success: true, message: `Saved menu permissions for "${ws.device_name}"!` });
         window.dispatchEvent(new Event('eim-permissions-changed'));
         await loadWorkstationPermissions();
@@ -1470,8 +1516,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               </div>
               <div className="space-y-0.5">
                 {[
-                  { id: 'Sales_Invoice_Rules', label: 'Invoice Rules & Terms' },
-                  { id: 'Sales_Quotation_Defaults', label: 'Quotation Defaults' },
+                  { id: 'Sales_Other_Terms', label: 'Other Terms' },
                   { id: 'Sales_Numbering_Sequences', label: 'Numbering Sequences' },
                 ].map((item) => (
                   <button
@@ -2093,75 +2138,18 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               );
             })()}
 
-            {/* 4. Invoice Rules & Terms */}
-            {activeCategory === 'Sales_Invoice_Rules' && companySettings && company && (
+            {/* 4. Other Terms (Saved Terms & Conditions Library) */}
+            {activeCategory === 'Sales_Other_Terms' && company && (
               <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <span>Invoice Rules, Notes & Terms</span>
-                </h3>
-
-                <div className="space-y-4 text-xs">
-                  <div>
-                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">Default Invoice Notes / Bank Remittance instructions:</label>
-                    <textarea
-                      rows={3}
-                      value={companySettings.default_invoice_notes || ''}
-                      onChange={(e) => updateCompanySetting('default_invoice_notes', e.target.value)}
-                      placeholder="Please remit payment via NEFT/RTGS to Bank Account # ... IFSC ... or UPI business@upi"
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
-                    />
-                  </div>
-
-                  <div className="pt-2">
-                    <label className="flex items-center space-x-2 text-black dark:text-slate-300 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(companySettings.default_tax_inclusive)}
-                        onChange={(e) => updateCompanySetting('default_tax_inclusive', e.target.checked)}
-                        className="w-4 h-4 rounded text-black border-slate-300"
-                      />
-                      <span className="font-medium">Default new items to Tax-Inclusive pricing (MRP mode)</span>
-                    </label>
-                  </div>
+                <div className="border-b border-slate-100 dark:border-slate-800 pb-2">
+                  <h3 className="font-bold text-sm text-black dark:text-slate-100">
+                    <span>Other Terms</span>
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                    Manage saved terms, policies, notes, and conditions for each document type.
+                  </p>
                 </div>
-              </div>
-            )}
-
-            {/* 5. Quotation Defaults */}
-            {activeCategory === 'Sales_Quotation_Defaults' && companySettings && company && (
-              <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 bg-white dark:bg-slate-800/60 shadow-sm">
-                <h3 className="font-bold text-sm text-black dark:text-slate-100 border-b border-slate-100 dark:border-slate-800 pb-2">
-                  <span>Quotation Policies & Defaults</span>
-                </h3>
-
-                <div className="space-y-4 text-xs">
-                  <div className="w-48">
-                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">Default Quotation Validity (Days):</label>
-                    <input
-                      type="number"
-                      placeholder="30"
-                      value={companySettings.quotation_validity_days ?? ''}
-                      onChange={(e) =>
-                        updateCompanySetting(
-                          'quotation_validity_days',
-                          (e.target.value === '' ? '' : Number(e.target.value)) as any
-                        )
-                      }
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1 text-sm bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-black dark:text-slate-300 mb-1">Default Quotation Notes / Scope of Supply:</label>
-                    <textarea
-                      rows={3}
-                      value={companySettings.default_quotation_notes || ''}
-                      onChange={(e) => updateCompanySetting('default_quotation_notes', e.target.value)}
-                      placeholder="Thank you for your inquiry. Please find our best commercial quotation as detailed above."
-                      className="w-full border border-slate-300 dark:border-slate-600 rounded p-2.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 outline-none focus:ring-1 focus:ring-brand-500"
-                    />
-                  </div>
-                </div>
+                <TermsLibraryManager companyId={company.id} />
               </div>
             )}
 
@@ -2933,7 +2921,18 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                             </div>
 
                             {/* Save Host Settings button */}
-                            <div className="flex justify-end pt-1">
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                              {lanStatus ? (
+                                <span
+                                  className={`text-xs font-semibold ${
+                                    lanStatus.success ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                                  }`}
+                                >
+                                  {lanStatus.message}
+                                </span>
+                              ) : (
+                                <span />
+                              )}
                               <button
                                 type="button"
                                 disabled={lanSaving}
@@ -3005,6 +3004,33 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                     onChange={(e) => setHostNewStaffName(e.target.value)}
                                     className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                   />
+
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">
+                                    <div>
+                                      <label className="block text-[11px] font-bold text-black dark:text-slate-300 mb-1">
+                                        Login Username (optional — auto-created from name if blank)
+                                      </label>
+                                      <input
+                                        type="text"
+                                        placeholder="e.g. ramesh"
+                                        value={hostNewStaffUsername}
+                                        onChange={(e) => setHostNewStaffUsername(e.target.value)}
+                                        className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100"
+                                      />
+                                    </div>
+                                    <div>
+                                      <label className="block text-[11px] font-bold text-black dark:text-slate-300 mb-1">
+                                        Login Password * (min 6 characters)
+                                      </label>
+                                      <input
+                                        type="password"
+                                        placeholder="Enter password for staff login"
+                                        value={hostNewStaffPassword}
+                                        onChange={(e) => setHostNewStaffPassword(e.target.value)}
+                                        className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100"
+                                      />
+                                    </div>
+                                  </div>
 
                                   {/* Simultaneous creation live indicator */}
                                   {(() => {
@@ -3269,7 +3295,29 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                           next[idx].name = e.target.value;
                                           setBatchStaffRows(next);
                                         }}
-                                        className="flex-1 min-w-[200px] border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 bg-white dark:bg-slate-800 text-black dark:text-slate-100 font-semibold focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                        className="flex-1 min-w-[160px] border border-slate-300 dark:border-slate-600 rounded px-2.5 py-1.5 bg-white dark:bg-slate-800 text-black dark:text-slate-100 font-semibold focus:outline-none focus:ring-1 focus:ring-brand-500"
+                                      />
+                                      <input
+                                        type="text"
+                                        placeholder="Username (optional)"
+                                        value={row.username || ''}
+                                        onChange={(e) => {
+                                          const next = [...batchStaffRows];
+                                          next[idx].username = e.target.value;
+                                          setBatchStaffRows(next);
+                                        }}
+                                        className="w-32 border border-slate-300 dark:border-slate-600 rounded px-2 py-1.5 bg-white dark:bg-slate-800 text-black dark:text-slate-100 text-xs"
+                                      />
+                                      <input
+                                        type="password"
+                                        placeholder="Password *"
+                                        value={row.password || ''}
+                                        onChange={(e) => {
+                                          const next = [...batchStaffRows];
+                                          next[idx].password = e.target.value;
+                                          setBatchStaffRows(next);
+                                        }}
+                                        className="w-32 border border-slate-300 dark:border-slate-600 rounded px-2 py-1.5 bg-white dark:bg-slate-800 text-black dark:text-slate-100 text-xs"
                                       />
                                       <select
                                         value={row.role}
@@ -3460,9 +3508,9 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                       {/* Expanded Menu & Name Editor */}
                                       {isExpanded && (
                                         <div className="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
-                                          {/* Direct Staff Name Edit Box */}
-                                          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
-                                            <div className="flex items-center space-x-2 flex-1 min-w-[240px]">
+                                          {/* Direct Staff Name & Password Edit Box */}
+                                          <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+                                            <div className="flex items-center space-x-2 flex-1 min-w-[220px]">
                                               <label className="text-xs font-bold text-black dark:text-slate-300 whitespace-nowrap">
                                                 <span>Staff Member Name:</span>
                                               </label>
@@ -3474,8 +3522,22 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                                 className="w-full max-w-xs px-2.5 py-1 text-xs font-semibold border border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 text-black dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                               />
                                             </div>
-                                            <div className="text-[11px] text-black dark:text-slate-400">
-                                              Staff will enter this name on their computer to connect.
+                                            <div className="flex items-center space-x-2 flex-1 min-w-[220px]">
+                                              <label className="text-xs font-bold text-black dark:text-slate-300 whitespace-nowrap">
+                                                <span>New Login Password:</span>
+                                              </label>
+                                              <input
+                                                type="password"
+                                                value={workstationNewPasswords[ws.device_id] || ''}
+                                                onChange={(e) =>
+                                                  setWorkstationNewPasswords((prev) => ({
+                                                    ...prev,
+                                                    [ws.device_id]: e.target.value,
+                                                  }))
+                                                }
+                                                placeholder="Leave blank to keep existing"
+                                                className="w-full max-w-xs px-2.5 py-1 text-xs border border-slate-300 dark:border-slate-600 rounded bg-slate-50 dark:bg-slate-700 text-black dark:text-slate-100 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                                              />
                                             </div>
                                           </div>
 
@@ -3523,6 +3585,47 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                 })}
                               </div>
                             )}
+                          </div>
+
+                          {/* Change Current Logged-in Admin / Employee Login Password */}
+                          <div className="p-4 bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2 text-xs">
+                            <div className="font-bold text-black dark:text-slate-100">
+                              Change My Login Password (Admin / Current Account)
+                            </div>
+                            <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                              Update the login password for your currently signed-in account (minimum 6 characters).
+                            </p>
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <input
+                                type="password"
+                                value={adminNewLoginPassword}
+                                onChange={(e) => setAdminNewLoginPassword(e.target.value)}
+                                placeholder="Enter new login password (min 6 chars)"
+                                className="flex-1 min-w-[220px] border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100"
+                              />
+                              <button
+                                type="button"
+                                disabled={adminPwdSaving || adminNewLoginPassword.trim().length < 6}
+                                onClick={async () => {
+                                  setAdminPwdSaving(true);
+                                  try {
+                                    await api.changeMyPassword(adminNewLoginPassword.trim());
+                                    setAdminNewLoginPassword('');
+                                    setPermStatus({
+                                      success: true,
+                                      message: 'Your login password has been updated. Please sign in again with your new password.',
+                                    });
+                                  } catch (err: any) {
+                                    setPermStatus({ success: false, message: err?.message || 'Failed to update password.' });
+                                  } finally {
+                                    setAdminPwdSaving(false);
+                                  }
+                                }}
+                                className="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs disabled:opacity-50"
+                              >
+                                {adminPwdSaving ? 'Updating...' : 'Update My Password'}
+                              </button>
+                            </div>
                           </div>
 
                           {/* MD PIN Protection (Strict 4 Digits) */}
@@ -3957,13 +4060,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     <button
                       type="button"
                       onClick={handleResetAllData}
-                      disabled={resetting || resetConfirmationInput.trim() !== 'RESET'}
+                      disabled={resetting || resetConfirmationInput.trim().toUpperCase() !== 'RESET'}
                       className="inline-flex items-center space-x-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold shadow-md transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-lg active:scale-95"
                     >
                       
                       <span>{resetting ? 'Wiping All Data &amp; Resetting...' : 'Permanently Wipe All Data &amp; Factory Reset'}</span>
                     </button>
-                    {resetConfirmationInput.trim() !== 'RESET' && (
+                    {resetConfirmationInput.trim().toUpperCase() !== 'RESET' && (
                       <span className="text-xs text-black dark:text-slate-500 italic">
                         Type RESET above to enable this button
                       </span>

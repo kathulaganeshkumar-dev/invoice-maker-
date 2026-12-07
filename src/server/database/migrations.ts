@@ -1244,4 +1244,155 @@ export async function runMigrations(db: Knex): Promise<void> {
       }
     }
   }
+
+  // =========================================================================
+  // ENTERPRISE EMPLOYEE AUTHENTICATION, RBAC, SESSIONS & SYNC TABLES
+  // =========================================================================
+  if (!(await db.schema.hasTable('employees'))) {
+    await db.schema.createTable('employees', (table) => {
+      table.uuid('id').primary();
+      table.string('employee_code').notNullable().unique();
+      table.string('full_name').notNullable();
+      table.string('username').notNullable().unique();
+      table.string('password_hash').notNullable();
+      table.string('designation').nullable();
+      table.string('role').notNullable().defaultTo('BILLING');
+      table.string('status').notNullable().defaultTo('ACTIVE'); // ACTIVE | INACTIVE | REVOKED | DISABLED
+      table.boolean('is_admin').notNullable().defaultTo(false);
+      table.text('permissions_json').notNullable();
+      table.uuid('created_by').nullable();
+      table.string('last_login_at').nullable();
+      table.string('last_sync_at').nullable();
+      table.string('created_at').notNullable();
+      table.string('updated_at').notNullable();
+
+      table.index(['status']);
+      table.index(['role']);
+    });
+  }
+
+  if (!(await db.schema.hasTable('employee_sessions'))) {
+    await db.schema.createTable('employee_sessions', (table) => {
+      table.uuid('id').primary();
+      table.uuid('employee_id').notNullable().references('id').inTable('employees').onDelete('CASCADE');
+      table.string('token_hash').notNullable().unique();
+      table.string('device_id').notNullable();
+      table.string('device_name').notNullable();
+      table.string('ip_address').nullable();
+      table.string('user_agent').nullable();
+      table.string('status').notNullable().defaultTo('ACTIVE'); // ACTIVE | REVOKED | EXPIRED
+      table.string('expires_at').notNullable();
+      table.string('last_seen_at').notNullable();
+      table.string('last_sync_at').nullable();
+      table.string('created_at').notNullable();
+      table.string('revoked_at').nullable();
+      table.string('revoked_reason').nullable();
+
+      table.index(['employee_id', 'status']);
+      table.index(['device_id']);
+      table.index(['expires_at']);
+    });
+  }
+
+  if (!(await db.schema.hasTable('employee_login_history'))) {
+    await db.schema.createTable('employee_login_history', (table) => {
+      table.uuid('id').primary();
+      table.uuid('employee_id').nullable().references('id').inTable('employees').onDelete('SET NULL');
+      table.string('username').notNullable();
+      table.string('device_id').nullable();
+      table.string('device_name').nullable();
+      table.string('ip_address').nullable();
+      table.boolean('success').notNullable().defaultTo(false);
+      table.string('failure_reason').nullable();
+      table.string('created_at').notNullable();
+
+      table.index(['employee_id']);
+      table.index(['username']);
+      table.index(['created_at']);
+    });
+  }
+
+  if (!(await db.schema.hasTable('sync_events'))) {
+    await db.schema.createTable('sync_events', (table) => {
+      table.uuid('id').primary();
+      table.uuid('company_id').nullable();
+      table.uuid('employee_id').nullable().references('id').inTable('employees').onDelete('SET NULL');
+      table.string('device_id').nullable();
+      table.string('entity').notNullable();
+      table.string('action').notNullable();
+      table.string('record_id').nullable();
+      table.string('idempotency_key').nullable().unique();
+      table.text('payload_json').nullable();
+      table.string('created_at').notNullable();
+
+      table.index(['company_id', 'created_at']);
+      table.index(['employee_id']);
+      table.index(['entity']);
+    });
+  }
+
+  // Safely add employee attribution & optimistic concurrency version columns to core business tables
+  const businessTables = [
+    'invoices',
+    'quotations',
+    'customers',
+    'suppliers',
+    'products',
+    'purchase_orders',
+    'purchase_invoices',
+    'inventory_transactions',
+    'customer_payments',
+    'supplier_payments',
+  ];
+  for (const tbl of businessTables) {
+    if (await db.schema.hasTable(tbl)) {
+      if (!(await db.schema.hasColumn(tbl, 'created_by_employee_id'))) {
+        await db.schema.alterTable(tbl, (table) => {
+          table.uuid('created_by_employee_id').nullable();
+        });
+      }
+      if (!(await db.schema.hasColumn(tbl, 'updated_by_employee_id'))) {
+        await db.schema.alterTable(tbl, (table) => {
+          table.uuid('updated_by_employee_id').nullable();
+        });
+      }
+      if (!(await db.schema.hasColumn(tbl, 'version'))) {
+        await db.schema.alterTable(tbl, (table) => {
+          table.integer('version').notNullable().defaultTo(1);
+        });
+      }
+    }
+  }
+
+  if (await db.schema.hasTable('audit_logs')) {
+    if (!(await db.schema.hasColumn('audit_logs', 'employee_id'))) {
+      await db.schema.alterTable('audit_logs', (table) => {
+        table.uuid('employee_id').nullable();
+      });
+    }
+  }
+
+  // Central Server Connection Profiles (zero DB secrets stored here)
+  if (!(await db.schema.hasTable('server_connection_profiles'))) {
+    await db.schema.createTable('server_connection_profiles', (table) => {
+      table.uuid('id').primary();
+      table.string('server_name').notNullable().defaultTo('OFFICE-SERVER');
+      table.string('server_hostname').notNullable().defaultTo('');
+      table.string('server_ip').notNullable().defaultTo('');
+      table.string('connection_mode').notNullable().defaultTo('LOCAL_DEV'); // LOCAL_DEV | OFFICE_LAN | PRIVATE_VPN | PUBLIC_HTTPS
+      table.string('api_protocol').notNullable().defaultTo('http'); // http | https
+      table.integer('api_port').notNullable().defaultTo(4200);
+      table.string('api_base_path').notNullable().defaultTo('/api');
+      table.string('db_type').notNullable().defaultTo('sqlite');
+      table.integer('connection_timeout_ms').notNullable().defaultTo(8000);
+      table.integer('retry_interval_ms').notNullable().defaultTo(3000);
+      table.string('environment').notNullable().defaultTo('development'); // development | testing | production
+      table.integer('config_version').notNullable().defaultTo(1);
+      table.string('last_successful_connection').nullable();
+      table.text('previous_config_json').nullable();
+      table.uuid('updated_by_employee_id').nullable();
+      table.string('created_at').notNullable();
+      table.string('updated_at').notNullable();
+    });
+  }
 }

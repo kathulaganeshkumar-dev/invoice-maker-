@@ -63,6 +63,10 @@ const SQLITE_MAGIC_HEADER = Buffer.from('SQLite format 3\0', 'ascii');
 export const BACKUP_TABLE_ORDER = [
   'app_settings',
   'workstation_permissions',
+  'employees',
+  'employee_sessions',
+  'employee_login_history',
+  'sync_events',
   'companies',
   'branches',
   'company_settings',

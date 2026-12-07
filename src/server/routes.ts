@@ -1,6 +1,7 @@
 // src/server/routes.ts - Complete REST API Routes with Express 5 param handling
 import { Router, Request, Response } from 'express';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import multer from 'multer';
 import knex, { Knex } from 'knex';
@@ -18,7 +19,16 @@ import { BackupRestoreService } from './services/backupRestoreService';
 import { PdfEngine } from './services/pdfEngine';
 import { NumberingService } from './services/numberingService';
 import { applySoftwareIconToDesktop } from './services/softwareIconService';
-import { broadcastDataChange } from './events';
+import {
+  broadcastDataChange,
+  notifySessionRevoked,
+  getConnectedEmployeeIds,
+  getConnectedSessionIds,
+} from './events';
+import { AuthService } from './services/authService';
+import { ServerConfigService } from './services/serverConfigService';
+import { createAuthMiddleware } from './middleware/authMiddleware';
+import { AppModuleKey, PermissionAction } from '../shared/types';
 import {
   WorkstationService,
   MENU_CATALOG,
@@ -61,6 +71,9 @@ export function createApiRouter(db: Knex): Router {
   const workstationService = new WorkstationService(db);
   const diagnosticsService = new DiagnosticsService(db);
   const activityService = new ActivityService(db);
+  const authService = new AuthService(db);
+  const serverConfigService = new ServerConfigService(db);
+  const { requireAuth, requireAdmin } = createAuthMiddleware(authService);
   const documentArchiveService = new DocumentArchiveService(
     db,
     companyService,
@@ -121,103 +134,72 @@ export function createApiRouter(db: Knex): Router {
   const getRequestDeviceMeta = (req: Request) => {
     const rawId = String(req.headers['x-eim-device-id'] || '').trim();
     const rawName = String(req.headers['x-eim-device-name'] || '').trim();
-    const rawStaff = String(req.headers['x-eim-staff-name'] || '').trim();
     const isLocal = isLoopbackRequest(req);
     const remoteIp = req.socket?.remoteAddress || req.ip || '';
-    const effectiveName = rawStaff || rawName;
+    // Always trust server-verified employee identity over frontend headers
+    const verifiedName = req.authUser?.fullName;
+    const effectiveName = verifiedName || rawName;
     return {
-      deviceId: sanitizeDeviceId(rawId) || (isLocal ? 'local-host-pc' : ''),
-      deviceName: sanitizeDeviceName(effectiveName, isLocal ? 'Admin / Owner' : `Staff PC (${remoteIp || 'LAN'})`),
-      staffName: rawStaff ? sanitizeDeviceName(rawStaff, '') : undefined,
+      deviceId: sanitizeDeviceId(req.authUser?.deviceId || rawId) || (isLocal ? 'local-host-pc' : ''),
+      deviceName: sanitizeDeviceName(effectiveName, isLocal ? 'Host Admin' : `Employee PC (${remoteIp || 'LAN'})`),
+      staffName: verifiedName ? sanitizeDeviceName(verifiedName, '') : undefined,
+      employeeId: req.authUser?.employeeId,
       remoteIp,
       isLocal,
     };
   };
 
   const requireAdminAuthorization = async (req: Request, res: Response): Promise<boolean> => {
-    const suppliedPin = String(req.headers['x-eim-admin-pin'] || req.body?.admin_pin || '').trim();
-    if (suppliedPin) {
-      if (!/^\d{4}$/.test(suppliedPin)) {
-        res.status(403).json({ error: 'A valid 4-digit MD / Admin PIN must be entered.' });
-        return false;
-      }
-      const ok = await workstationService.checkAdminPin(suppliedPin);
-      if (!ok) {
-        res.status(403).json({ error: 'Incorrect 4-digit MD / Admin PIN. Permissions cannot be changed.' });
-        return false;
-      }
+    if (req.authUser?.isAdmin || req.authUser?.permissions?.employees?.admin) {
       return true;
     }
-    // Allow local host server when factory default PIN (1234) is active without custom PIN set
-    if (isLoopbackRequest(req) && !(await workstationService.isCustomAdminPinSet())) {
-      return true;
-    }
-    res.status(403).json({ error: 'A valid 4-digit MD / Admin PIN must be entered to save permissions.' });
+    res.status(403).json({ error: 'Administrator privileges are required for this operation.' });
     return false;
   };
 
   const requireAdminReadAuthorization = async (req: Request, res: Response): Promise<boolean> => {
-    if (isLoopbackRequest(req)) return true;
-    const suppliedPin = String(req.headers['x-eim-admin-pin'] || '').trim();
-    if (suppliedPin && (await workstationService.checkAdminPin(suppliedPin))) {
+    if (req.authUser?.isAdmin || req.authUser?.permissions?.employees?.admin || req.authUser?.permissions?.settings?.view) {
       return true;
     }
-    const meta = getRequestDeviceMeta(req);
-    if (meta.deviceId) {
-      const ws = await workstationService.getWorkstationPermission(meta.deviceId);
-      if (ws?.is_admin) return true;
-    }
-    res.status(403).json({ error: 'Admin access required. Enter MD / Admin PIN to view workstations.' });
+    res.status(403).json({ error: 'Administrator access required.' });
     return false;
   };
 
   const isHostOrAdmin = async (req: Request): Promise<boolean> => {
-    if (isLoopbackRequest(req)) return true;
-    const suppliedPin = String(req.headers['x-eim-admin-pin'] || req.body?.admin_pin || '').trim();
-    if (suppliedPin && (await workstationService.checkAdminPin(suppliedPin))) {
-      return true;
-    }
-    const meta = getRequestDeviceMeta(req);
-    if (meta.deviceId) {
-      const ws = await workstationService.getWorkstationPermission(meta.deviceId);
-      if (ws?.is_admin) return true;
-    }
-    return false;
+    return Boolean(req.authUser?.isAdmin || req.authUser?.permissions?.employees?.admin);
   };
 
   const requireMenuAccess = (menuId: MenuId | MenuId[]) => {
     const ids = Array.isArray(menuId) ? menuId : [menuId];
     return async (req: Request, res: Response, next: any) => {
       try {
-        if (isLoopbackRequest(req)) return next();
-
-        // Allow MD override if valid Admin PIN header is provided
-        const suppliedPin = String(req.headers['x-eim-admin-pin'] || '').trim();
-        if (suppliedPin && (await workstationService.hasAdminPin()) && (await workstationService.checkAdminPin(suppliedPin))) {
-          return next();
+        if (!req.authUser) {
+          return res.status(401).json({ error: 'Authentication required.', code: 'AUTH_REQUIRED' });
         }
+        if (req.authUser.isAdmin) return next();
 
-        const meta = getRequestDeviceMeta(req);
-        if (!meta.deviceId) {
-          return res.status(403).json({
-            error: 'Workstation Device ID is required for LAN access.',
-          });
-        }
+        const menuToModule = (m: MenuId): AppModuleKey => {
+          if (m === 'invoices' || m === 'invoices_other' || m === 'payments') return 'invoices';
+          if (m === 'quotations') return 'quotations';
+          if (m === 'customers') return 'customers';
+          if (m === 'suppliers') return 'suppliers';
+          if (m === 'products') return 'products';
+          if (m === 'purchases') return 'purchases';
+          if (m === 'inventory') return 'inventory';
+          if (m === 'reports' || m === 'work_summary') return 'reports';
+          if (m === 'backup_restore') return 'backup_restore';
+          if (m === 'terms_library' || m === 'letterheads' || m === 'import_export') return 'settings';
+          return 'dashboard';
+        };
 
-        const ws = await workstationService.getWorkstationPermission(meta.deviceId);
-        if (ws) {
-          if (ws.is_admin || ids.some((id) => ws.allowed_menus.includes(id))) {
-            return next();
-          }
-        } else {
-          const defaultMenus = await workstationService.getDefaultStaffMenus();
-          if (ids.some((id) => defaultMenus.includes(id))) {
-            return next();
-          }
-        }
+        const action: PermissionAction =
+          req.method === 'DELETE' ? 'delete' : req.method === 'PUT' ? 'edit' : req.method === 'POST' ? 'create' : 'view';
+
+        const allowed = ids.some((id) => Boolean(req.authUser?.permissions?.[menuToModule(id)]?.[action]));
+        if (allowed) return next();
 
         return res.status(403).json({
-          error: `Access to "${ids.join(' / ')}" is restricted on this PC by your MD / Administrator.`,
+          error: `Access denied: missing "${action}" permission for ${ids.join(' / ')}.`,
         });
       } catch {
         return res.status(403).json({
@@ -232,6 +214,390 @@ export function createApiRouter(db: Knex): Router {
     return res.status(500).json({ error: fallback });
   };
 
+  // ===================== PUBLIC AUTHENTICATION ENDPOINTS =====================
+  const loginRateLimiter = createSimpleRateLimiter({
+    windowMs: 60 * 1000,
+    max: 25,
+    message: 'Too many login attempts from this network address. Please wait a minute and try again.',
+  });
+
+  router.get('/auth/bootstrap-status', async (_req: Request, res: Response) => {
+    try {
+      const needsBootstrap = await authService.needsBootstrap();
+      res.json({ needsBootstrap });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to check host bootstrap status.');
+    }
+  });
+
+  // Public non-secret server connection profile for employee fleet auto-configuration
+  router.get('/server-config/public', async (_req: Request, res: Response) => {
+    try {
+      const config = await serverConfigService.getPublicConfig();
+      const network = serverConfigService.detectNetworkInterfaces();
+      res.json({ config, network });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to load server connection profile.');
+    }
+  });
+
+  router.post('/auth/bootstrap-admin', loginRateLimiter, async (req: Request, res: Response) => {
+    try {
+      const meta = getRequestDeviceMeta(req);
+      const result = await authService.bootstrapAdmin({
+        full_name: req.body?.full_name,
+        employee_code: req.body?.employee_code,
+        username: req.body?.username,
+        password: req.body?.password,
+        designation: req.body?.designation,
+        device_id: req.body?.device_id || meta.deviceId || 'HOST_LOCAL',
+        device_name: req.body?.device_name || meta.deviceName || 'Host Server',
+        ip_address: meta.remoteIp,
+        user_agent: String(req.headers['user-agent'] || ''),
+      });
+      res.status(201).json(result);
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Could not create host administrator account.' });
+    }
+  });
+
+  router.post('/auth/login', loginRateLimiter, async (req: Request, res: Response) => {
+    try {
+      const meta = getRequestDeviceMeta(req);
+      const result = await authService.login({
+        username: req.body?.username,
+        password: req.body?.password,
+        device_id: req.body?.device_id || meta.deviceId || 'desktop-client',
+        device_name: req.body?.device_name || meta.deviceName || 'Employee PC',
+        ip_address: meta.remoteIp,
+        user_agent: String(req.headers['user-agent'] || ''),
+      });
+      res.json(result);
+    } catch (err: any) {
+      const msg = err?.message || 'Authentication failed.';
+      const status = msg.includes('locked') ? 429 : msg.includes('inactive') || msg.includes('revoked') || msg.includes('disabled') ? 403 : 401;
+      res.status(status).json({ error: msg });
+    }
+  });
+
+  // ===================== MANDATORY AUTHENTICATION & RBAC GATE =====================
+  // Every route below this line requires a valid, active, unrevoked employee session.
+  router.use(requireAuth);
+
+  // Central Server-Side RBAC & Idempotency Enforcement
+  const resolveRoutePermission = (req: Request): { modules: AppModuleKey[]; action: PermissionAction } | null => {
+    const p = req.path.toLowerCase();
+    const m = req.method.toUpperCase();
+
+    // Session / sync / workspace bootstrap read-only endpoints allowed for any authenticated user
+    if (p.startsWith('/auth/') || p.startsWith('/sync/')) return null;
+    if (m === 'GET' && (p === '/companies' || /^\/companies\/[^/]+$/.test(p) || /^\/companies\/[^/]+\/branches$/.test(p) || p === '/database/mode' || p === '/system/version' || p === '/system/lan-config')) {
+      return null;
+    }
+
+    if (p.startsWith('/employees') || p.startsWith('/monitoring')) {
+      return { modules: ['employees'], action: 'admin' };
+    }
+    if (p.startsWith('/backups')) {
+      return { modules: ['backup_restore'], action: m === 'GET' ? 'view' : p.includes('restore') ? 'admin' : 'create' };
+    }
+    if (p === '/reset-all-data' || p.startsWith('/database/switch') || p.startsWith('/database/auto-sync')) {
+      return { modules: ['settings'], action: 'admin' };
+    }
+
+    const action: PermissionAction =
+      p.includes('/finalize') || p.includes('/convert-to-invoice') || p.includes('/approve')
+        ? 'approve'
+        : p.includes('/export') || p.includes('/pdf') || p.includes('/excel')
+        ? 'export'
+        : m === 'DELETE'
+        ? 'delete'
+        : m === 'PUT'
+        ? 'edit'
+        : m === 'POST'
+        ? 'create'
+        : 'view';
+
+    if (p.includes('/invoices')) return { modules: ['invoices'], action };
+    if (p.includes('/quotations')) return { modules: ['quotations'], action };
+    if (p.includes('/customers')) return { modules: ['customers', 'invoices', 'quotations'], action: m === 'GET' ? 'view' : action };
+    if (p.includes('/suppliers')) return { modules: ['suppliers', 'purchases'], action: m === 'GET' ? 'view' : action };
+    if (p.includes('/products') || p.includes('/categories') || p.includes('/units')) {
+      return { modules: ['products', 'invoices', 'quotations', 'purchases'], action: m === 'GET' ? 'view' : action };
+    }
+    if (p.includes('/purchase-orders') || p.includes('/purchase-invoices')) return { modules: ['purchases'], action };
+    if (p.includes('/inventory') || p.includes('/warehouses') || p.includes('/stock')) return { modules: ['inventory', 'stock'], action };
+    if (p.includes('/customer-payments') || p.includes('/supplier-payments') || p.includes('/payments')) {
+      return { modules: ['invoices', 'purchases', 'reports'], action };
+    }
+    if (p.includes('/reports') || p.includes('/activity')) return { modules: ['reports', 'dashboard'], action };
+    if (p.includes('/import')) return { modules: ['settings', 'products', 'customers'], action: 'create' };
+    if (p.includes('/export')) return { modules: ['reports'], action: 'export' };
+    if (p.includes('/settings') || p.includes('/sequences') || p.includes('/terms-points') || p.includes('/letterheads') || p.includes('/workstations')) {
+      if (m === 'GET') return null; // Allow reading company settings/templates/terms needed by invoice/quotation forms
+      if (p.includes('/terms-points')) return { modules: ['settings', 'invoices', 'quotations'], action };
+      return { modules: ['settings'], action };
+    }
+    return null;
+  };
+
+  router.use(async (req: Request, res: Response, next) => {
+    const user = req.authUser!;
+    const reqPerm = resolveRoutePermission(req);
+    if (reqPerm && !user.isAdmin) {
+      const hasAccess = reqPerm.modules.some((mod) => Boolean(user.permissions?.[mod]?.[reqPerm.action]));
+      if (!hasAccess) {
+        return res.status(403).json({
+          error: `Access denied: missing "${reqPerm.action}" permission for ${reqPerm.modules.join(' / ')}.`,
+          code: 'FORBIDDEN',
+        });
+      }
+    }
+
+    // Idempotency check & sync event recording for mutating requests
+    const isMutation = ['POST', 'PUT', 'DELETE'].includes(req.method.toUpperCase());
+    if (isMutation && !req.path.startsWith('/auth/') && !req.path.startsWith('/sync/')) {
+      const idempotencyKey = String(req.headers['x-idempotency-key'] || '').trim();
+      if (idempotencyKey) {
+        const existing = await db('sync_events').where({ idempotency_key: idempotencyKey }).first();
+        if (existing) {
+          return res.status(409).json({
+            error: 'Duplicate submission blocked by idempotency protection.',
+            code: 'DUPLICATE_OPERATION',
+            sync_event_id: existing.id,
+          });
+        }
+      }
+
+      const companyMatch = req.path.match(/^\/companies\/([^/]+)/);
+      const companyId = companyMatch ? companyMatch[1] : null;
+      const entity = req.path.split('/').filter(Boolean).slice(companyId ? 2 : 0, companyId ? 3 : 1)[0] || 'system';
+      const action = req.method.toUpperCase();
+
+      res.on('finish', () => {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          authService
+            .recordSyncEvent({
+              company_id: companyId,
+              employee_id: user.employeeId,
+              device_id: user.deviceId,
+              entity,
+              action,
+              idempotency_key: idempotencyKey || null,
+            })
+            .catch(() => {});
+          authService.markSessionSynced(user.sessionId, user.employeeId).catch(() => {});
+        }
+      });
+    }
+    return next();
+  });
+
+  // ===================== AUTHENTICATED SESSION, EMPLOYEE ADMIN & SYNC ROUTES =====================
+  router.get('/auth/me', (req: Request, res: Response) => {
+    res.json({ session: req.authUser });
+  });
+
+  router.post('/auth/logout', async (req: Request, res: Response) => {
+    try {
+      if (req.authUser?.sessionId) {
+        await authService.logoutSession(req.authUser.sessionId);
+        notifySessionRevoked({ sessionId: req.authUser.sessionId, reason: 'Logged out' });
+      }
+      res.json({ success: true });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to log out cleanly.');
+    }
+  });
+
+  router.post('/auth/change-password', async (req: Request, res: Response) => {
+    try {
+      const newPwd = String(req.body?.new_password || '').trim();
+      if (!newPwd || newPwd.length < 6) {
+        return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
+      }
+      await authService.resetEmployeePassword(req.authUser!.employeeId, newPwd);
+      notifySessionRevoked({ employeeId: req.authUser!.employeeId, reason: 'Password changed in Settings' });
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to change password.' });
+    }
+  });
+
+  router.get('/sync/events', async (req: Request, res: Response) => {
+    try {
+      const companyId = typeof req.query.companyId === 'string' ? req.query.companyId : undefined;
+      const since = typeof req.query.since === 'string' ? req.query.since : undefined;
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit || 100)));
+      const events = await authService.listSyncEvents(companyId, since, limit);
+      if (req.authUser) {
+        await authService.markSessionSynced(req.authUser.sessionId, req.authUser.employeeId);
+      }
+      res.json({ events, serverTime: new Date().toISOString() });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to fetch synchronization events.');
+    }
+  });
+
+  router.post('/sync/ack', async (req: Request, res: Response) => {
+    try {
+      if (req.authUser) {
+        await authService.markSessionSynced(req.authUser.sessionId, req.authUser.employeeId);
+      }
+      res.json({ success: true, serverTime: new Date().toISOString() });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to acknowledge synchronization.');
+    }
+  });
+
+  router.get('/employees', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const employees = await authService.listEmployees();
+      res.json({ employees });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to list employees.');
+    }
+  });
+
+  router.post('/employees', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const created = await authService.createEmployee(req.body, req.authUser!.employeeId);
+      broadcastDataChange('employees', 'create', { id: created.id });
+      res.status(201).json({ employee: created });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to create employee.' });
+    }
+  });
+
+  router.put('/employees/:employeeId', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const { employeeId } = getParams(req);
+      const updated = await authService.updateEmployee(employeeId, req.body);
+      if (updated.status !== 'ACTIVE') {
+        notifySessionRevoked({ employeeId, reason: `Account status set to ${updated.status}` });
+      }
+      broadcastDataChange('employees', 'update', { id: employeeId });
+      res.json({ employee: updated });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to update employee.' });
+    }
+  });
+
+  router.post('/employees/:employeeId/reset-password', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const { employeeId } = getParams(req);
+      await authService.resetEmployeePassword(employeeId, req.body?.password);
+      notifySessionRevoked({ employeeId, reason: 'Password reset by Host Administrator' });
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to reset password.' });
+    }
+  });
+
+  router.post('/employees/:employeeId/status', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const { employeeId } = getParams(req);
+      const status = String(req.body?.status || '').toUpperCase() as any;
+      if (!['ACTIVE', 'INACTIVE', 'REVOKED', 'DISABLED'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid employee status.' });
+      }
+      const updated = await authService.setEmployeeStatus(employeeId, status, req.body?.reason);
+      if (status !== 'ACTIVE') {
+        notifySessionRevoked({ employeeId, reason: req.body?.reason || `Account ${status.toLowerCase()} by Host Administrator` });
+      }
+      broadcastDataChange('employees', 'status', { id: employeeId, status });
+      res.json({ employee: updated });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to update employee status.' });
+    }
+  });
+
+  router.post('/employees/:employeeId/terminate-sessions', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const { employeeId } = getParams(req);
+      const count = await authService.terminateEmployeeSessions(employeeId, 'All sessions terminated by Host Administrator');
+      notifySessionRevoked({ employeeId, reason: 'All sessions terminated by Host Administrator' });
+      res.json({ success: true, terminated: count });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to terminate employee sessions.' });
+    }
+  });
+
+  router.get('/monitoring/overview', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const connectedEmpIds = getConnectedEmployeeIds();
+      const connectedSessIds = getConnectedSessionIds();
+      const [summary, sessions, loginHistory, syncEvents] = await Promise.all([
+        authService.getMonitoringSummary(connectedEmpIds, connectedSessIds),
+        authService.listSessions(connectedSessIds),
+        authService.listLoginHistory(100),
+        authService.listSyncEvents(undefined, undefined, 100),
+      ]);
+      res.json({ summary, sessions, loginHistory, syncEvents });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to load host monitoring overview.');
+    }
+  });
+
+  router.post('/monitoring/sessions/:sessionId/terminate', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const { sessionId } = getParams(req);
+      await authService.terminateSession(sessionId, 'Disconnected by Host Administrator');
+      notifySessionRevoked({ sessionId, reason: 'Session terminated by Host Administrator' });
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to terminate session.' });
+    }
+  });
+
+  // ===================== CENTRAL SERVER CONNECTION CONFIGURATION (ADMIN ONLY) =====================
+  router.get('/server-config', requireAdmin, async (_req: Request, res: Response) => {
+    try {
+      const config = await serverConfigService.getConfig();
+      const network = serverConfigService.detectNetworkInterfaces();
+      res.json({ config, network });
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to load central server configuration.');
+    }
+  });
+
+  router.put('/server-config', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const updated = await serverConfigService.updateConfig(req.body || {}, req.authUser?.employeeId);
+      broadcastDataChange('server-config', 'update', { config_version: updated.config_version });
+      res.json({ config: updated });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Invalid central server configuration.' });
+    }
+  });
+
+  router.post('/server-config/rollback', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const restored = await serverConfigService.rollbackConfig(req.authUser?.employeeId);
+      broadcastDataChange('server-config', 'rollback', { config_version: restored.config_version });
+      res.json({ config: restored });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to roll back server configuration.' });
+    }
+  });
+
+  router.post('/server-config/test', requireAdmin, async (req: Request, res: Response) => {
+    try {
+      const result = await serverConfigService.testEndpoint({
+        host: req.body?.host,
+        port: req.body?.port,
+        protocol: req.body?.protocol,
+        timeoutMs: req.body?.timeoutMs,
+      });
+      if (result.reachable && result.dbConnected) {
+        await serverConfigService.recordSuccessfulConnection();
+      }
+      res.json(result);
+    } catch (err: any) {
+      res.status(400).json({ reachable: false, dbConnected: false, error: err.message });
+    }
+  });
+
   // ===================== RESET ALL APPLICATION DATA (FACTORY RESET) =====================
   router.post('/reset-all-data', pinRateLimiter, async (req: Request, res: Response) => {
     try {
@@ -240,13 +606,14 @@ export function createApiRouter(db: Knex): Router {
         return res.status(400).json({ error: 'Missing required reset confirmation. Header or body must confirm RESET.' });
       }
 
-      // Authorization: Allow loopback requests OR require valid MD / Admin PIN
+      // Authorization: Allow loopback requests, authenticated Host Administrators, OR valid MD / Admin PIN
       const isLoopback = isLoopbackRequest(req);
+      const isAuthAdmin = Boolean(req.authUser?.isAdmin);
       const suppliedPin = String(req.headers['x-eim-admin-pin'] || req.body?.admin_pin || '').trim();
 
-      if (!isLoopback) {
+      if (!isLoopback && !isAuthAdmin) {
         if (!suppliedPin) {
-          return res.status(403).json({ error: 'MD / Admin PIN is required to authorize factory data reset from this computer.' });
+          return res.status(403).json({ error: 'MD / Admin PIN or Administrator login is required to authorize factory data reset.' });
         }
         const valid = await workstationService.checkAdminPin(suppliedPin);
         if (!valid) {
@@ -293,8 +660,10 @@ export function createApiRouter(db: Knex): Router {
         'letterhead_templates',
         'audit_logs',
         'branches',
+        'company_terms_points',
         'company_settings',
         'companies',
+        'sync_events',
         'workstation_permissions',
       ];
 
@@ -453,9 +822,9 @@ export function createApiRouter(db: Knex): Router {
 
       const body = req.body || {};
       const touchesHostSensitive = Object.keys(body).some((k) => hostSensitiveCols.has(k));
-      if (touchesHostSensitive && !isLoopbackRequest(req)) {
+      if (touchesHostSensitive && !isLoopbackRequest(req) && !req.authUser?.isAdmin) {
         return res.status(403).json({
-          error: 'Server database and local folder settings can only be modified from the host machine.',
+          error: 'Server database and local folder settings can only be modified from the host machine or by an Administrator.',
         });
       }
 
@@ -734,8 +1103,8 @@ export function createApiRouter(db: Knex): Router {
 
   router.post('/system/lan-config', adminRateLimiter, async (req: Request, res: Response) => {
     try {
-      if (!isLoopbackRequest(req)) {
-        return res.status(403).json({ error: 'Host LAN configuration can only be modified directly from the host computer.' });
+      if (!isLoopbackRequest(req) && !req.authUser?.isAdmin) {
+        return res.status(403).json({ error: 'Host LAN configuration can only be modified from the host computer or by an Administrator.' });
       }
       const dataDir = getDefaultDataDir();
       const lanFile = path.join(dataDir, 'lan-config.json');
@@ -1455,6 +1824,46 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
+  const menusToEmployeePermissions = (allowedMenus: string[] = [], isAdmin = false) => {
+    const perms: Record<string, Record<string, boolean>> = {};
+    const mods: AppModuleKey[] = [
+      'dashboard', 'invoices', 'quotations', 'customers', 'suppliers',
+      'products', 'inventory', 'stock', 'purchases', 'reports',
+      'settings', 'employees', 'backup_restore',
+    ];
+    for (const m of mods) {
+      perms[m] = {
+        view: isAdmin, create: isAdmin, edit: isAdmin,
+        delete: isAdmin, approve: isAdmin, export: isAdmin, admin: isAdmin,
+      };
+    }
+    if (isAdmin) return perms;
+
+    const set = new Set((allowedMenus || []).map((x) => String(x).toLowerCase()));
+    const grantOps = (mod: AppModuleKey, canApprove = false) => {
+      perms[mod] = { view: true, create: true, edit: true, delete: false, approve: canApprove, export: true, admin: false };
+    };
+    if (set.has('dashboard')) perms.dashboard.view = true;
+    if (set.has('invoices') || set.has('invoices_other') || set.has('payments')) grantOps('invoices', true);
+    if (set.has('quotations')) grantOps('quotations', true);
+    if (set.has('customers')) grantOps('customers');
+    if (set.has('suppliers')) grantOps('suppliers');
+    if (set.has('products')) grantOps('products');
+    if (set.has('purchases')) grantOps('purchases', true);
+    if (set.has('inventory')) { grantOps('inventory'); grantOps('stock'); }
+    if (set.has('reports') || set.has('work_summary')) { perms.reports.view = true; perms.reports.export = true; }
+    if (set.has('backup_restore')) { perms.backup_restore.view = true; perms.backup_restore.create = true; }
+    if (set.has('terms_library') || set.has('letterheads') || set.has('import_export')) {
+      perms.settings.view = true; perms.settings.edit = true;
+    }
+    return perms;
+  };
+
+  const toSafeUsername = (raw: string): string => {
+    const cleaned = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '');
+    return cleaned.length >= 3 ? cleaned.slice(0, 40) : `staff_${cleaned || 'user'}`;
+  };
+
   router.post('/workstations/staff', async (req: Request, res: Response) => {
     try {
       const authorized = await requireAdminAuthorization(req, res);
@@ -1470,17 +1879,44 @@ export function createApiRouter(db: Knex): Router {
       const allowedMenus = req.body?.allowed_menus;
       const canOpenSettings = req.body?.can_open_settings !== undefined ? Boolean(req.body?.can_open_settings) : true;
       const isAdmin = Boolean(req.body?.is_admin);
+      const rawPassword = String(req.body?.password || '').trim();
+      const rawUsername = String(req.body?.username || '').trim();
+
+      if (rawPassword && rawPassword.length < 6) {
+        return res.status(400).json({ error: 'Staff password must be at least 6 characters long.' });
+      }
 
       const createdList = [];
-      for (const sName of staffNames) {
+      const createdEmployees = [];
+      for (let i = 0; i < staffNames.length; i++) {
+        const sName = staffNames[i];
         const ws = await workstationService.createStaffMember(sName, allowedMenus, canOpenSettings, isAdmin);
         createdList.push(ws);
+
+        if (rawPassword) {
+          const baseUser = staffNames.length === 1 && rawUsername ? toSafeUsername(rawUsername) : toSafeUsername(sName);
+          const empCode = `EMP-${Date.now().toString(36).slice(-4).toUpperCase()}${i + 1}`;
+          const emp = await authService.createEmployee(
+            {
+              full_name: sName,
+              employee_code: empCode,
+              username: baseUser,
+              password: rawPassword,
+              role: isAdmin ? 'ADMIN' : 'STAFF',
+              is_admin: isAdmin,
+              permissions: menusToEmployeePermissions(allowedMenus, isAdmin),
+            },
+            req.authUser!.employeeId
+          );
+          createdEmployees.push(emp);
+        }
       }
       res.status(201).json({
         success: true,
         count: createdList.length,
         workstation: createdList[0],
         workstations: createdList,
+        employees: createdEmployees,
       });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to create staff member(s).' });
@@ -1496,10 +1932,34 @@ export function createApiRouter(db: Knex): Router {
         return res.status(400).json({ error: 'Staff list cannot be empty.' });
       }
       const created = await workstationService.createStaffMembersBatch(staffList);
+      const createdEmployees = [];
+      for (let i = 0; i < staffList.length; i++) {
+        const item = staffList[i];
+        const pwd = String(item?.password || '').trim();
+        if (pwd) {
+          const uname = toSafeUsername(item?.username || item?.staff_name);
+          const empCode = `EMP-${Date.now().toString(36).slice(-4).toUpperCase()}${i + 1}`;
+          const isAdmin = Boolean(item?.is_admin);
+          const emp = await authService.createEmployee(
+            {
+              full_name: String(item.staff_name).trim(),
+              employee_code: empCode,
+              username: uname,
+              password: pwd,
+              role: isAdmin ? 'ADMIN' : 'STAFF',
+              is_admin: isAdmin,
+              permissions: menusToEmployeePermissions(item?.allowed_menus || [], isAdmin),
+            },
+            req.authUser!.employeeId
+          );
+          createdEmployees.push(emp);
+        }
+      }
       res.status(201).json({
         success: true,
         count: created.length,
         workstations: created,
+        employees: createdEmployees,
       });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to create staff members in batch.' });
@@ -1545,12 +2005,69 @@ export function createApiRouter(db: Knex): Router {
       const authorized = await requireAdminAuthorization(req, res);
       if (!authorized) return;
       const { deviceId } = getParams(req);
+      const existingWs = await workstationService.getWorkstationPermission(deviceId);
       const updated = await workstationService.updateWorkstationPermission(deviceId, {
         device_name: req.body?.device_name,
         is_admin: req.body?.is_admin,
         allowed_menus: req.body?.allowed_menus,
         can_open_settings: req.body?.can_open_settings,
       });
+
+      const newPassword = String(req.body?.new_password || '').trim();
+      if (newPassword && newPassword.length < 6) {
+        return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
+      }
+
+      // Sync permissions and/or password with centralized employees table
+      const lookupNames = [
+        existingWs?.staff_name,
+        existingWs?.device_name,
+        updated.staff_name,
+        updated.device_name,
+      ]
+        .map((n) => String(n || '').trim().toLowerCase())
+        .filter(Boolean);
+
+      let matchedEmp: any = null;
+      if (lookupNames.length > 0) {
+        matchedEmp = await db('employees')
+          .where((qb) => {
+            for (const nm of lookupNames) {
+              qb.orWhereRaw('LOWER(full_name) = ?', [nm]).orWhereRaw('LOWER(username) = ?', [toSafeUsername(nm)]);
+            }
+          })
+          .first();
+      }
+
+      const syncedPerms = menusToEmployeePermissions(updated.allowed_menus || [], Boolean(updated.is_admin));
+      if (matchedEmp) {
+        await authService.updateEmployee(matchedEmp.id, {
+          full_name: updated.device_name,
+          is_admin: Boolean(updated.is_admin),
+          role: updated.is_admin ? 'ADMIN' : matchedEmp.role,
+          permissions: syncedPerms as any,
+        });
+        if (newPassword) {
+          await authService.resetEmployeePassword(matchedEmp.id, newPassword);
+          notifySessionRevoked({ employeeId: matchedEmp.id, reason: 'Password updated in Settings' });
+        }
+      } else if (newPassword) {
+        const uname = toSafeUsername(req.body?.username || updated.device_name);
+        const empCode = `EMP-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+        await authService.createEmployee(
+          {
+            full_name: updated.device_name,
+            employee_code: empCode,
+            username: uname,
+            password: newPassword,
+            role: updated.is_admin ? 'ADMIN' : 'STAFF',
+            is_admin: Boolean(updated.is_admin),
+            permissions: syncedPerms as any,
+          },
+          req.authUser!.employeeId
+        );
+      }
+
       res.json({ success: true, workstation: updated });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to update workstation permissions.' });
@@ -3053,8 +3570,8 @@ export function createApiRouter(db: Knex): Router {
         return res.status(400).json({ error: 'Please select a .sqlite3 backup file to restore.' });
       }
       const mode = req.body?.mode === 'INTO_COMPANY' ? 'INTO_COMPANY' : 'FULL_REPLACE';
-      if (mode === 'FULL_REPLACE' && !isLoopbackRequest(req)) {
-        return res.status(403).json({ error: 'Full database replacement is only permitted from the host machine.' });
+      if (mode === 'FULL_REPLACE' && !isLoopbackRequest(req) && !req.authUser?.isAdmin) {
+        return res.status(403).json({ error: 'Full database replacement is only permitted from the host machine or by an Administrator.' });
       }
       const targetCompanyId = req.body?.targetCompanyId ? String(req.body.targetCompanyId) : undefined;
       const sourceCompanyId = req.body?.sourceCompanyId ? String(req.body.sourceCompanyId) : undefined;
@@ -3085,8 +3602,8 @@ export function createApiRouter(db: Knex): Router {
         return res.status(403).json({ error: 'Database restore is restricted to the Host computer and Owner Admin.' });
       }
       const mode = req.body?.mode === 'INTO_COMPANY' ? 'INTO_COMPANY' : 'FULL_REPLACE';
-      if (mode === 'FULL_REPLACE' && !isLoopbackRequest(req)) {
-        return res.status(403).json({ error: 'Full database replacement is only permitted from the host machine.' });
+      if (mode === 'FULL_REPLACE' && !isLoopbackRequest(req) && !req.authUser?.isAdmin) {
+        return res.status(403).json({ error: 'Full database replacement is only permitted from the host machine or by an Administrator.' });
       }
       const targetCompanyId = req.body?.targetCompanyId ? String(req.body.targetCompanyId) : undefined;
       const sourceCompanyId = req.body?.sourceCompanyId ? String(req.body.sourceCompanyId) : undefined;
