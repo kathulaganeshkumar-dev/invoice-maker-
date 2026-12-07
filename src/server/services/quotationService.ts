@@ -634,6 +634,13 @@ export class QuotationService {
         action: 'DELETE',
         details: `Deleted quotation ${q.quotation_number}`,
         timestamp: now,
+        staff_name: q.created_by_device_name || null,
+        device_name: q.created_by_device_name || null,
+        device_id: q.created_by_device_id || null,
+        module: 'QUOTATION',
+        document_number: q.quotation_number,
+        party_name: q.customer_name,
+        amount: q.grand_total,
       });
 
       return true;

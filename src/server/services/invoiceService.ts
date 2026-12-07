@@ -745,16 +745,6 @@ export class InvoiceService {
         }
       }
 
-      await trx('audit_logs').insert({
-        id: uuidv4(),
-        company_id: companyId,
-        entity_type: 'INVOICE',
-        entity_id: invoiceId,
-        action: 'UPDATE',
-        details: `Updated invoice ${existing.invoice_number}. Grand total: ₹ ${docTotals.grandTotal}`,
-        timestamp: now,
-      });
-
       return (await this.getInvoiceById(companyId, invoiceId, trx))!;
     });
   }
@@ -921,6 +911,13 @@ export class InvoiceService {
       action: 'FINALIZE',
       details: `Finalized document ${finalDocNumber} for customer ${inv.customer_name} (Total: ₹ ${inv.grand_total})`,
       timestamp: now,
+      staff_name: inv.created_by_device_name || null,
+      device_name: inv.created_by_device_name || null,
+      device_id: inv.created_by_device_id || null,
+      module: 'INVOICE',
+      document_number: finalDocNumber,
+      party_name: inv.customer_name,
+      amount: inv.grand_total,
     });
 
     return (await this.getInvoiceById(companyId, invoiceId, trx))!;
@@ -1066,6 +1063,13 @@ export class InvoiceService {
           : 'Marked PAID'
       } for ${inv.invoice_number} (₹ ${payAmt.toFixed(2)} via ${paymentMethod}, Voucher ${payNum})`,
       timestamp: now,
+      staff_name: inv.created_by_device_name || null,
+      device_name: inv.created_by_device_name || null,
+      device_id: inv.created_by_device_id || null,
+      module: 'INVOICE',
+      document_number: inv.invoice_number,
+      party_name: inv.customer_name,
+      amount: payAmt.toFixed(2),
     });
 
     return (await this.getInvoiceById(companyId, invoiceId, trx))!;
@@ -1142,6 +1146,13 @@ export class InvoiceService {
         action: 'CLOSE_INVOICE',
         details: `Closed and settled invoice ${inv.invoice_number} at paid amount of ₹ ${inv.paid_amount}. Remaining balance of ₹ ${remainingBalance.toFixed(2)} waived into PAID (Reason: ${settlementReason})`,
         timestamp: now,
+        staff_name: inv.created_by_device_name || null,
+        device_name: inv.created_by_device_name || null,
+        device_id: inv.created_by_device_id || null,
+        module: 'INVOICE',
+        document_number: inv.invoice_number,
+        party_name: inv.customer_name,
+        amount: inv.grand_total,
       });
 
       return (await this.getInvoiceById(companyId, invoiceId, trx))!;
@@ -1251,6 +1262,13 @@ export class InvoiceService {
         action: 'CANCEL',
         details: `Cancelled document ${inv.invoice_number}. Reason: ${reason}`,
         timestamp: now,
+        staff_name: inv.created_by_device_name || null,
+        device_name: inv.created_by_device_name || null,
+        device_id: inv.created_by_device_id || null,
+        module: 'INVOICE',
+        document_number: inv.invoice_number,
+        party_name: inv.customer_name,
+        amount: inv.grand_total,
       });
 
       return (await this.getInvoiceById(companyId, invoiceId, trx))!;
@@ -1281,6 +1299,13 @@ export class InvoiceService {
         action: 'DELETE',
         details: `Deleted ${inv.status.toLowerCase()} invoice ${inv.invoice_number}`,
         timestamp: now,
+        staff_name: inv.created_by_device_name || null,
+        device_name: inv.created_by_device_name || null,
+        device_id: inv.created_by_device_id || null,
+        module: 'INVOICE',
+        document_number: inv.invoice_number,
+        party_name: inv.customer_name,
+        amount: inv.grand_total,
       });
 
       return true;

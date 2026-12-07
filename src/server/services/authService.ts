@@ -248,7 +248,7 @@ export class AuthService {
     } catch {
       parsedPerms = {};
     }
-    const isAdmin = Boolean(row.is_admin);
+    const isAdmin = Boolean(row.is_admin || String(row.role || '').toUpperCase() === 'ADMIN');
     return {
       id: row.id,
       employee_code: row.employee_code,
@@ -647,7 +647,9 @@ export class AuthService {
     }
 
     const nextRole = updates.role ? String(updates.role).toUpperCase() : existing.role;
-    const nextIsAdmin = updates.is_admin !== undefined ? Boolean(updates.is_admin) : Boolean(existing.is_admin);
+    const nextIsAdmin = Boolean(
+      (updates.is_admin !== undefined ? updates.is_admin : existing.is_admin) || nextRole === 'ADMIN'
+    );
     const existingPerms = this.mapEmployeeRow(existing).permissions;
     const nextPerms = updates.permissions
       ? normalizePermissions(updates.permissions, nextIsAdmin)
@@ -689,7 +691,12 @@ export class AuthService {
     await this.terminateEmployeeSessions(employeeId, 'Password reset by administrator');
   }
 
-  async changeOwnPassword(employeeId: string, currentPassword: string, newPassword: string): Promise<void> {
+  async changeOwnPassword(
+    employeeId: string,
+    currentPassword: string,
+    newPassword: string,
+    excludeSessionId?: string
+  ): Promise<void> {
     const existing = await this.db('employees').where({ id: employeeId }).first();
     if (!existing) throw new Error('Employee not found.');
     if (!verifyPassword(currentPassword, existing.password_hash)) {
@@ -700,7 +707,7 @@ export class AuthService {
       password_hash: passwordHash,
       updated_at: new Date().toISOString(),
     });
-    await this.terminateEmployeeSessions(employeeId, 'Password changed by employee');
+    await this.terminateEmployeeSessions(employeeId, 'Password changed by employee', excludeSessionId);
   }
 
   async setEmployeeStatus(employeeId: string, status: EmployeeStatus, reason?: string): Promise<EmployeeRecord> {
@@ -722,14 +729,20 @@ export class AuthService {
     return row.employee_id;
   }
 
-  async terminateEmployeeSessions(employeeId: string, reason = 'Revoked by administrator'): Promise<number> {
-    return this.db('employee_sessions')
-      .where({ employee_id: employeeId, status: 'ACTIVE' })
-      .update({
-        status: 'REVOKED',
-        revoked_at: new Date().toISOString(),
-        revoked_reason: reason,
-      });
+  async terminateEmployeeSessions(
+    employeeId: string,
+    reason = 'Revoked by administrator',
+    excludeSessionId?: string
+  ): Promise<number> {
+    let q = this.db('employee_sessions').where({ employee_id: employeeId, status: 'ACTIVE' });
+    if (excludeSessionId) {
+      q = q.whereNot({ id: excludeSessionId });
+    }
+    return q.update({
+      status: 'REVOKED',
+      revoked_at: new Date().toISOString(),
+      revoked_reason: reason,
+    });
   }
 
   async listSessions(connectedSessionIds?: Set<string>): Promise<EmployeeSessionRecord[]> {

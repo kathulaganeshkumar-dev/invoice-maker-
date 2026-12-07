@@ -346,10 +346,14 @@ export const api = {
   switchDatabaseMode: (data: any) =>
     request<{ success: boolean; message: string }>('/database/switch', { method: 'POST', body: JSON.stringify(data) }),
   getTailscaleStatus: async () => {
-    const isLocal = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname);
-    const localBase = isLocal ? `${window.location.origin}/api` : 'http://127.0.0.1:4200/api';
-    const res = await fetch(`${localBase}/system/tailscale/status`);
-    if (!res.ok) throw new Error('Failed to check Tailscale status.');
+    const token = getAuthToken();
+    const res = await fetch(`${getBaseUrl()}/system/tailscale/status`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to check Tailscale status.');
+    }
     return res.json() as Promise<{
       installed: boolean;
       running: boolean;
@@ -363,10 +367,15 @@ export const api = {
     }>;
   },
   connectTailscale: async () => {
-    const isLocal = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname);
-    const localBase = isLocal ? `${window.location.origin}/api` : 'http://127.0.0.1:4200/api';
-    const res = await fetch(`${localBase}/system/tailscale/connect`, { method: 'POST' });
-    if (!res.ok) throw new Error('Failed to connect Tailscale.');
+    const token = getAuthToken();
+    const res = await fetch(`${getBaseUrl()}/system/tailscale/connect`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || 'Failed to connect Tailscale.');
+    }
     return res.json() as Promise<{
       success: boolean;
       authUrl: string | null;

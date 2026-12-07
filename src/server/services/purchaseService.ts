@@ -497,6 +497,13 @@ export class PurchaseService {
         action: 'DELETE',
         details: `Deleted ${bill.is_finalized ? 'finalized' : 'draft'} purchase bill ${bill.bill_number} (Supplier: ${bill.supplier_name}, Amount: ₹ ${bill.grand_total})`,
         timestamp: now,
+        staff_name: bill.created_by_device_name || null,
+        device_name: bill.created_by_device_name || null,
+        device_id: bill.created_by_device_id || null,
+        module: 'PURCHASE',
+        document_number: bill.bill_number,
+        party_name: bill.supplier_name,
+        amount: bill.grand_total,
       });
 
       return true;

@@ -27,7 +27,7 @@ import {
 } from './events';
 import { AuthService } from './services/authService';
 import { ServerConfigService } from './services/serverConfigService';
-import { createAuthMiddleware } from './middleware/authMiddleware';
+import { createAuthMiddleware, extractBearerToken } from './middleware/authMiddleware';
 import { AppModuleKey, PermissionAction } from '../shared/types';
 import {
   WorkstationService,
@@ -242,10 +242,18 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  // Local Tailscale VPN status & one-click connect (loopback only, available before login)
+  // Local Tailscale VPN status & one-click connect (available on host or for authenticated Admins)
+  const canAccessTailscaleControl = async (req: Request): Promise<boolean> => {
+    if (isLoopbackRequest(req)) return true;
+    const token = extractBearerToken(req);
+    if (!token) return false;
+    const user = await authService.validateSessionToken(token).catch(() => null);
+    return Boolean(user?.isAdmin);
+  };
+
   router.get('/system/tailscale/status', async (req: Request, res: Response) => {
-    if (!isLoopbackRequest(req)) {
-      return res.status(403).json({ error: 'Tailscale status can only be checked from the local machine.' });
+    if (!(await canAccessTailscaleControl(req))) {
+      return res.status(403).json({ error: 'Tailscale status can only be checked from the host machine or by an Administrator.' });
     }
     try {
       const status = await getTailscaleStatus();
@@ -256,8 +264,8 @@ export function createApiRouter(db: Knex): Router {
   });
 
   router.post('/system/tailscale/connect', adminRateLimiter, async (req: Request, res: Response) => {
-    if (!isLoopbackRequest(req)) {
-      return res.status(403).json({ error: 'Tailscale connection can only be triggered from the local machine.' });
+    if (!(await canAccessTailscaleControl(req))) {
+      return res.status(403).json({ error: 'Tailscale connection can only be triggered from the host machine or by an Administrator.' });
     }
     try {
       const result = await connectTailscale();
@@ -454,8 +462,7 @@ export function createApiRouter(db: Knex): Router {
       if (!newPwd || newPwd.length < 6) {
         return res.status(400).json({ error: 'New password must be at least 6 characters long.' });
       }
-      await authService.changeOwnPassword(req.authUser!.employeeId, currentPwd, newPwd);
-      notifySessionRevoked({ employeeId: req.authUser!.employeeId, reason: 'Password changed in Settings' });
+      await authService.changeOwnPassword(req.authUser!.employeeId, currentPwd, newPwd, req.authUser?.sessionId);
       res.json({ success: true });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to change password.' });
@@ -1042,9 +1049,9 @@ export function createApiRouter(db: Knex): Router {
 
   router.post('/system/install-offline-update', pinRateLimiter, updateUpload.single('updateFile'), async (req: Request, res: Response) => {
     try {
-      if (!isLoopbackRequest(req)) {
+      if (!isLoopbackRequest(req) && !req.authUser?.isAdmin) {
         if (req.file?.path) { try { fs.unlinkSync(req.file.path); } catch {} }
-        return res.status(403).json({ error: 'Offline software updates can only be installed directly from the host machine.' });
+        return res.status(403).json({ error: 'Offline software updates can only be installed from the host machine or by an Administrator.' });
       }
       if (!(await requireAdminAuthorization(req, res))) {
         if (req.file?.path) { try { fs.unlinkSync(req.file.path); } catch {} }
@@ -1205,8 +1212,8 @@ export function createApiRouter(db: Knex): Router {
   });
 
   router.post('/database/auto-sync', adminRateLimiter, async (req: Request, res: Response) => {
-    if (!isLoopbackRequest(req)) {
-      return res.status(403).json({ error: 'Database mode synchronization is only allowed directly from the host computer.' });
+    if (!isLoopbackRequest(req) && !req.authUser?.isAdmin) {
+      return res.status(403).json({ error: 'Database mode synchronization is only allowed directly from the host computer or by an Administrator.' });
     }
     const { role } = req.body || {};
     try {
@@ -1230,8 +1237,8 @@ export function createApiRouter(db: Knex): Router {
   });
 
   router.post('/database/switch', adminRateLimiter, async (req: Request, res: Response) => {
-    if (!isLoopbackRequest(req)) {
-      return res.status(403).json({ error: 'Database mode switching is only allowed directly from the host computer.' });
+    if (!isLoopbackRequest(req) && !req.authUser?.isAdmin) {
+      return res.status(403).json({ error: 'Database mode switching is only allowed directly from the host computer or by an Administrator.' });
     }
     const { type, pg_host, pg_port, pg_database, pg_user, pg_password } = req.body || {};
     try {
@@ -1294,8 +1301,8 @@ export function createApiRouter(db: Knex): Router {
   });
 
   router.post('/settings/test-db', dbTestRateLimiter, async (req: Request, res: Response) => {
-    if (!isLoopbackRequest(req)) {
-      return res.status(403).json({ success: false, error: 'Database connection testing is only allowed from the host machine.' });
+    if (!isLoopbackRequest(req) && !req.authUser?.isAdmin) {
+      return res.status(403).json({ success: false, error: 'Database connection testing is only allowed from the host machine or by an Administrator.' });
     }
     const { pg_host, pg_port, pg_database, pg_user, pg_password } = req.body || {};
     if (!pg_host || !pg_database || !pg_user) {
@@ -1496,8 +1503,8 @@ export function createApiRouter(db: Knex): Router {
       ];
       const body = req.body || {};
       const touchesSavePath = savePathKeys.some((k) => Object.prototype.hasOwnProperty.call(body, k));
-      if (touchesSavePath && !isLoopbackRequest(req)) {
-        return res.status(403).json({ error: 'Local file save folders can only be modified from the host machine.' });
+      if (touchesSavePath && !isLoopbackRequest(req) && !req.authUser?.isAdmin) {
+        return res.status(403).json({ error: 'Local file save folders can only be modified from the host machine or by an Administrator.' });
       }
       const settings = await companyService.updateCompanySettings(companyId, body);
       res.json(settings);
@@ -1933,20 +1940,33 @@ export function createApiRouter(db: Knex): Router {
 
         if (rawPassword) {
           const baseUser = staffNames.length === 1 && rawUsername ? toSafeUsername(rawUsername) : toSafeUsername(sName);
-          const empCode = `EMP-${Date.now().toString(36).slice(-4).toUpperCase()}${i + 1}`;
-          const emp = await authService.createEmployee(
-            {
+          const existingEmp = await db('employees').whereRaw('LOWER(username) = ?', [baseUser]).first();
+          if (existingEmp) {
+            const updatedEmp = await authService.updateEmployee(existingEmp.id, {
               full_name: sName,
-              employee_code: empCode,
-              username: baseUser,
-              password: rawPassword,
               role: isAdmin ? 'ADMIN' : 'STAFF',
+              status: 'ACTIVE',
               is_admin: isAdmin,
               permissions: menusToEmployeePermissions(allowedMenus, isAdmin),
-            },
-            req.authUser!.employeeId
-          );
-          createdEmployees.push(emp);
+            });
+            await authService.resetEmployeePassword(existingEmp.id, rawPassword);
+            createdEmployees.push(updatedEmp);
+          } else {
+            const empCode = `EMP-${Date.now().toString(36).slice(-4).toUpperCase()}${i + 1}`;
+            const emp = await authService.createEmployee(
+              {
+                full_name: sName,
+                employee_code: empCode,
+                username: baseUser,
+                password: rawPassword,
+                role: isAdmin ? 'ADMIN' : 'STAFF',
+                is_admin: isAdmin,
+                permissions: menusToEmployeePermissions(allowedMenus, isAdmin),
+              },
+              req.authUser!.employeeId
+            );
+            createdEmployees.push(emp);
+          }
         }
       }
       res.status(201).json({
@@ -1976,21 +1996,34 @@ export function createApiRouter(db: Knex): Router {
         const pwd = String(item?.password || '').trim();
         if (pwd) {
           const uname = toSafeUsername(item?.username || item?.staff_name);
-          const empCode = `EMP-${Date.now().toString(36).slice(-4).toUpperCase()}${i + 1}`;
           const isAdmin = Boolean(item?.is_admin);
-          const emp = await authService.createEmployee(
-            {
+          const existingEmp = await db('employees').whereRaw('LOWER(username) = ?', [uname]).first();
+          if (existingEmp) {
+            const updatedEmp = await authService.updateEmployee(existingEmp.id, {
               full_name: String(item.staff_name).trim(),
-              employee_code: empCode,
-              username: uname,
-              password: pwd,
               role: isAdmin ? 'ADMIN' : 'STAFF',
+              status: 'ACTIVE',
               is_admin: isAdmin,
               permissions: menusToEmployeePermissions(item?.allowed_menus || [], isAdmin),
-            },
-            req.authUser!.employeeId
-          );
-          createdEmployees.push(emp);
+            });
+            await authService.resetEmployeePassword(existingEmp.id, pwd);
+            createdEmployees.push(updatedEmp);
+          } else {
+            const empCode = `EMP-${Date.now().toString(36).slice(-4).toUpperCase()}${i + 1}`;
+            const emp = await authService.createEmployee(
+              {
+                full_name: String(item.staff_name).trim(),
+                employee_code: empCode,
+                username: uname,
+                password: pwd,
+                role: isAdmin ? 'ADMIN' : 'STAFF',
+                is_admin: isAdmin,
+                permissions: menusToEmployeePermissions(item?.allowed_menus || [], isAdmin),
+              },
+              req.authUser!.employeeId
+            );
+            createdEmployees.push(emp);
+          }
         }
       }
       res.status(201).json({
@@ -2079,11 +2112,23 @@ export function createApiRouter(db: Knex): Router {
 
       const syncedPerms = menusToEmployeePermissions(updated.allowed_menus || [], Boolean(updated.is_admin));
       if (matchedEmp) {
+        let nextIsAdmin = Boolean(updated.is_admin);
+        if (!nextIsAdmin && (matchedEmp.is_admin || String(matchedEmp.role || '').toUpperCase() === 'ADMIN')) {
+          const otherActiveAdmin = await db('employees')
+            .where({ status: 'ACTIVE' })
+            .whereNot({ id: matchedEmp.id })
+            .where((qb) => qb.where({ is_admin: true }).orWhereRaw("UPPER(role) = 'ADMIN'"))
+            .first();
+          if (!otherActiveAdmin) {
+            nextIsAdmin = true;
+          }
+        }
+        const effectivePerms = nextIsAdmin ? menusToEmployeePermissions(updated.allowed_menus || [], true) : syncedPerms;
         await authService.updateEmployee(matchedEmp.id, {
           full_name: updated.device_name,
-          is_admin: Boolean(updated.is_admin),
-          role: updated.is_admin ? 'ADMIN' : matchedEmp.role,
-          permissions: syncedPerms as any,
+          is_admin: nextIsAdmin,
+          role: nextIsAdmin ? 'ADMIN' : (String(matchedEmp.role || '').toUpperCase() === 'ADMIN' ? 'STAFF' : matchedEmp.role),
+          permissions: effectivePerms as any,
         });
         if (newPassword) {
           await authService.resetEmployeePassword(matchedEmp.id, newPassword);
@@ -2189,16 +2234,17 @@ export function createApiRouter(db: Knex): Router {
       const { companyId } = getParams(req);
       const meta = getRequestDeviceMeta(req);
       const isHost = await isHostOrAdmin(req);
-      // Only host/owner can set an arbitrary creator; staff are automatically stamped with their profile name
-      const creatorName = isHost
-        ? String(req.body?.created_by_device_name || req.body?.created_by_staff_name || '').trim() ||
-          meta.staffName ||
-          meta.deviceName ||
-          undefined
-        : meta.staffName || meta.deviceName || 'Staff Workstation';
+      // Always stamp creator from the server-verified authenticated employee
+      const creatorName = meta.staffName || meta.deviceName || 'Staff Workstation';
+      const {
+        created_by_device_id: _ignoredDeviceId,
+        created_by_device_name: _ignoredDeviceName,
+        created_by_staff_name: _ignoredStaffName,
+        ...invoicePayload
+      } = req.body || {};
       const invoice = await invoiceService.createInvoice(companyId, {
-        ...req.body,
-        created_by_device_id: req.body?.created_by_device_id || meta.deviceId || undefined,
+        ...invoicePayload,
+        created_by_device_id: meta.deviceId || undefined,
         created_by_device_name: creatorName,
       });
       const archiveRes = await documentArchiveService.archiveInvoice(companyId, invoice.id);
@@ -2229,39 +2275,10 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.patch('/companies/:companyId/invoices/:invoiceId/creator', async (req: Request, res: Response) => {
-    try {
-      if (!(await isHostOrAdmin(req))) {
-        return res.status(403).json({ error: 'Permission denied. Only the Host computer or Admin Owner can change who created this invoice.' });
-      }
-      const { companyId, invoiceId } = getParams(req);
-      const creatorName = String(req.body?.creator_name || req.body?.created_by_device_name || '').trim();
-      if (!creatorName) {
-        return res.status(400).json({ error: 'Creator name cannot be empty.' });
-      }
-      await db('invoices')
-        .where({ company_id: companyId, id: invoiceId })
-        .update({ created_by_device_name: creatorName, updated_at: new Date().toISOString() });
-      const meta = getRequestDeviceMeta(req);
-      const updated = await invoiceService.getInvoiceById(companyId, invoiceId);
-      broadcastDataChange('invoices', 'update', updated);
-      activityService.recordActivity({
-        companyId,
-        entityType: 'INVOICE',
-        entityId: invoiceId,
-        action: 'UPDATE_CREATOR',
-        details: `Reassigned invoice ${updated?.invoice_number || ''} creator to "${creatorName}"`,
-        staffName: meta.staffName || meta.deviceName || 'Admin / Owner',
-        deviceName: meta.deviceName,
-        deviceId: meta.deviceId,
-        module: 'INVOICE',
-        documentNumber: updated?.invoice_number,
-        partyName: updated?.customer_name,
-      }).catch(() => {});
-      res.json(updated);
-    } catch (err: any) {
-      sendInternalError(res, err, 'Failed to update invoice creator.');
-    }
+  router.patch('/companies/:companyId/invoices/:invoiceId/creator', async (_req: Request, res: Response) => {
+    return res.status(403).json({
+      error: 'Document creator attribution is locked to the creating employee and cannot be changed.',
+    });
   });
 
   router.put('/companies/:companyId/invoices/:invoiceId', async (req: Request, res: Response) => {
@@ -2271,7 +2288,13 @@ export function createApiRouter(db: Knex): Router {
       }
       const { companyId, invoiceId } = getParams(req);
       const meta = getRequestDeviceMeta(req);
-      const invoice = await invoiceService.updateInvoice(companyId, invoiceId, req.body);
+      const {
+        created_by_device_id: _ignoredDeviceId,
+        created_by_device_name: _ignoredDeviceName,
+        created_by_staff_name: _ignoredStaffName,
+        ...updatePayload
+      } = req.body || {};
+      const invoice = await invoiceService.updateInvoice(companyId, invoiceId, updatePayload);
       const archiveResult = await documentArchiveService.archiveInvoice(companyId, invoice.id).catch(() => null);
       broadcastDataChange('invoices', 'update', invoice);
 
@@ -2513,16 +2536,17 @@ export function createApiRouter(db: Knex): Router {
       const { companyId } = getParams(req);
       const meta = getRequestDeviceMeta(req);
       const isHost = await isHostOrAdmin(req);
-      // Only host/owner can set an arbitrary creator; staff are automatically stamped with their profile name
-      const creatorName = isHost
-        ? String(req.body?.created_by_device_name || req.body?.created_by_staff_name || '').trim() ||
-          meta.staffName ||
-          meta.deviceName ||
-          undefined
-        : meta.staffName || meta.deviceName || 'Staff Workstation';
+      // Always stamp creator from the server-verified authenticated employee
+      const creatorName = meta.staffName || meta.deviceName || 'Staff Workstation';
+      const {
+        created_by_device_id: _ignoredDeviceId,
+        created_by_device_name: _ignoredDeviceName,
+        created_by_staff_name: _ignoredStaffName,
+        ...quotationPayload
+      } = req.body || {};
       const q = await quotationService.createQuotation(companyId, {
-        ...req.body,
-        created_by_device_id: req.body?.created_by_device_id || meta.deviceId || undefined,
+        ...quotationPayload,
+        created_by_device_id: meta.deviceId || undefined,
         created_by_device_name: creatorName,
       });
       const archiveRes = await documentArchiveService.archiveQuotation(companyId, q.id);
@@ -2553,39 +2577,10 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.patch('/companies/:companyId/quotations/:quotationId/creator', async (req: Request, res: Response) => {
-    try {
-      if (!(await isHostOrAdmin(req))) {
-        return res.status(403).json({ error: 'Permission denied. Only the Host computer or Admin Owner can change who created this quotation.' });
-      }
-      const { companyId, quotationId } = getParams(req);
-      const creatorName = String(req.body?.creator_name || req.body?.created_by_device_name || '').trim();
-      if (!creatorName) {
-        return res.status(400).json({ error: 'Creator name cannot be empty.' });
-      }
-      await db('quotations')
-        .where({ company_id: companyId, id: quotationId })
-        .update({ created_by_device_name: creatorName, updated_at: new Date().toISOString() });
-      const updated = await quotationService.getQuotationById(companyId, quotationId);
-      const meta = getRequestDeviceMeta(req);
-      broadcastDataChange('quotations', 'update', updated);
-      activityService.recordActivity({
-        companyId,
-        entityType: 'QUOTATION',
-        entityId: quotationId,
-        action: 'UPDATE_CREATOR',
-        details: `Reassigned quotation ${updated?.quotation_number || ''} creator to "${creatorName}"`,
-        staffName: meta.staffName || meta.deviceName || 'Admin / Owner',
-        deviceName: meta.deviceName,
-        deviceId: meta.deviceId,
-        module: 'QUOTATION',
-        documentNumber: updated?.quotation_number,
-        partyName: updated?.customer_name,
-      }).catch(() => {});
-      res.json(updated);
-    } catch (err: any) {
-      sendInternalError(res, err, 'Failed to update quotation creator.');
-    }
+  router.patch('/companies/:companyId/quotations/:quotationId/creator', async (_req: Request, res: Response) => {
+    return res.status(403).json({
+      error: 'Document creator attribution is locked to the creating employee and cannot be changed.',
+    });
   });
 
   router.put('/companies/:companyId/quotations/:quotationId', async (req: Request, res: Response) => {
@@ -2595,7 +2590,13 @@ export function createApiRouter(db: Knex): Router {
       }
       const { companyId, quotationId } = getParams(req);
       const meta = getRequestDeviceMeta(req);
-      const q = await quotationService.updateQuotation(companyId, quotationId, req.body);
+      const {
+        created_by_device_id: _ignoredDeviceId,
+        created_by_device_name: _ignoredDeviceName,
+        created_by_staff_name: _ignoredStaffName,
+        ...updatePayload
+      } = req.body || {};
+      const q = await quotationService.updateQuotation(companyId, quotationId, updatePayload);
       const archiveResult = await documentArchiveService.archiveQuotation(companyId, q.id).catch(() => null);
       broadcastDataChange('quotations', 'update', q);
 

@@ -630,7 +630,6 @@ export const InvoicesView: React.FC<Props> = ({
           letterhead_template_id: selectedTemplateId || undefined,
           letterhead_background_id: selectedLetterheadId || undefined,
           print_letterhead_overlay: Boolean(selectedLetterheadId),
-          created_by_device_name: creatorName.trim() || undefined,
           items: validItems.map((it) => ({
             item_id: it.item_id || undefined,
             item_type: it.item_type || 'PRODUCT',
@@ -710,7 +709,6 @@ export const InvoicesView: React.FC<Props> = ({
         letterhead_template_id: selectedTemplateId || undefined,
         letterhead_background_id: selectedLetterheadId || undefined,
         print_letterhead_overlay: Boolean(selectedLetterheadId),
-        created_by_device_name: creatorName.trim() || undefined,
         finalize_on_create: invoicePaymentStatus !== 'DRAFT',
         mark_as_paid: invoicePaymentStatus === 'PAID' || invoicePaymentStatus === 'PARTIAL',
         payment_amount: invoicePaymentStatus === 'PARTIAL' ? invoicePartialAmount : undefined,
@@ -741,6 +739,31 @@ export const InvoicesView: React.FC<Props> = ({
         bottom_margin_mm: bottomMarginMm,
         notes: notes.trim() || undefined,
       });
+
+      // Mirror locally on workstation if local invoice save folder is configured on this PC
+      try {
+        const localPath = localStorage.getItem('eim_local_invoice_save_path');
+        if (localPath && localPath.trim() && (window as any)?.electronAPI?.saveFileLocally) {
+          const pdfUrl = api.getInvoicePdfUrl(companyId, created.id);
+          fetch(pdfUrl)
+            .then((r) => r.blob())
+            .then((blob) => {
+              const reader = new FileReader();
+              reader.onloadend = () => {
+                const base64data = (reader.result as string).split(',')[1];
+                (window as any).electronAPI.saveFileLocally({
+                  folderPath: localPath.trim(),
+                  filename: created.invoice_number,
+                  fileBase64: base64data,
+                });
+              };
+              reader.readAsDataURL(blob);
+            })
+            .catch(() => {});
+        }
+      } catch (e) {
+        console.warn('Could not auto-save workstation local invoice copy:', e);
+      }
 
       resetForm();
       window.dispatchEvent(new CustomEvent('eim-data-changed', { detail: { type: 'invoice' } }));
@@ -1416,63 +1439,18 @@ export const InvoicesView: React.FC<Props> = ({
                       {inv.customer_name}
                     </td>
                     <td className="py-3 px-4">
-                      {editingCreatorInvoiceId === inv.id ? (
-                        <div className="flex items-center space-x-1" onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="text"
-                            list="staff-creators-list"
-                            value={editingCreatorValue}
-                            onChange={(e) => setEditingCreatorValue(e.target.value)}
-                            className="w-28 text-xs px-2 py-0.5 border border-brand-500 rounded bg-white dark:bg-slate-700 text-black dark:text-white"
-                            autoFocus
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') handleSaveCreator(inv.id);
-                              if (e.key === 'Escape') setEditingCreatorInvoiceId(null);
-                            }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleSaveCreator(inv.id)}
-                            className="p-1 text-black hover:text-black hover:bg-slate-100 dark:hover:bg-emerald-950 rounded cursor-pointer"
-                            title="Save creator"
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingCreatorInvoiceId(null)}
-                            className="p-1 text-black hover:text-black hover:bg-slate-100 dark:hover:bg-slate-700 rounded cursor-pointer"
-                            title="Cancel"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center space-x-1.5">
-                          <span
-                            className={`inline-flex items-center text-[11px] font-semibold ${
-                              getCreatorDisplay(inv) === 'Admin / Owner'
-                                ? 'text-black dark:text-slate-300'
-                                : 'text-black dark:text-sky-300'
-                            }`}
-                            title={`Created by: ${getCreatorDisplay(inv)} (Click pencil to edit)`}
-                          >
-                            <span>{getCreatorDisplay(inv)}</span>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingCreatorInvoiceId(inv.id);
-                              setEditingCreatorValue(getCreatorDisplay(inv));
-                            }}
-                            className="px-1.5 py-0.5 text-[10px] font-semibold text-black hover:text-black dark:hover:text-brand-400 transition-colors rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                            title="Change creator name"
-                          >
-                            <span>Edit</span>
-                          </button>
-                        </div>
-                      )}
+                      <div className="flex items-center space-x-1.5">
+                        <span
+                          className={`inline-flex items-center text-[11px] font-semibold ${
+                            getCreatorDisplay(inv) === 'Admin / Owner'
+                              ? 'text-black dark:text-slate-300'
+                              : 'text-black dark:text-sky-300'
+                          }`}
+                          title={`Created by: ${getCreatorDisplay(inv)}`}
+                        >
+                          <span>{getCreatorDisplay(inv)}</span>
+                        </span>
+                      </div>
                     </td>
                     <td className="py-3 px-4 text-right font-bold text-black dark:text-white">
                       {formatIndianCurrency(inv.grand_total)}
@@ -2020,8 +1998,8 @@ export const InvoicesView: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* PO Number, PO Date, DC Number, DC Date & Agent Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {/* PO Number, PO Date, DC Number & DC Date Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <div className="flex items-center justify-between h-6 mb-1.5">
                     <label className="font-semibold text-black dark:text-slate-300">PO Number (PO No)</label>

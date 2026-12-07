@@ -833,6 +833,7 @@ export const App: React.FC = () => {
         isOpen={isConfigModalOpen}
         onClose={() => setIsConfigModalOpen(false)}
         companyId={activeCompany?.id}
+        isAdmin={isOwnerOrHost}
         onOpenCompanyModal={() => {
           setIsConfigModalOpen(false);
           setIsCompanyModalOpen(true);

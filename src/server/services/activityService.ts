@@ -45,7 +45,7 @@ export class ActivityService {
     try {
       const now = new Date().toISOString();
       const id = uuidv4();
-      const staff = input.staffName?.trim() || 'Admin / Owner';
+      const staff = input.staffName?.trim() || input.deviceName?.trim() || 'System';
       const moduleName = input.module || input.entityType;
       const amtStr = input.amount !== undefined && input.amount !== null ? String(input.amount) : null;
 
@@ -138,7 +138,7 @@ export class ActivityService {
         timestamp: log.timestamp,
         date,
         time,
-        staff_name: log.staff_name || 'Admin / Owner',
+        staff_name: log.staff_name || log.device_name || 'System',
         device_name: log.device_name || null,
         device_id: log.device_id || null,
         module: (log.module || log.entity_type || 'SYSTEM').toUpperCase(),

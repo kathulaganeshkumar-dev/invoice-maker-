@@ -43,10 +43,11 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   companyId?: string | null;
+  isAdmin?: boolean;
   onOpenCompanyModal?: () => void;
 }
 
-export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId, onOpenCompanyModal }) => {
+export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId, isAdmin = false, onOpenCompanyModal }) => {
   const [activeCategory, setActiveCategory] = useState<string>(companyId ? 'Business_Settings' : 'Deployment_Mode');
   const [companySettings, setCompanySettings] = useState<CompanySettings | null>(null);
   const [appSettings, setAppSettings] = useState<AppSettings | null>(null);
@@ -187,6 +188,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
   const [permMenuCatalog, setPermMenuCatalog] = useState<{ id: string; label: string; group: string }[]>([]);
   const [permPresets, setPermPresets] = useState<Record<string, any>>({});
   const [permStatus, setPermStatus] = useState<{ success: boolean; message: string } | null>(null);
+  const [adminPwdStatus, setAdminPwdStatus] = useState<{ success: boolean; message: string } | null>(null);
   const [permSavingId, setPermSavingId] = useState<string | null>(null);
   const [sessionAdminPin, setSessionAdminPin] = useState<string>('');
 
@@ -883,7 +885,13 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       } else {
         localStorage.setItem('eim_lan_role', 'LAN_HOST');
         localStorage.removeItem('eim_lan_host_ip');
-        api.saveLanConfig({ role: 'LAN_HOST', hostIp: '', port: 4200 }).catch(() => {});
+        api.saveLanConfig({
+          role: 'LAN_HOST',
+          hostIp: '',
+          port: Number(lanPort) || 4200,
+          minimizeToTray: lanMinimizeToTray,
+          autoStartOnBoot: lanAutoStartOnBoot,
+        }).catch(() => {});
       }
 
       const effectiveDeviceName = roleToSave === 'LAN_CLIENT' ? lanStaffName.trim() : lanDeviceName.trim();
@@ -1027,6 +1035,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         allowedMenus,
         canOpenSettings,
         isAdmin,
+        staffUsername: staffUsername || undefined,
+        staffPassword,
       },
     });
     setPinPromptInput('');
@@ -1185,8 +1195,17 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
     setPinPromptError('');
     try {
       if (pinPromptState.type === 'CREATE_STAFF') {
-        const { staffName, staffNames, allowedMenus, canOpenSettings, isAdmin } = pinPromptState.data;
-        await api.createStaffMember(staffName, allowedMenus, canOpenSettings, cleanPin, isAdmin, staffNames);
+        const { staffName, staffNames, allowedMenus, canOpenSettings, isAdmin, staffUsername, staffPassword } = pinPromptState.data;
+        await api.createStaffMember(
+          staffName,
+          allowedMenus,
+          canOpenSettings,
+          cleanPin,
+          isAdmin,
+          staffNames,
+          staffUsername,
+          staffPassword
+        );
         setSessionAdminPin(cleanPin);
         const count = staffNames?.length || 1;
         setPermStatus({
@@ -1197,6 +1216,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               : `Worker "${staffName}" created successfully!`,
         });
         setHostNewStaffName('');
+        setHostNewStaffUsername('');
+        setHostNewStaffPassword('');
         setHostNewStaffIsAdmin(false);
         setHostNewStaffMenus(
           permDefaultStaffMenus.length > 0
@@ -2299,8 +2320,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 </div>
 
                 {/* Section A: Host Server Central Archive Folders */}
-                {/* Section A: Host PC Central Archive Folders (Host / Standalone Only) */}
-                {lanRole !== 'LAN_CLIENT' && (
+                {(lanRole !== 'LAN_CLIENT' || isAdmin) && (
                 <div className="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
                   <div>
                     <span className="font-bold text-xs text-black dark:text-slate-200 uppercase tracking-wider">
@@ -2403,8 +2423,8 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 </div>
                 )}
 
-                {/* Section B: This Computer / Workstation Local Save Folders (Staff Personal Copy Only) */}
-                {lanRole === 'LAN_CLIENT' && (
+                {/* Section B: This Computer / Workstation Local Save Folders (Personal / Local Copy) */}
+                {(lanRole === 'LAN_CLIENT' || isAdmin) && (
                 <div className="p-4 bg-slate-50 dark:bg-sky-950/30 rounded-xl border border-slate-200 dark:border-sky-800 space-y-3">
                   <div>
                     <span className="font-bold text-xs text-black dark:text-sky-200 uppercase tracking-wider">
@@ -2909,15 +2929,27 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               </p>
                             </div>
 
+                            {permStatus && (
+                              <div
+                                className={`p-3 rounded-xl border text-xs font-semibold ${
+                                  permStatus.success
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                                    : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+                                }`}
+                              >
+                                {permStatus.message}
+                              </div>
+                            )}
+
                             {staffCreationMode === 'quick' ? (
                               <div className="space-y-3.5">
                                 <div>
-                                  <div className="flex items-center justify-between mb-1">
-                                    <label className="block text-xs font-bold text-black dark:text-slate-300">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                    <label className="block text-xs font-bold text-black dark:text-slate-300 whitespace-nowrap">
                                       {hostNewStaffIsAdmin ? 'Owner / Manager Name(s) *' : 'Worker / Staff Member Name(s) *'}
                                     </label>
-                                    <span className="text-[11px] text-black">
-                                      Separate multiple names with commas or newlines (e.g. Owner 1, Owner 2, Owner 3, Owner 4)
+                                    <span className="text-[11px] text-black dark:text-slate-400">
+                                      Separate multiple names with commas or newlines
                                     </span>
                                   </div>
                                   <input
@@ -2932,10 +2964,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                                     className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                   />
 
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5 items-end">
                                     <div>
                                       <label className="block text-[11px] font-bold text-black dark:text-slate-300 mb-1">
-                                        Login Username (optional — auto-created from name if blank)
+                                        Login Username (optional)
                                       </label>
                                       <input
                                         type="text"
@@ -3526,42 +3558,78 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                               <input
                                 type="password"
                                 value={adminCurrentLoginPassword}
-                                onChange={(e) => setAdminCurrentLoginPassword(e.target.value)}
+                                onChange={(e) => {
+                                  setAdminPwdStatus(null);
+                                  setAdminCurrentLoginPassword(e.target.value);
+                                }}
                                 placeholder="Current password"
                                 className="flex-1 min-w-[180px] border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                               />
                               <input
                                 type="password"
                                 value={adminNewLoginPassword}
-                                onChange={(e) => setAdminNewLoginPassword(e.target.value)}
+                                onChange={(e) => {
+                                  setAdminPwdStatus(null);
+                                  setAdminNewLoginPassword(e.target.value);
+                                }}
                                 placeholder="Enter new login password (min 6 chars)"
                                 className="flex-1 min-w-[220px] border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100"
                               />
                               <button
                                 type="button"
-                                disabled={adminPwdSaving || !adminCurrentLoginPassword || adminNewLoginPassword.trim().length < 6}
+                                disabled={adminPwdSaving}
                                 onClick={async () => {
+                                  setAdminPwdStatus(null);
+                                  if (!adminCurrentLoginPassword) {
+                                    setAdminPwdStatus({ success: false, message: 'Please enter your current password.' });
+                                    return;
+                                  }
+                                  if (adminNewLoginPassword.trim().length < 6) {
+                                    setAdminPwdStatus({ success: false, message: 'New password must be at least 6 characters.' });
+                                    return;
+                                  }
                                   setAdminPwdSaving(true);
                                   try {
                                     await api.changeMyPassword(adminCurrentLoginPassword, adminNewLoginPassword.trim());
                                     setAdminCurrentLoginPassword('');
                                     setAdminNewLoginPassword('');
-                                    setPermStatus({
+                                    setAdminPwdStatus({
                                       success: true,
-                                      message: 'Your login password has been updated. Please sign in again with your new password.',
+                                      message: 'Your login password has been updated successfully.',
                                     });
                                   } catch (err: any) {
-                                    setPermStatus({ success: false, message: err?.message || 'Failed to update password.' });
+                                    setAdminPwdStatus({ success: false, message: err?.message || 'Failed to update password.' });
                                   } finally {
                                     setAdminPwdSaving(false);
                                   }
                                 }}
-                                className="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs disabled:opacity-50"
+                                className="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs disabled:opacity-50 cursor-pointer"
                               >
                                 {adminPwdSaving ? 'Updating...' : 'Update My Password'}
                               </button>
                             </div>
+                            {adminPwdStatus && (
+                              <div
+                                className={`text-xs font-semibold pt-1 ${
+                                  adminPwdStatus.success ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                                }`}
+                              >
+                                {adminPwdStatus.message}
+                              </div>
+                            )}
                           </div>
+
+                          {permStatus && (
+                            <div
+                              className={`p-3 rounded-xl border text-xs font-semibold ${
+                                permStatus.success
+                                  ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
+                                  : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300'
+                              }`}
+                            >
+                              {permStatus.message}
+                            </div>
+                          )}
 
                           {/* MD PIN Protection (Strict 4 Digits) */}
                           <div className="p-4 bg-slate-50 dark:bg-amber-950/20 border border-slate-200 dark:border-amber-800/80 rounded-xl space-y-2 text-xs">

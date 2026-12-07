@@ -606,7 +606,6 @@ export const QuotationsView: React.FC<Props> = ({
           letterhead_template_id: selectedTemplateId || undefined,
           letterhead_background_id: selectedLetterheadId || undefined,
           print_letterhead_overlay: Boolean(selectedLetterheadId),
-          created_by_device_name: creatorName.trim() || undefined,
           top_margin_mm: topMarginMm,
           bottom_margin_mm: bottomMarginMm,
           ...resolveSelectedBankFields(companyBankOptions, selectedBankIdx),
@@ -664,7 +663,6 @@ export const QuotationsView: React.FC<Props> = ({
         letterhead_template_id: selectedTemplateId || undefined,
         letterhead_background_id: selectedLetterheadId || undefined,
         print_letterhead_overlay: Boolean(selectedLetterheadId),
-        created_by_device_name: creatorName.trim() || undefined,
         top_margin_mm: topMarginMm,
         bottom_margin_mm: bottomMarginMm,
         ...resolveSelectedBankFields(companyBankOptions, selectedBankIdx),
@@ -1208,65 +1206,18 @@ export const QuotationsView: React.FC<Props> = ({
                     {q.customer_name}
                   </td>
                   <td className="py-3 px-4">
-                    {editingCreatorQuotationId === q.id ? (
-                      <div className="flex items-center space-x-1" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          type="text"
-                          list="staff-creators-list"
-                          value={editingCreatorValue}
-                          onChange={(e) => setEditingCreatorValue(e.target.value)}
-                          className="w-28 text-xs px-2 py-0.5 border border-brand-500 rounded bg-white dark:bg-slate-700 text-black dark:text-white"
-                          autoFocus
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSaveCreator(q.id);
-                            if (e.key === 'Escape') setEditingCreatorQuotationId(null);
-                          }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleSaveCreator(q.id)}
-                          className="p-1 text-black hover:text-black hover:bg-slate-100 dark:hover:bg-emerald-950 rounded cursor-pointer"
-                          title="Save creator"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingCreatorQuotationId(null)}
-                          className="p-1 text-black hover:text-black hover:bg-slate-100 dark:hover:bg-slate-700 rounded cursor-pointer"
-                          title="Cancel"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center space-x-1.5">
-                        <span
-                          className={`inline-flex items-center text-[11px] font-semibold ${
-                            getCreatorDisplay(q) === 'Admin / Owner'
-                              ? 'text-black dark:text-slate-300'
-                              : 'text-black dark:text-sky-300'
-                          }`}
-                          title={isOwnerOrHost ? `Created by: ${getCreatorDisplay(q)} (Click pencil to edit)` : `Created by: ${getCreatorDisplay(q)}`}
-                        >
-                          <span>{getCreatorDisplay(q)}</span>
-                        </span>
-                        {isOwnerOrHost && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setEditingCreatorQuotationId(q.id);
-                              setEditingCreatorValue(getCreatorDisplay(q));
-                            }}
-                            className="px-1.5 py-0.5 text-[10px] font-semibold text-black hover:text-black dark:hover:text-brand-400 transition-colors rounded hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                            title="Change creator name (Host / Owner only)"
-                          >
-                            <span>Edit</span>
-                          </button>
-                        )}
-                      </div>
-                    )}
+                    <div className="flex items-center space-x-1.5">
+                      <span
+                        className={`inline-flex items-center text-[11px] font-semibold ${
+                          getCreatorDisplay(q) === 'Admin / Owner'
+                            ? 'text-black dark:text-slate-300'
+                            : 'text-black dark:text-sky-300'
+                        }`}
+                        title={`Created by: ${getCreatorDisplay(q)}`}
+                      >
+                        <span>{getCreatorDisplay(q)}</span>
+                      </span>
+                    </div>
                   </td>
                   <td className="py-3 px-4 text-right font-bold text-black dark:text-white">
                     {formatIndianCurrency(q.grand_total)}

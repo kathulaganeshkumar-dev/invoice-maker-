@@ -62,6 +62,7 @@ const SQLITE_MAGIC_HEADER = Buffer.from('SQLite format 3\0', 'ascii');
 // Complete list of all application tables in strict parent -> child dependency order
 export const BACKUP_TABLE_ORDER = [
   'app_settings',
+  'server_connection_profiles',
   'workstation_permissions',
   'employees',
   'employee_sessions',
@@ -964,7 +965,9 @@ export class BackupRestoreService {
 
     const srcBranches = filterByCompany('branches');
     const srcCompSettings = filterByCompany('company_settings');
+    const srcTermsPoints = filterByCompany('company_terms_points');
     const srcSequences = filterByCompany('numbering_sequences');
+    const srcQuotationSequences = filterByCompany('quotation_sequences');
     const srcCategories = filterByCompany('categories');
     const srcUnits = filterByCompany('units');
     const srcProducts = filterByCompany('products');
@@ -980,6 +983,10 @@ export class BackupRestoreService {
     const srcCustPays = filterByCompany('customer_payments');
     const srcSupPays = filterByCompany('supplier_payments');
     const srcTemplates = filterByCompany('letterhead_templates');
+    const srcTemplateIds = new Set(srcTemplates.map((r) => r.id));
+    const srcTemplateOverrides = (tableRows.get('letterhead_template_overrides') || []).filter((r) =>
+      srcTemplateIds.has(r.template_id)
+    );
     const srcAuditLogs = filterByCompany('audit_logs');
 
     const srcCustIds = new Set(srcCustomers.map((r) => r.id));
@@ -1092,7 +1099,11 @@ export class BackupRestoreService {
         if (srcUnits.length > 0) await trx('units').where({ company_id: targetCompanyId }).del();
         if (srcWarehouses.length > 0) await trx('warehouses').where({ company_id: targetCompanyId }).del();
         if (srcSequences.length > 0) await trx('numbering_sequences').where({ company_id: targetCompanyId }).del();
+        if (srcQuotationSequences.length > 0) await trx('quotation_sequences').where({ company_id: targetCompanyId }).del();
+        if (srcTermsPoints.length > 0) await trx('company_terms_points').where({ company_id: targetCompanyId }).del();
         if (srcCompSettings.length > 0) await trx('company_settings').where({ company_id: targetCompanyId }).del();
+        const oldTplIds = (await trx('letterhead_templates').where({ company_id: targetCompanyId }).select('id')).map((r: any) => r.id);
+        await delInChunks('letterhead_template_overrides', 'template_id', oldTplIds);
         await trx('letterhead_templates').where({ company_id: targetCompanyId }).del();
         await trx('audit_logs').where({ company_id: targetCompanyId }).del();
 
@@ -1152,6 +1163,23 @@ export class BackupRestoreService {
             })),
           ],
           [
+            'quotation_sequences',
+            srcQuotationSequences.map((r) => ({
+              ...r,
+              id: uuidv4(),
+              company_id: targetCompanyId,
+              branch_id: r.branch_id ? mapBranchId(r.branch_id) : null,
+            })),
+          ],
+          [
+            'company_terms_points',
+            srcTermsPoints.map((r) => ({
+              ...r,
+              id: uuidv4(),
+              company_id: targetCompanyId,
+            })),
+          ],
+          [
             'categories',
             srcCategories.map((r) => ({ ...r, id: mapId(r.id), company_id: targetCompanyId })),
           ],
@@ -1202,6 +1230,14 @@ export class BackupRestoreService {
               company_id: targetCompanyId,
               branch_id: r.branch_id ? mapBranchId(r.branch_id) : null,
               file_path: sanitizeTemplatePathForRestore(r.file_path),
+            })),
+          ],
+          [
+            'letterhead_template_overrides',
+            srcTemplateOverrides.map((r) => ({
+              ...r,
+              id: uuidv4(),
+              template_id: mapId(r.template_id),
             })),
           ],
           [
