@@ -345,6 +345,44 @@ export const api = {
     }),
   switchDatabaseMode: (data: any) =>
     request<{ success: boolean; message: string }>('/database/switch', { method: 'POST', body: JSON.stringify(data) }),
+  getTailscaleStatus: async () => {
+    const isLocal = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname);
+    const localBase = isLocal ? `${window.location.origin}/api` : 'http://127.0.0.1:4200/api';
+    const res = await fetch(`${localBase}/system/tailscale/status`);
+    if (!res.ok) throw new Error('Failed to check Tailscale status.');
+    return res.json() as Promise<{
+      installed: boolean;
+      running: boolean;
+      loggedIn: boolean;
+      backendState: string;
+      selfIp: string | null;
+      selfName: string | null;
+      authUrl: string | null;
+      peers: Array<{ id: string; hostName: string; dnsName: string; ip: string; online: boolean; os?: string }>;
+      error?: string;
+    }>;
+  },
+  connectTailscale: async () => {
+    const isLocal = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname);
+    const localBase = isLocal ? `${window.location.origin}/api` : 'http://127.0.0.1:4200/api';
+    const res = await fetch(`${localBase}/system/tailscale/connect`, { method: 'POST' });
+    if (!res.ok) throw new Error('Failed to connect Tailscale.');
+    return res.json() as Promise<{
+      success: boolean;
+      authUrl: string | null;
+      message: string;
+      status: {
+        installed: boolean;
+        running: boolean;
+        loggedIn: boolean;
+        backendState: string;
+        selfIp: string | null;
+        selfName: string | null;
+        authUrl: string | null;
+        peers: Array<{ id: string; hostName: string; dnsName: string; ip: string; online: boolean; os?: string }>;
+      };
+    }>;
+  },
   getDiagnosticsDownloadUrl: () => `${getBaseUrl()}/system/diagnostics`,
   getSystemVersion: () =>
     request<{

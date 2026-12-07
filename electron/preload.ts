@@ -20,7 +20,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   getLanConfig: () => ipcRenderer.invoke('app:get-lan-config'),
   setLanConfig: (config: {
-    role: 'STANDALONE' | 'LAN_HOST' | 'LAN_CLIENT';
+    role: 'LAN_HOST' | 'LAN_CLIENT';
     hostIp?: string;
     port?: number;
     deviceName?: string;

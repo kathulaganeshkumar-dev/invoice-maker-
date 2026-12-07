@@ -135,12 +135,12 @@ export async function purgeAllData(): Promise<void> {
       }
     }
 
-    // Reset Direct LAN desktop config file to clean standalone defaults
+    // Reset Direct LAN desktop config file to clean host defaults
     const lanFile = path.join(dataDir, 'lan-config.json');
     if (fs.existsSync(lanFile)) {
       try {
         const cleanLanConfig = {
-          role: 'STANDALONE',
+          role: 'LAN_HOST',
           hostIp: '',
           port: 4200,
           deviceId: 'pc-main-workstation',

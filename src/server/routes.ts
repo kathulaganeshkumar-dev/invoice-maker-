@@ -48,6 +48,7 @@ import {
 } from './services/pathSecurity';
 
 import { DiagnosticsService } from './services/diagnosticsService';
+import { getTailscaleStatus, connectTailscale } from './services/tailscaleService';
 import { ActivityService } from './services/activityService';
 import { DocumentArchiveService } from './services/documentArchiveService';
 import { getActiveDbConfig, switchDatabase, getDefaultDataDir, getDefaultSqlitePath } from './database/connection';
@@ -238,6 +239,31 @@ export function createApiRouter(db: Knex): Router {
       res.json({ config, network });
     } catch (err: any) {
       sendInternalError(res, err, 'Failed to load server connection profile.');
+    }
+  });
+
+  // Local Tailscale VPN status & one-click connect (loopback only, available before login)
+  router.get('/system/tailscale/status', async (req: Request, res: Response) => {
+    if (!isLoopbackRequest(req)) {
+      return res.status(403).json({ error: 'Tailscale status can only be checked from the local machine.' });
+    }
+    try {
+      const status = await getTailscaleStatus();
+      res.json(status);
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to check Tailscale status.');
+    }
+  });
+
+  router.post('/system/tailscale/connect', adminRateLimiter, async (req: Request, res: Response) => {
+    if (!isLoopbackRequest(req)) {
+      return res.status(403).json({ error: 'Tailscale connection can only be triggered from the local machine.' });
+    }
+    try {
+      const result = await connectTailscale();
+      res.json(result);
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to connect Tailscale.');
     }
   });
 
@@ -722,12 +748,12 @@ export function createApiRouter(db: Knex): Router {
         }
       }
 
-      // Reset Direct LAN desktop config file to clean standalone defaults
+      // Reset Direct LAN desktop config file to clean host defaults
       const lanFile = path.join(dataDir, 'lan-config.json');
       if (fs.existsSync(lanFile)) {
         try {
           const cleanLanConfig = {
-            role: 'STANDALONE',
+            role: 'LAN_HOST',
             hostIp: '',
             port: 4200,
             deviceId: 'pc-main-workstation',
@@ -1088,7 +1114,7 @@ export function createApiRouter(db: Knex): Router {
       }
       res.json({
         config: {
-          role: 'STANDALONE',
+          role: 'LAN_HOST',
           hostIp: '',
           port: 4200,
           deviceId: 'local-pc',
@@ -1118,7 +1144,7 @@ export function createApiRouter(db: Knex): Router {
       }
       const updated = {
         ...current,
-        role: req.body?.role || current.role || 'STANDALONE',
+        role: req.body?.role === 'LAN_CLIENT' ? 'LAN_CLIENT' : (current.role === 'LAN_CLIENT' ? 'LAN_CLIENT' : 'LAN_HOST'),
         hostIp: req.body?.hostIp !== undefined ? String(req.body.hostIp).trim() : current.hostIp || '',
         port: Number(req.body?.port) || current.port || 4200,
         staffName: req.body?.staffName !== undefined ? String(req.body.staffName).trim() : current.staffName || '',
@@ -1210,7 +1236,7 @@ export function createApiRouter(db: Knex): Router {
       } else {
         await switchDatabase({ type: 'sqlite' });
       }
-      res.json({ success: true, message: `Database successfully switched to ${type === 'postgres' ? 'PostgreSQL LAN Mode' : 'Standalone SQLite Mode'}!` });
+      res.json({ success: true, message: `Database successfully switched to ${type === 'postgres' ? 'PostgreSQL LAN Mode' : 'Local SQLite Mode'}!` });
     } catch (err: any) {
       res.status(400).json({ error: err.message });
     }

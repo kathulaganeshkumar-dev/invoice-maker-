@@ -674,7 +674,7 @@ export const App: React.FC = () => {
             <span>Local LAN PostgreSQL Server Unreachable. The software can automatically fall back to SQLite WAL mode to continue working offline.</span>
           </div>
           <button
-            onClick={() => api.autoSyncDatabaseMode('STANDALONE').then(checkSystemStatus)}
+            onClick={() => api.switchDatabaseMode({ type: 'sqlite' }).then(checkSystemStatus)}
             className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 px-3 py-1 rounded text-xs font-semibold ml-4 shadow-xs"
           >
             Auto-Switch to SQLite

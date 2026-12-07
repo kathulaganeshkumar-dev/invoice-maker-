@@ -5,7 +5,7 @@ import path from 'path';
 import http from 'http';
 import crypto from 'crypto';
 
-export type LanDesktopRole = 'STANDALONE' | 'LAN_HOST' | 'LAN_CLIENT';
+export type LanDesktopRole = 'LAN_HOST' | 'LAN_CLIENT';
 
 export interface LanDesktopConfig {
   role: LanDesktopRole;
@@ -37,7 +37,7 @@ function getDefaultDeviceName(): string {
 }
 
 const createDefaultLanConfig = (): LanDesktopConfig => ({
-  role: 'STANDALONE',
+  role: 'LAN_HOST',
   hostIp: '',
   port: 4200,
   deviceId: generateDeviceId(),
@@ -72,9 +72,8 @@ export function normalizeLanConfig(
   input: Partial<LanDesktopConfig> | null | undefined,
   existing?: Partial<LanDesktopConfig>
 ): LanDesktopConfig {
-  const rawRole = String(input?.role || existing?.role || 'STANDALONE').toUpperCase();
-  const role: LanDesktopRole =
-    rawRole === 'LAN_HOST' || rawRole === 'LAN_CLIENT' ? rawRole : 'STANDALONE';
+  const rawRole = String(input?.role || existing?.role || 'LAN_HOST').toUpperCase();
+  const role: LanDesktopRole = rawRole === 'LAN_CLIENT' ? 'LAN_CLIENT' : 'LAN_HOST';
   const port = validateLanPortInput(input?.port !== undefined ? input.port : existing?.port);
   const hostIp = validateLanHostInput(input?.hostIp !== undefined ? input.hostIp : existing?.hostIp || '');
 

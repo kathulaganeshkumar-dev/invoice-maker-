@@ -87,6 +87,61 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(initialError || null);
 
+  // Tailscale live status & peer picker
+  const [tsStatus, setTsStatus] = useState<{
+    installed: boolean;
+    running: boolean;
+    loggedIn: boolean;
+    backendState: string;
+    selfIp: string | null;
+    selfName: string | null;
+    authUrl: string | null;
+    peers: Array<{ id: string; hostName: string; dnsName: string; ip: string; online: boolean; os?: string }>;
+  } | null>(null);
+  const [tsLoading, setTsLoading] = useState<boolean>(false);
+  const [tsConnecting, setTsConnecting] = useState<boolean>(false);
+  const [tsMessage, setTsMessage] = useState<string | null>(null);
+
+  const loadTailscaleStatus = async () => {
+    setTsLoading(true);
+    setTsMessage(null);
+    try {
+      const s = await api.getTailscaleStatus();
+      setTsStatus(s);
+      if (s.error) {
+        setTsMessage(s.error);
+      }
+    } catch (err: any) {
+      setTsStatus(null);
+      setTsMessage(err?.message || 'Unable to check Tailscale status.');
+    } finally {
+      setTsLoading(false);
+    }
+  };
+
+  const handleConnectTailscale = async () => {
+    setTsConnecting(true);
+    setTsMessage(null);
+    try {
+      const res = await api.connectTailscale();
+      setTsStatus(res.status);
+      setTsMessage(res.message);
+      if (res.authUrl) {
+        window.open(res.authUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err: any) {
+      setTsMessage(err?.message || 'Could not connect Tailscale.');
+    } finally {
+      setTsConnecting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showHostConfig) {
+      loadTailscaleStatus();
+    }
+  }, [showHostConfig]);
+
   useEffect(() => {
     if (initialError) setError(initialError);
   }, [initialError]);
@@ -146,14 +201,14 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
           localStorage.setItem('eim_lan_host_port', trimmedPort);
           localStorage.setItem('eim_lan_use_https', useHttps ? 'true' : 'false');
         } else {
-          localStorage.setItem('eim_lan_role', 'STANDALONE');
+          localStorage.setItem('eim_lan_role', 'LAN_HOST');
           localStorage.removeItem('eim_lan_host_ip');
           localStorage.setItem('eim_lan_use_https', 'false');
         }
         const electronAPI = (window as any)?.electronAPI;
         if (electronAPI?.setLanConfig) {
           await electronAPI.setLanConfig({
-            role: trimmedHost ? 'LAN_CLIENT' : 'STANDALONE',
+            role: trimmedHost ? 'LAN_CLIENT' : 'LAN_HOST',
             hostIp: trimmedHost,
             port: Number(trimmedPort) || 4200,
           }).catch(() => {});
@@ -311,10 +366,91 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
             onSubmit={handleSaveHostConnection}
             className="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 space-y-3 text-xs"
           >
-            <div className="flex items-center space-x-1.5 font-bold text-black dark:text-slate-100">
-              <Server className="w-3.5 h-3.5" />
-              <span>Central Host Connection (LAN / Wi-Fi / VPN)</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-1.5 font-bold text-black dark:text-slate-100">
+                <Server className="w-3.5 h-3.5" />
+                <span>Central Host Connection (LAN / Wi-Fi / VPN)</span>
+              </div>
+              <button
+                type="button"
+                onClick={loadTailscaleStatus}
+                disabled={tsLoading}
+                className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 hover:underline disabled:opacity-50"
+              >
+                {tsLoading ? 'Checking Tailscale...' : 'Refresh Tailscale'}
+              </button>
             </div>
+
+            {/* Integrated Tailscale Status & Host Picker */}
+            {tsStatus && (
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center space-x-1.5 text-[11px]">
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        tsStatus.running
+                          ? 'bg-emerald-500'
+                          : tsStatus.installed
+                          ? 'bg-amber-500'
+                          : 'bg-slate-400'
+                      }`}
+                    />
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                      {tsStatus.running
+                        ? `Tailscale Connected${tsStatus.selfIp ? ` (${tsStatus.selfIp})` : ''}`
+                        : tsStatus.installed
+                        ? `Tailscale: ${tsStatus.backendState}`
+                        : 'Tailscale Not Installed'}
+                    </span>
+                  </div>
+                  {!tsStatus.installed ? (
+                    <a
+                      href="https://tailscale.com/download"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-1 rounded bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold"
+                    >
+                      Install Tailscale
+                    </a>
+                  ) : !tsStatus.running ? (
+                    <button
+                      type="button"
+                      onClick={handleConnectTailscale}
+                      disabled={tsConnecting}
+                      className="px-2.5 py-1 rounded bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold disabled:opacity-50"
+                    >
+                      {tsConnecting ? 'Connecting...' : 'Connect / Sign In'}
+                    </button>
+                  ) : null}
+                </div>
+
+                {tsMessage && (
+                  <div className="text-[10px] text-slate-600 dark:text-slate-300">{tsMessage}</div>
+                )}
+
+                {tsStatus.running && tsStatus.peers.length > 0 && (
+                  <div>
+                    <label className="block text-[10px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                      Quick-Pick Host PC from Tailscale:
+                    </label>
+                    <select
+                      value={tsStatus.peers.some((p) => p.ip === hostIp.trim()) ? hostIp.trim() : ''}
+                      onChange={(e) => {
+                        if (e.target.value) setHostIp(e.target.value);
+                      }}
+                      className="w-full border border-slate-300 dark:border-slate-600 rounded-md px-2 py-1 text-[11px] bg-slate-50 dark:bg-slate-800 text-black dark:text-slate-100"
+                    >
+                      <option value="">-- Select a Tailscale PC --</option>
+                      {tsStatus.peers.map((peer) => (
+                        <option key={peer.id} value={peer.ip}>
+                          {peer.hostName} ({peer.ip}) {peer.online ? '• Online' : '• Offline'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
             <div className="grid grid-cols-3 gap-2">
               <div className="col-span-2">
                 <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">

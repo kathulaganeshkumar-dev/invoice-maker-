@@ -34,7 +34,7 @@ let tray: Tray | null = null;
 let isQuitting = false;
 let hasShownTrayHint = false;
 let activeLanConfig: LanDesktopConfig = {
-  role: 'STANDALONE',
+  role: 'LAN_HOST',
   hostIp: '',
   port: 4200,
   deviceId: '',
@@ -824,7 +824,7 @@ ipcMain.handle('app:factory-reset', async () => {
       await mainWindow.webContents.session.clearCache().catch(() => {});
     }
     const cleanLanConfig: LanDesktopConfig = {
-      role: 'STANDALONE',
+      role: 'LAN_HOST',
       hostIp: '',
       port: 4200,
       deviceId: 'pc-main-workstation',

@@ -79,7 +79,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
   const iconDragRef = useRef<{ startX: number; startY: number; origOffX: number; origOffY: number } | null>(null);
 
   // Direct Desktop-to-Desktop LAN Connect state (per-PC Electron config)
-  const [lanRole, setLanRole] = useState<'STANDALONE' | 'LAN_HOST' | 'LAN_CLIENT'>('STANDALONE');
+  const [lanRole, setLanRole] = useState<'LAN_HOST' | 'LAN_CLIENT'>('LAN_HOST');
   const [lanHostIp, setLanHostIp] = useState<string>('');
   const [lanPort, setLanPort] = useState<number>(4200);
   const [lanDeviceId, setLanDeviceId] = useState<string>('');
@@ -94,6 +94,59 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
   const [lanSaving, setLanSaving] = useState<boolean>(false);
   const [lanStatus, setLanStatus] = useState<{ success: boolean; message: string } | null>(null);
   const [copiedIp, setCopiedIp] = useState<string>('');
+  const [tsStatus, setTsStatus] = useState<{
+    installed: boolean;
+    running: boolean;
+    loggedIn: boolean;
+    backendState: string;
+    selfIp: string | null;
+    selfName: string | null;
+    authUrl: string | null;
+    peers: Array<{ id: string; hostName: string; dnsName: string; ip: string; online: boolean; os?: string }>;
+  } | null>(null);
+  const [tsLoading, setTsLoading] = useState<boolean>(false);
+  const [tsConnecting, setTsConnecting] = useState<boolean>(false);
+  const [tsMsg, setTsMsg] = useState<string | null>(null);
+
+  const loadTailscaleStatus = async () => {
+    setTsLoading(true);
+    setTsMsg(null);
+    try {
+      const s = await api.getTailscaleStatus();
+      setTsStatus(s);
+      if (s.error) {
+        setTsMsg(s.error);
+      }
+    } catch (err: any) {
+      setTsStatus(null);
+      setTsMsg(err?.message || 'Unable to check Tailscale status.');
+    } finally {
+      setTsLoading(false);
+    }
+  };
+
+  const handleConnectTailscale = async () => {
+    setTsConnecting(true);
+    setTsMsg(null);
+    try {
+      const res = await api.connectTailscale();
+      setTsStatus(res.status);
+      setTsMsg(res.message);
+      if (res.authUrl) {
+        window.open(res.authUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err: any) {
+      setTsMsg(err?.message || 'Could not connect Tailscale.');
+    } finally {
+      setTsConnecting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen && activeCategory === 'Deployment_Mode') {
+      loadTailscaleStatus();
+    }
+  }, [isOpen, activeCategory]);
 
   // Host Staff Creation & Permissions state
   const [hostNewStaffName, setHostNewStaffName] = useState<string>('');
@@ -349,7 +402,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         if (electronAPI?.getLanConfig) {
           const info = await electronAPI.getLanConfig();
           setIsElectronDesktop(true);
-          setLanRole(info?.config?.role || 'STANDALONE');
+          setLanRole(info?.config?.role === 'LAN_CLIENT' ? 'LAN_CLIENT' : 'LAN_HOST');
           setLanHostIp(info?.config?.hostIp || '');
           setLanPort(Number(info?.config?.port) || 4200);
           setLanDeviceId(info?.config?.deviceId || '');
@@ -708,7 +761,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
   const handleSaveLanDesktopConfig = async (
     relaunchAfterSave: boolean,
-    targetRole?: 'STANDALONE' | 'LAN_HOST' | 'LAN_CLIENT'
+    targetRole?: 'LAN_HOST' | 'LAN_CLIENT'
   ) => {
     const roleToSave = targetRole || lanRole;
     setLanSaving(true);
@@ -787,9 +840,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         setLanStatus({
           success: true,
           message:
-            roleToSave === 'STANDALONE'
-              ? 'Standalone Mode is active! You can continue using the software.'
-              : roleToSave === 'LAN_HOST'
+            roleToSave === 'LAN_HOST'
               ? 'Host Mode active! Office database is ready for staff connections.'
               : `Server IP permanently saved for Staff "${lanStaffName.trim()}"! The software will automatically open in our server every day.`,
         });
@@ -829,15 +880,15 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           deviceName: lanStaffName.trim(),
         }).catch(() => {});
       } else {
-        localStorage.setItem('eim_lan_role', 'STANDALONE');
+        localStorage.setItem('eim_lan_role', 'LAN_HOST');
         localStorage.removeItem('eim_lan_host_ip');
-        api.saveLanConfig({ role: 'STANDALONE', hostIp: '', port: 4200 }).catch(() => {});
+        api.saveLanConfig({ role: 'LAN_HOST', hostIp: '', port: 4200 }).catch(() => {});
       }
 
       const effectiveDeviceName = roleToSave === 'LAN_CLIENT' ? lanStaffName.trim() : lanDeviceName.trim();
       const savedRes = await electronAPI.setLanConfig({
         role: roleToSave,
-        hostIp: roleToSave === 'STANDALONE' ? '' : lanHostIp.trim(),
+        hostIp: roleToSave === 'LAN_HOST' ? '' : lanHostIp.trim(),
         port: Number(lanPort) || 4200,
         deviceName: effectiveDeviceName || undefined,
         staffName: roleToSave === 'LAN_CLIENT' ? lanStaffName.trim() : undefined,
@@ -877,58 +928,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       setLanStatus({
         success: true,
         message:
-          roleToSave === 'STANDALONE'
-            ? 'Standalone Mode saved! Ready to continue.'
-            : roleToSave === 'LAN_HOST'
+          roleToSave === 'LAN_HOST'
             ? 'Host Mode configured! Staff PCs can now connect to this PC.'
             : `Server IP and Staff Mode permanently saved for "${lanStaffName.trim()}"! This computer will automatically open in our server every day.`,
       });
     } catch (err: any) {
       setLanStatus({ success: false, message: err?.message || 'Could not save LAN configuration.' });
-    } finally {
-      setLanSaving(false);
-    }
-  };
-
-  const handleDisconnectToStandalone = async () => {
-    setLanSaving(true);
-    setLanStatus(null);
-    try {
-      localStorage.setItem('eim_lan_role', 'STANDALONE');
-      localStorage.removeItem('eim_lan_host_ip');
-      setLanRole('STANDALONE');
-      api.autoSyncDatabaseMode('STANDALONE').then(loadDiagnosticsData).catch(() => {});
-      const electronAPI = (window as any)?.electronAPI;
-      if (electronAPI?.setLanConfig) {
-        await electronAPI.setLanConfig({
-          role: 'STANDALONE',
-          hostIp: '',
-          port: Number(lanPort) || 4200,
-          deviceName: lanDeviceName || undefined,
-          staffName: undefined,
-          minimizeToTray: false,
-          autoStartOnBoot: false,
-        });
-        if (electronAPI.relaunchApp) {
-          await electronAPI.relaunchApp();
-          return;
-        }
-      }
-      // Browser fallback
-      window.dispatchEvent(new Event('eim-permissions-changed'));
-      window.dispatchEvent(new Event('eim-data-sync'));
-      setLanStatus({
-        success: true,
-        message: 'Switched to Standalone Mode! You can now use the software offline on this laptop.',
-      });
-      setTimeout(() => {
-        window.location.href = `http://127.0.0.1:${lanPort || 4200}`;
-      }, 600);
-    } catch (err: any) {
-      setLanStatus({
-        success: false,
-        message: err.message || 'Failed to switch to Standalone mode.',
-      });
     } finally {
       setLanSaving(false);
     }
@@ -1578,7 +1583,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     activeCategory === 'Deployment_Mode' ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  Standalone / LAN Setup
+                  LAN / Network Setup
                 </button>
               </div>
             </div>
@@ -2629,7 +2634,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               </div>
             )}
 
-            {/* Standalone vs LAN Multi-User Setup */}
+            {/* LAN Multi-User Setup */}
             {activeCategory === 'Deployment_Mode' && (
               <div className="space-y-5">
                 {/* Mode Selector Card */}
@@ -2640,93 +2645,20 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         <span>Software Operating Mode</span>
                       </h3>
                       <p className="text-xs text-black dark:text-slate-400 mt-0.5">
-                        Select how you want to use Enterprise Management in your office.
+                        Configure this computer as the Central Office Host or a Staff Worker PC.
                       </p>
                     </div>
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                        lanRole === 'STANDALONE'
-                          ? 'bg-slate-50 dark:bg-blue-950/60 border-slate-200 dark:border-blue-800 text-black dark:text-blue-300'
-                          : lanRole === 'LAN_HOST'
+                        lanRole === 'LAN_HOST'
                           ? 'bg-slate-50 dark:bg-emerald-950/60 border-slate-200 dark:border-emerald-800 text-black dark:text-emerald-300'
                           : 'bg-slate-50 dark:bg-brand-950/60 border-slate-200 dark:border-brand-800 text-black dark:text-brand-300'
                       }`}
                     >
-                      {lanRole === 'STANDALONE'
-                        ? 'Standalone Mode (Single PC)'
-                        : lanRole === 'LAN_HOST'
+                      {lanRole === 'LAN_HOST'
                         ? 'Host (Main Office PC)'
                         : `Staff PC: ${lanStaffName || 'Staff'}`}
                     </span>
-                  </div>
-
-                  {/* Dedicated Quick Disconnect / Standalone Switch for Staff PC */}
-                  {lanRole === 'LAN_CLIENT' && (
-                    <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-                      <div>
-                        <div>
-                          <div className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
-                            <span>Connected to Office Host: {lanHostIp || 'Office LAN'}</span>
-                            <span className="text-xs text-black dark:text-slate-400 font-medium">
-                              (Staff: {lanStaffName || 'Staff Member'})
-                            </span>
-                          </div>
-                          <p className="text-xs text-black dark:text-slate-300 mt-1">
-                            Going home with your laptop or need offline access without the office network? Switch to Standalone Mode below.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={lanSaving}
-                        onClick={handleDisconnectToStandalone}
-                        className="inline-flex items-center space-x-2 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-all shrink-0 disabled:opacity-50"
-                      >
-                        {lanSaving && <RefreshCw className="w-4 h-4 animate-spin" />}
-                        <span>Disconnect &amp; Switch to Standalone Mode</span>
-                      </button>
-                    </div>
-                  )}
-
-                  {/* 1. Standalone Mode vs LAN Multi-User Mode */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div
-                      onClick={() => {
-                        setLanRole('STANDALONE');
-                        setLanStatus(null);
-                      }}
-                      className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                        lanRole === 'STANDALONE'
-                          ? 'border-slate-400 bg-slate-50 dark:bg-brand-950/40 shadow-sm'
-                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60'
-                      }`}
-                    >
-                      <div>
-                        <div className="font-bold text-sm text-black dark:text-slate-100">1. Standalone Mode</div>
-                        <div className="text-xs text-black dark:text-slate-400 mt-1">
-                          Single Computer mode. Zero network configuration, 100% offline data storage on this machine.
-                        </div>
-                      </div>
-                    </div>
-
-                    <div
-                      onClick={() => {
-                        if (lanRole === 'STANDALONE') setLanRole('LAN_HOST');
-                        setLanStatus(null);
-                      }}
-                      className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                        lanRole === 'LAN_HOST' || lanRole === 'LAN_CLIENT'
-                          ? 'border-slate-400 bg-slate-50 dark:bg-brand-950/40 shadow-sm'
-                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60'
-                      }`}
-                    >
-                      <div>
-                        <div className="font-bold text-sm text-black dark:text-slate-100">2. LAN Multi-User Mode</div>
-                        <div className="text-xs text-black dark:text-slate-400 mt-1">
-                          Office Network mode. Connect staff computers directly to the Main PC with per-staff menu permissions.
-                        </div>
-                      </div>
-                    </div>
                   </div>
 
                   {lanStatus && (
@@ -2741,82 +2673,76 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     </div>
                   )}
 
-                  {/* ================= 2. IF STANDALONE MODE ================= */}
-                  {lanRole === 'STANDALONE' && (
-                    <div className="p-5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h4 className="font-bold text-sm text-black dark:text-slate-100 flex items-center space-x-2">
-                            <span>Standalone Mode is Active</span>
-                          </h4>
-                          <p className="text-xs text-black dark:text-slate-300 mt-1">
-                            The software runs completely offline on this computer. You can create invoices, manage quotations, inventory, and track payments without any network setup.
-                          </p>
+                  {/* Integrated Tailscale Mesh VPN Status Bar */}
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center space-x-2.5">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                          tsStatus?.running
+                            ? 'bg-emerald-500'
+                            : tsStatus?.installed
+                            ? 'bg-amber-500'
+                            : 'bg-slate-400'
+                        }`}
+                      />
+                      <div>
+                        <div className="font-bold text-black dark:text-slate-100">
+                          {tsStatus === null
+                            ? 'Tailscale VPN Status'
+                            : tsStatus.running
+                            ? `Tailscale Connected${tsStatus.selfIp ? ` • Your IP: ${tsStatus.selfIp}` : ''}`
+                            : tsStatus.installed
+                            ? `Tailscale Installed (${tsStatus.backendState})`
+                            : 'Tailscale Not Installed on This PC'}
                         </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white dark:bg-slate-800 p-3.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                        <div>
-                          <span className="text-black font-medium block">Database Engine</span>
-                          <span className="font-bold text-black dark:text-slate-100">Local Embedded Database (Zero Setup)</span>
-                        </div>
-                        <div>
-                          <span className="text-black font-medium block">Access Port</span>
-                          <span className="font-bold text-black dark:text-slate-100">Localhost 127.0.0.1 (Port 4200)</span>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-end pt-1">
-                        <button
-                          type="button"
-                          disabled={lanSaving}
-                          onClick={handleDisconnectToStandalone}
-                          className="px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm flex items-center space-x-1.5 disabled:opacity-50"
-                        >
-                          {lanSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                          <span>Continue with Standalone Mode</span>
-                        </button>
+                        {tsMsg && (
+                          <div className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">{tsMsg}</div>
+                        )}
                       </div>
                     </div>
-                  )}
+                    <div className="flex items-center space-x-2">
+                      <button
+                        type="button"
+                        onClick={loadTailscaleStatus}
+                        disabled={tsLoading}
+                        className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 font-semibold disabled:opacity-50"
+                      >
+                        {tsLoading ? 'Checking...' : 'Refresh'}
+                      </button>
+                      {tsStatus && !tsStatus.installed ? (
+                        <a
+                          href="https://tailscale.com/download"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold"
+                        >
+                          Download Tailscale
+                        </a>
+                      ) : tsStatus && !tsStatus.running ? (
+                        <button
+                          type="button"
+                          onClick={handleConnectTailscale}
+                          disabled={tsConnecting}
+                          className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold disabled:opacity-50"
+                        >
+                          {tsConnecting ? 'Connecting...' : 'Connect / Sign In'}
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
 
-                  {/* ================= 3. IF LAN MULTI-USER MODE ================= */}
-                  {(lanRole === 'LAN_HOST' || lanRole === 'LAN_CLIENT') && (
-                    <div className="space-y-5 pt-2">
-                      {/* Host vs Staff Sub-Option */}
-                      <div className="flex items-center space-x-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-                        <span className="text-xs font-bold text-black dark:text-slate-300">Choose Computer Role:</span>
-                        <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-bold">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setLanRole('LAN_HOST');
-                              setLanStatus(null);
-                            }}
-                            className={`px-4 py-1.5 rounded-md transition-all ${
-                              lanRole === 'LAN_HOST'
-                                ? 'bg-white dark:bg-slate-700 text-black dark:text-brand-300 shadow-sm font-bold'
-                                : 'text-black dark:text-slate-400 hover:text-black dark:hover:text-slate-100'
-                            }`}
-                          >
-                            <span>Central Server (Office Host)</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setLanRole('LAN_CLIENT');
-                              setLanStatus(null);
-                            }}
-                            className={`px-4 py-1.5 rounded-md transition-all ${
-                              lanRole === 'LAN_CLIENT'
-                                ? 'bg-white dark:bg-slate-700 text-black dark:text-brand-300 shadow-sm font-bold'
-                                : 'text-black dark:text-slate-400 hover:text-black dark:hover:text-slate-100'
-                            }`}
-                          >
-                            <span>Worker PC (Owner / Staff)</span>
-                          </button>
-                        </div>
+                  {/* ================= CENTRAL HOST SETTINGS ================= */}
+                  {lanRole === 'LAN_CLIENT' ? (
+                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+                      <div className="font-bold text-black dark:text-slate-100">
+                        Connected to Central Office Host: {lanHostIp || 'Office LAN'} (Port {lanPort})
                       </div>
+                      <p className="text-slate-600 dark:text-slate-400">
+                        Staff PCs connect directly from the Login Screen (&quot;Central Host Connection&quot;).
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-5 pt-2">
 
                       {/* ================= 4. IF HOST (MAIN PC) ================= */}
                       {lanRole === 'LAN_HOST' && (
@@ -3677,91 +3603,6 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                         </div>
                       )}
 
-                      {/* ================= 5. IF STAFF (OFFICE STAFF PC) ================= */}
-                      {lanRole === 'LAN_CLIENT' && (
-                        <div className="p-5 bg-white dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4 shadow-sm text-xs">
-                          <div className="border-b border-slate-100 dark:border-slate-800 pb-2.5">
-                            <h4 className="font-bold text-sm text-black dark:text-slate-100">
-                              <span>Connect to Main Office PC</span>
-                            </h4>
-                            <p className="text-black dark:text-slate-400 mt-0.5">
-                              Enter the Main PC&apos;s Tailscale IP address (100.x.x.x) and your Staff Name. Both office and remote workers connect using this single IP to access the exact same data and unified layout.
-                            </p>
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div className="sm:col-span-2">
-                              <label className="block font-bold text-black dark:text-slate-300 mb-1">
-                                Main PC Tailscale IP Address *
-                              </label>
-                              <input
-                                type="text"
-                                placeholder="e.g. 100.x.x.x (Tailscale IP)"
-                                value={lanHostIp}
-                                onChange={(e) => setLanHostIp(e.target.value)}
-                                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="block font-bold text-black dark:text-slate-300 mb-1">Port</label>
-                              <input
-                                type="number"
-                                placeholder="4200"
-                                value={lanPort}
-                                onChange={(e) => setLanPort(Number(e.target.value) || 4200)}
-                                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 font-mono text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <label className="block font-bold text-black dark:text-slate-300 mb-1">
-                              Your Staff Member Name *
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="e.g. Ramesh, Priya, Billing Desk 1, Remote Worker 1"
-                              value={lanStaffName}
-                              onChange={(e) => setLanStaffName(e.target.value)}
-                              className="w-full sm:w-80 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs bg-white dark:bg-slate-700 text-black dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
-                            />
-                            <p className="text-[11px] text-black dark:text-slate-400 mt-1">
-                              Enter your name. When connected, all invoices, quotations, customers, and reports will sync live with the Host PC in real-time.
-                            </p>
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-                            <div className="flex items-center space-x-2">
-                              <button
-                                type="button"
-                                onClick={handleTestLanHost}
-                                disabled={lanTesting || !lanHostIp.trim()}
-                                className="inline-flex items-center space-x-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold disabled:opacity-50 transition-colors"
-                              >
-                                {lanTesting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                                <span>Test Connection</span>
-                              </button>
-
-                              {lanConnectedUrl && (
-                                <span className="text-[11px] text-black dark:text-slate-400">
-                                  Active server: <code className="font-mono text-black dark:text-slate-300">{lanConnectedUrl}</code>
-                                </span>
-                              )}
-                            </div>
-
-                            <button
-                              type="button"
-                              disabled={lanSaving || !lanHostIp.trim() || !lanStaffName.trim()}
-                              onClick={() => handleSaveLanDesktopConfig(true, 'LAN_CLIENT')}
-                              className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm disabled:opacity-50 transition-colors"
-                            >
-                              {lanSaving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
-                              <span>Save &amp; Connect to Main PC</span>
-                            </button>
-                          </div>
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>
@@ -3800,7 +3641,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                     </div>
                     <div>
                       <span className="text-black font-medium block">Operating Mode</span>
-                      <span className="font-bold text-black dark:text-slate-100">{lanRole || 'STANDALONE'}</span>
+                      <span className="font-bold text-black dark:text-slate-100">{lanRole || 'LAN_HOST'}</span>
                     </div>
                     <div>
                       <span className="text-black font-medium block">Rotating Local Logs</span>
