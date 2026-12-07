@@ -56,7 +56,7 @@ export class DocumentArchiveService {
         letterheadTemplate: letterheadTemplate || undefined,
         stampTemplate: stampTemplate || undefined,
         company,
-        branch,
+        branch: branch || undefined,
       });
 
       // Determine target folder on the Host PC

@@ -202,15 +202,14 @@ export class InventoryService {
           });
         }
       } else {
+        // Do NOT overwrite quantity_on_hand === 0 with products.current_stock when a warehouse row already exists,
+        // otherwise selling out the default warehouse while another warehouse still holds stock creates phantom inventory.
         const updates: Record<string, any> = {};
         if (Number(existing.average_unit_cost || 0) === 0 && prodCostDec.gt(0)) {
           updates.average_unit_cost = prodCostDec.toFixed(2);
         }
-        if (Number(existing.quantity_on_hand || 0) === 0 && prodStockDec.gt(0)) {
-          updates.quantity_on_hand = prodStockDec.toFixed(2);
-        }
         if (Object.keys(updates).length > 0) {
-          const qty = updates.quantity_on_hand ? new Decimal(updates.quantity_on_hand) : new Decimal(existing.quantity_on_hand || 0);
+          const qty = new Decimal(existing.quantity_on_hand || 0);
           const cost = updates.average_unit_cost ? new Decimal(updates.average_unit_cost) : new Decimal(existing.average_unit_cost || 0);
           updates.total_stock_value = qty.mul(cost).toFixed(2);
           updates.last_updated_at = now;

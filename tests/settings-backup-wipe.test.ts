@@ -230,7 +230,7 @@ describe('All Settings, Backup, Restore & Factory Wipe Suite', () => {
     const chPwd = await apiCall('/auth/change-password', {
       method: 'POST',
       token: adminToken,
-      body: { new_password: 'NewAdminPassword@456' },
+      body: { current_password: 'AdminPassword@123', new_password: 'NewAdminPassword@456' },
     });
     expect(chPwd.status).toBe(200);
 

@@ -191,6 +191,36 @@ describe('Enterprise Auth, RBAC, Concurrency & Sync Suite', () => {
       body: { full_name: 'Hacker', employee_code: 'EMP-666', username: 'hacker', password: 'Password123', is_admin: true },
     });
     expect(forbiddenEscalate.status).toBe(403);
+
+    // Company and branch administration must be protected by the backend too.
+    const forbiddenCompanyCreate = await apiCall('/companies', {
+      method: 'POST',
+      token: empAToken,
+      body: { name: 'Unauthorized Company' },
+    });
+    expect(forbiddenCompanyCreate.status).toBe(403);
+
+    const authorizedCompanyCreate = await apiCall('/companies', {
+      method: 'POST',
+      token: adminToken,
+      body: { name: 'RBAC Test Company' },
+    });
+    expect(authorizedCompanyCreate.status).toBe(201);
+    companyId = authorizedCompanyCreate.data.id;
+
+    const forbiddenCompanyUpdate = await apiCall(`/companies/${companyId}`, {
+      method: 'PUT',
+      token: empAToken,
+      body: { name: 'Unauthorized Rename' },
+    });
+    expect(forbiddenCompanyUpdate.status).toBe(403);
+
+    const forbiddenBranchCreate = await apiCall(`/companies/${companyId}/branches`, {
+      method: 'POST',
+      token: empAToken,
+      body: { name: 'Unauthorized Branch', code: 'UNAUTH' },
+    });
+    expect(forbiddenBranchCreate.status).toBe(403);
   });
 
   it('supports simultaneous invoice creation with unique numbering and idempotency protection', async () => {

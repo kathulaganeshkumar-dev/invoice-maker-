@@ -2,6 +2,7 @@
 import { Knex } from 'knex';
 import { v4 as uuidv4 } from 'uuid';
 import Decimal from 'decimal.js';
+import { whereInChunked } from '../database/queryUtils';
 import { PurchaseOrder, PurchaseOrderItem, PurchaseInvoice, PurchaseInvoiceItem } from '../../shared/types';
 import { calculateLineItem, calculateDocumentTotals } from '../finance/decimalCalc';
 import { NumberingService } from './numberingService';
@@ -14,7 +15,7 @@ export class PurchaseService {
     const pos = await this.db('purchase_orders').where({ company_id: companyId }).orderBy('created_at', 'desc');
     if (pos.length === 0) return pos;
     const poIds = pos.map((po: any) => po.id);
-    const allItems = await this.db('purchase_order_items').whereIn('purchase_order_id', poIds);
+    const allItems = await whereInChunked(this.db, 'purchase_order_items', 'purchase_order_id', poIds);
     const itemsMap = new Map<string, any[]>();
     for (const item of allItems) {
       const arr = itemsMap.get(item.purchase_order_id);
@@ -128,7 +129,7 @@ export class PurchaseService {
     const bills = await this.db('purchase_invoices').where({ company_id: companyId }).orderBy('created_at', 'desc');
     if (bills.length === 0) return bills;
     const billIds = bills.map((b: any) => b.id);
-    const allItems = await this.db('purchase_invoice_items').whereIn('purchase_invoice_id', billIds);
+    const allItems = await whereInChunked(this.db, 'purchase_invoice_items', 'purchase_invoice_id', billIds);
     const itemsMap = new Map<string, any[]>();
     for (const item of allItems) {
       const arr = itemsMap.get(item.purchase_invoice_id);

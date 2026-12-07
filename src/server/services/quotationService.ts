@@ -2,6 +2,7 @@
 import { Knex } from 'knex';
 import { v4 as uuidv4 } from 'uuid';
 import Decimal from 'decimal.js';
+import { whereInChunked } from '../database/queryUtils';
 import { Quotation, QuotationItem, QuotationStatus, Invoice } from '../../shared/types';
 import { calculateLineItem, calculateDocumentTotals } from '../finance/decimalCalc';
 import { convertAmountToWords } from '../finance/numberToWords';
@@ -41,9 +42,7 @@ export class QuotationService {
     if (quotes.length === 0) return quotes;
 
     const quoteIds = quotes.map((q: any) => q.id);
-    const allItems = await this.db('quotation_items')
-      .whereIn('quotation_id', quoteIds)
-      .orderBy('sort_order', 'asc');
+    const allItems = await whereInChunked(this.db, 'quotation_items', 'quotation_id', quoteIds, 'sort_order', 'asc');
     const itemsMap = new Map<string, any[]>();
     for (const item of allItems) {
       const arr = itemsMap.get(item.quotation_id);

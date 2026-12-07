@@ -153,19 +153,13 @@ if (!gotSingleLock) {
           title: 'Main Office Server Unreachable',
           message: `Could not connect to Main Office Server at ${activeLanConfig.hostIp}:${activeLanConfig.port}.`,
           detail:
-            `Server IP "${activeLanConfig.hostIp}" is permanently saved.\n\nMake sure the Main Office PC is powered on and connected to Tailscale or office LAN.\n\nClick "Retry Connection" to try again, or "Open Offline (Local PC)" to continue for this session without changing your saved server IP.`,
-          buttons: ['Retry Connection', 'Open Offline (Keeps Saved Server IP)', 'Exit'],
+            `Server IP "${activeLanConfig.hostIp}" is saved. Business operations stay unavailable until the Main Office PC is reachable. Check that it is powered on and connected to Tailscale or office LAN, then retry.`,
+          buttons: ['Retry Connection', 'Exit'],
           defaultId: 0,
-          cancelId: 2,
+          cancelId: 1,
         });
         if (choice.response === 0) {
           continue;
-        } else if (choice.response === 1) {
-          resolvedRemote = true;
-          connectToRemoteHost = false;
-          // CRITICAL: NEVER erase activeLanConfig.role or hostIp in lan-config.json!
-          // We run locally for this session only, while keeping the saved server IP intact for next launch.
-          console.log('[Electron] Running in temporary offline mode for this session only; keeping saved server IP intact.');
         } else {
           app.quit();
           return;

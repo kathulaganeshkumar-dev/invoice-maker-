@@ -1028,10 +1028,10 @@ export const api = {
     }),
   getMe: () => request<{ session: AuthenticatedEmployee }>('/auth/me'),
   logout: () => request<{ success: boolean }>('/auth/logout', { method: 'POST' }),
-  changeMyPassword: (new_password: string) =>
+  changeMyPassword: (current_password: string, new_password: string) =>
     request<{ success: boolean }>('/auth/change-password', {
       method: 'POST',
-      body: JSON.stringify({ new_password }),
+      body: JSON.stringify({ current_password, new_password }),
     }),
 
   // Real-time Sync Events

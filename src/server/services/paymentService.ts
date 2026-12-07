@@ -2,6 +2,7 @@
 import { Knex } from 'knex';
 import { v4 as uuidv4 } from 'uuid';
 import Decimal from 'decimal.js';
+import { whereInChunked } from '../database/queryUtils';
 import {
   CustomerPayment,
   SupplierPayment,
@@ -23,7 +24,7 @@ export class PaymentService {
     if (payments.length === 0) return payments;
 
     const paymentIds = payments.map((p: any) => p.id);
-    const allAllocs = await this.db('payment_allocations').whereIn('payment_id', paymentIds);
+    const allAllocs = await whereInChunked(this.db, 'payment_allocations', 'payment_id', paymentIds);
     const allocMap = new Map<string, any[]>();
     for (const a of allAllocs) {
       const arr = allocMap.get(a.payment_id);
@@ -170,7 +171,7 @@ export class PaymentService {
     if (payments.length === 0) return payments;
 
     const paymentIds = payments.map((p: any) => p.id);
-    const allAllocs = await this.db('payment_allocations').whereIn('payment_id', paymentIds);
+    const allAllocs = await whereInChunked(this.db, 'payment_allocations', 'payment_id', paymentIds);
     const allocMap = new Map<string, any[]>();
     for (const a of allAllocs) {
       const arr = allocMap.get(a.payment_id);

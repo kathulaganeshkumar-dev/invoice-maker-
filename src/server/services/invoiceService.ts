@@ -9,6 +9,7 @@ import {
   InvoiceStatus,
 } from '../../shared/types';
 import { calculateLineItem, calculateDocumentTotals } from '../finance/decimalCalc';
+import { whereInChunked } from '../database/queryUtils';
 import { convertAmountToWords } from '../finance/numberToWords';
 import { NumberingService } from './numberingService';
 import {
@@ -61,11 +62,9 @@ export class InvoiceService {
     const invoices = await query.orderBy('created_at', 'desc');
     if (invoices.length === 0) return invoices;
 
-    // Batch-load items in 1 query instead of N+1
+    // Batch-load items in safe 500-ID chunks to avoid SQLITE_MAX_VARIABLE_NUMBER at 50k+ rows
     const invoiceIds = invoices.map((inv: any) => inv.id);
-    const allItems = await this.db('invoice_items')
-      .whereIn('invoice_id', invoiceIds)
-      .orderBy('sort_order', 'asc');
+    const allItems = await whereInChunked(this.db, 'invoice_items', 'invoice_id', invoiceIds, 'sort_order', 'asc');
     const itemsMap = new Map<string, any[]>();
     for (const item of allItems) {
       const arr = itemsMap.get(item.invoice_id);
@@ -359,8 +358,14 @@ export class InvoiceService {
     return this.db.transaction(async (trx) => {
       const existing = await trx('invoices').where({ company_id: companyId, id: invoiceId }).first();
       if (!existing) throw new Error('Invoice not found');
-      if (existing.status === 'CANCELLED') {
-        throw new Error('Cannot edit a cancelled invoice.');
+      if (
+        existing.status === 'CANCELLED' ||
+        existing.status === 'PAID' ||
+        existing.status === 'PARTIALLY_PAID' ||
+        existing.status === 'CLOSED' ||
+        new Decimal(existing.paid_amount || 0).gt(0)
+      ) {
+        throw new Error(`Cannot edit an invoice with status "${existing.status}" or recorded payments.`);
       }
 
       const now = new Date().toISOString();
@@ -451,7 +456,13 @@ export class InvoiceService {
 
       // 3. Calculate Line Items
       const calculatedItems: InvoiceItem[] = [];
-      const lineInputs = input.items || [];
+      const lineInputs =
+        input.items !== undefined
+          ? input.items
+          : await trx('invoice_items').where({ invoice_id: invoiceId }).orderBy('sort_order', 'asc');
+      if (!Array.isArray(lineInputs) || lineInputs.length === 0) {
+        throw new Error('Invoice must contain at least one line item.');
+      }
 
       for (let i = 0; i < lineInputs.length; i++) {
         const item = lineInputs[i];

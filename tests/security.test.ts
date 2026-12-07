@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
@@ -28,7 +28,23 @@ import {
   writePdfToSafeLocalDir,
   validateSafeDatabaseHost,
 } from '../src/server/services/pathSecurity';
-import { initDatabase } from '../src/server/database/connection';
+import { initDatabase, closeDatabase } from '../src/server/database/connection';
+
+let isolatedDataDir = '';
+let previousAppDataDir: string | undefined;
+
+beforeAll(() => {
+  isolatedDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eim-security-suite-'));
+  previousAppDataDir = process.env.APP_DATA_DIR;
+  process.env.APP_DATA_DIR = isolatedDataDir;
+});
+
+afterAll(async () => {
+  await closeDatabase();
+  if (previousAppDataDir === undefined) delete process.env.APP_DATA_DIR;
+  else process.env.APP_DATA_DIR = previousAppDataDir;
+  if (isolatedDataDir) fs.rmSync(isolatedDataDir, { recursive: true, force: true });
+});
 
 describe('Security Hardening Test Suite', () => {
   it('sanitizeCellValue escapes formula injection characters', () => {
@@ -309,9 +325,9 @@ describe('Security Hardening Test Suite', () => {
   it('Direct Desktop-to-Desktop LAN config persists per PC and blocks invalid/metadata hosts', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'eim-lan-cfg-'));
     try {
-      // Defaults cleanly to STANDALONE with persistent deviceId & tray preference
+      // Defaults cleanly to LAN_HOST with persistent deviceId & tray preference
       const initial = loadLanConfig(tmpDir);
-      expect(initial.role).toBe('STANDALONE');
+      expect(initial.role).toBe('LAN_HOST');
       expect(initial.hostIp).toBe('');
       expect(initial.port).toBe(4200);
       expect(initial.deviceId).toMatch(/^pc-/);
