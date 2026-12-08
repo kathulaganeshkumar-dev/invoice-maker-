@@ -77,7 +77,7 @@ export function buildFullAdminPermissions(): EmployeePermissions {
 
 export function buildRolePresetPermissions(role: EmployeeRole): EmployeePermissions {
   const r = String(role || 'BILLING').toUpperCase();
-  if (r === 'ADMIN') {
+  if (r === 'CENTRAL_HOST' || r === 'ADMIN') {
     return buildFullAdminPermissions();
   }
   const perms = buildEmptyPermissions();
@@ -248,17 +248,20 @@ export class AuthService {
     } catch {
       parsedPerms = {};
     }
-    const isAdmin = Boolean(row.is_admin || String(row.role || '').toUpperCase() === 'ADMIN');
+    const roleUpper = String(row.role || '').toUpperCase();
+    const isCentralHost = roleUpper === 'CENTRAL_HOST' || Boolean(row.created_by && row.created_by === row.id);
+    const isAdmin = Boolean(isCentralHost || row.is_admin || roleUpper === 'ADMIN');
     return {
       id: row.id,
       employee_code: row.employee_code,
       full_name: row.full_name,
       username: row.username,
       designation: row.designation || null,
-      role: row.role,
+      role: isCentralHost ? 'CENTRAL_HOST' : row.role,
       status: (row.status || 'ACTIVE') as EmployeeStatus,
       permissions: normalizePermissions(parsedPerms, isAdmin),
       is_admin: isAdmin,
+      is_central_host: isCentralHost,
       created_by: row.created_by || null,
       last_login_at: row.last_login_at || null,
       last_sync_at: row.last_sync_at || null,
@@ -310,8 +313,8 @@ export class AuthService {
         full_name: fullName,
         username,
         password_hash: passwordHash,
-        designation: String(input.designation || 'Host Administrator').trim(),
-        role: 'ADMIN',
+        designation: String(input.designation || 'Central Host').trim(),
+        role: 'CENTRAL_HOST',
         status: 'ACTIVE',
         is_admin: true,
         permissions_json: JSON.stringify(permissions),
@@ -324,6 +327,104 @@ export class AuthService {
     });
 
     return this.createSessionForEmployee(id, {
+      device_id: input.device_id || 'HOST_LOCAL',
+      device_name: input.device_name || 'Host Server',
+      ip_address: input.ip_address,
+      user_agent: input.user_agent,
+    });
+  }
+
+  async ensureCentralHostAfterBackupRestore(input: {
+    full_name: string;
+    employee_code: string;
+    username: string;
+    password: string;
+    designation?: string;
+    device_id?: string;
+    device_name?: string;
+    ip_address?: string;
+    user_agent?: string;
+  }): Promise<{ employee: EmployeeRecord; token: string; session: AuthenticatedEmployee }> {
+    const fullName = String(input.full_name || '').trim();
+    const employeeCode = String(input.employee_code || '').trim().toUpperCase();
+    const username = String(input.username || '').trim().toLowerCase();
+    if (!fullName || !employeeCode || !username) {
+      throw new Error('Full name, Employee ID, and Username are required.');
+    }
+    if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
+      throw new Error('Username must be 3-40 characters (letters, numbers, dot, underscore, or hyphen).');
+    }
+
+    const passwordHash = hashPassword(input.password);
+    const now = new Date().toISOString();
+    const permissions = buildFullAdminPermissions();
+
+    // Revoke any stale sessions carried over inside the backup file
+    await this.db('employee_sessions')
+      .where({ status: 'ACTIVE' })
+      .update({
+        status: 'REVOKED',
+        revoked_at: now,
+        revoked_reason: 'Host initialized from backup file',
+      })
+      .catch(() => {});
+
+    let targetId = '';
+    const existingByUsername = await this.db('employees').whereRaw('LOWER(username) = ?', [username]).first();
+    const existingCentralHost = await this.db('employees')
+      .whereRaw("UPPER(role) = 'CENTRAL_HOST'")
+      .orWhereRaw('created_by = id')
+      .first();
+
+    if (existingByUsername) {
+      targetId = existingByUsername.id;
+      await this.db('employees').where({ id: targetId }).update({
+        full_name: fullName,
+        password_hash: passwordHash,
+        designation: String(input.designation || 'Central Host').trim(),
+        role: 'CENTRAL_HOST',
+        status: 'ACTIVE',
+        is_admin: true,
+        permissions_json: JSON.stringify(permissions),
+        updated_at: now,
+      });
+    } else if (existingCentralHost) {
+      targetId = existingCentralHost.id;
+      await this.db('employees').where({ id: targetId }).update({
+        full_name: fullName,
+        username,
+        password_hash: passwordHash,
+        designation: String(input.designation || 'Central Host').trim(),
+        role: 'CENTRAL_HOST',
+        status: 'ACTIVE',
+        is_admin: true,
+        permissions_json: JSON.stringify(permissions),
+        updated_at: now,
+      });
+    } else {
+      targetId = uuidv4();
+      const dupCode = await this.db('employees').whereRaw('UPPER(employee_code) = ?', [employeeCode]).first();
+      const finalCode = dupCode ? `HOST-${Date.now().toString(36).slice(-4).toUpperCase()}` : employeeCode;
+      await this.db('employees').insert({
+        id: targetId,
+        employee_code: finalCode,
+        full_name: fullName,
+        username,
+        password_hash: passwordHash,
+        designation: String(input.designation || 'Central Host').trim(),
+        role: 'CENTRAL_HOST',
+        status: 'ACTIVE',
+        is_admin: true,
+        permissions_json: JSON.stringify(permissions),
+        created_by: targetId,
+        last_login_at: now,
+        last_sync_at: now,
+        created_at: now,
+        updated_at: now,
+      });
+    }
+
+    return this.createSessionForEmployee(targetId, {
       device_id: input.device_id || 'HOST_LOCAL',
       device_name: input.device_name || 'Host Server',
       ip_address: input.ip_address,
@@ -457,6 +558,7 @@ export class AuthService {
       designation: employee.designation,
       role: employee.role,
       isAdmin: employee.is_admin,
+      isCentralHost: Boolean(employee.is_central_host),
       status: employee.status,
       permissions: employee.permissions,
       sessionId,
@@ -526,6 +628,7 @@ export class AuthService {
       designation: emp.designation,
       role: emp.role,
       isAdmin: emp.is_admin,
+      isCentralHost: Boolean(emp.is_central_host),
       status: emp.status,
       permissions: emp.permissions,
       sessionId: row.session_id,
@@ -589,7 +692,7 @@ export class AuthService {
     if (dupCode) throw new Error(`Employee ID "${employeeCode}" is already in use.`);
 
     const role = String(input.role || 'BILLING').toUpperCase();
-    const isAdmin = Boolean(input.is_admin || role === 'ADMIN');
+    const isAdmin = Boolean(input.is_admin || role === 'ADMIN' || role === 'CENTRAL_HOST');
     const permissions = input.permissions
       ? normalizePermissions(input.permissions, isAdmin)
       : buildRolePresetPermissions(role);
@@ -646,17 +749,27 @@ export class AuthService {
       if (dup) throw new Error(`Employee ID "${nextCode}" is already in use.`);
     }
 
-    const nextRole = updates.role ? String(updates.role).toUpperCase() : existing.role;
-    const nextIsAdmin = Boolean(
-      (updates.is_admin !== undefined ? updates.is_admin : existing.is_admin) || nextRole === 'ADMIN'
-    );
-    const existingPerms = this.mapEmployeeRow(existing).permissions;
-    const nextPerms = updates.permissions
-      ? normalizePermissions(updates.permissions, nextIsAdmin)
-      : nextIsAdmin
+    const existingMapped = this.mapEmployeeRow(existing);
+    const isExistingCentralHost = Boolean(existingMapped.is_central_host);
+    if (isExistingCentralHost && updates.status && updates.status !== 'ACTIVE') {
+      throw new Error('The primary Central Host account cannot be disabled or revoked.');
+    }
+
+    const nextRole = isExistingCentralHost
+      ? 'CENTRAL_HOST'
+      : updates.role
+      ? String(updates.role).toUpperCase()
+      : existing.role;
+    const nextIsAdmin = isExistingCentralHost
+      ? true
+      : Boolean((updates.is_admin !== undefined ? updates.is_admin : existing.is_admin) || nextRole === 'ADMIN');
+    const existingPerms = existingMapped.permissions;
+    const nextPerms = isExistingCentralHost || nextIsAdmin
       ? buildFullAdminPermissions()
+      : updates.permissions
+      ? normalizePermissions(updates.permissions, false)
       : existingPerms;
-    const nextStatus = (updates.status || existing.status) as EmployeeStatus;
+    const nextStatus = isExistingCentralHost ? 'ACTIVE' : ((updates.status || existing.status) as EmployeeStatus);
     const now = new Date().toISOString();
 
     await this.db('employees').where({ id: employeeId }).update({

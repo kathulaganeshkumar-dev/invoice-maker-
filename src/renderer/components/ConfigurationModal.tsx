@@ -1,6 +1,6 @@
 // src/renderer/components/ConfigurationModal.tsx - Comprehensive Business & Global Configuration
 import React, { useState, useEffect, useRef } from 'react';
-import { CompanySettings, AppSettings, Company, NumberingSequence } from '../../shared/types';
+import { CompanySettings, AppSettings, Company, NumberingSequence, AuthenticatedEmployee } from '../../shared/types';
 import { api, setLocalDeviceIdentity, setSessionAdminPin, getSessionAdminPin, getAuthToken } from '../services/api';
 import { ModalPortal } from './ModalPortal';
 import { TermsLibraryManager } from './TermsLibraryManager';
@@ -44,10 +44,25 @@ interface Props {
   onClose: () => void;
   companyId?: string | null;
   isAdmin?: boolean;
+  isCentralHost?: boolean;
+  canEditSettings?: boolean;
+  authUser?: AuthenticatedEmployee | null;
   onOpenCompanyModal?: () => void;
 }
 
-export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId, isAdmin = false, onOpenCompanyModal }) => {
+export const ConfigurationModal: React.FC<Props> = ({
+  isOpen,
+  onClose,
+  companyId,
+  isAdmin = false,
+  isCentralHost = false,
+  canEditSettings = false,
+  authUser = null,
+  onOpenCompanyModal,
+}) => {
+  const isEffectiveCentralHost = Boolean(isCentralHost || authUser?.isCentralHost);
+  const isHostOrAdminUser = Boolean(isEffectiveCentralHost || isAdmin || authUser?.isAdmin);
+  const hasSettingsEditAccess = Boolean(isHostOrAdminUser || canEditSettings || authUser?.permissions?.settings?.edit);
   const [activeCategory, setActiveCategory] = useState<string>(companyId ? 'Business_Settings' : 'Deployment_Mode');
   const [companySettings, setCompanySettings] = useState<CompanySettings | null>(null);
   const [appSettings, setAppSettings] = useState<AppSettings | null>(null);
@@ -375,17 +390,44 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
 
   useEffect(() => {
     if (isOpen) {
+      setSavedSuccess(false);
       if (
+        !isHostOrAdminUser &&
+        (activeCategory === 'System_Diagnostics' || activeCategory === 'Factory_Reset')
+      ) {
+        setActiveCategory(companyId ? 'Business_Settings' : 'Category_Save_Paths');
+      } else if (
         !companyId &&
         activeCategory !== 'Deployment_Mode' &&
         activeCategory !== 'Factory_Reset'
       ) {
-        setActiveCategory('Deployment_Mode');
+        setActiveCategory(isHostOrAdminUser ? 'Deployment_Mode' : 'Category_Save_Paths');
       }
       setIconStatus(null);
       loadAllSettings();
     }
-  }, [isOpen, companyId]);
+  }, [isOpen, companyId, isHostOrAdminUser]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onRemoteDataChanged = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ entity?: string }>).detail;
+      if (
+        detail?.entity === 'settings' ||
+        detail?.entity === 'company-settings' ||
+        detail?.entity === 'companies' ||
+        detail?.entity === 'sequences' ||
+        detail?.entity === 'workstations'
+      ) {
+        loadAllSettings();
+        if (activeCategory === 'Deployment_Mode' && isHostOrAdminUser) {
+          loadWorkstationPermissions(true);
+        }
+      }
+    };
+    window.addEventListener('eim-data-changed', onRemoteDataChanged);
+    return () => window.removeEventListener('eim-data-changed', onRemoteDataChanged);
+  }, [isOpen, activeCategory, isHostOrAdminUser, companyId]);
 
   const loadAllSettings = async () => {
     setLoading(true);
@@ -501,8 +543,10 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         }
       }
       setSavedSuccess(true);
+      await loadAllSettings();
       window.dispatchEvent(new Event('eim-permissions-changed'));
-      onClose();
+      window.dispatchEvent(new Event('eim-data-sync'));
+      setTimeout(() => setSavedSuccess(false), 4500);
     } catch (err: any) {
       console.error('Error saving settings:', err);
       alert('Error saving settings: ' + (err?.message || 'Unknown error'));
@@ -1004,7 +1048,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             ? [...permDefaultStaffMenus]
             : ['invoices', 'invoices_other', 'quotations', 'terms_library', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments']
         );
-        await loadWorkstationPermissions();
+        await loadWorkstationPermissions(true);
         setHostCreatingStaff(false);
         return;
       } catch (err: any) {
@@ -1092,7 +1136,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           { id: String(Date.now()), name: '', role: 'OWNER' },
           { id: String(Date.now() + 1), name: '', role: 'OWNER' },
         ]);
-        await loadWorkstationPermissions();
+        await loadWorkstationPermissions(true);
         setHostCreatingStaff(false);
         return;
       } catch (err: any) {
@@ -1148,7 +1192,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             : `Saved menu permissions for "${cleanName}"!`,
         });
         window.dispatchEvent(new Event('eim-permissions-changed'));
-        await loadWorkstationPermissions();
+        await loadWorkstationPermissions(true);
         setPermSavingId(null);
         return;
       } catch (err: any) {
@@ -1224,7 +1268,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
             ? [...permDefaultStaffMenus]
             : ['invoices', 'invoices_other', 'quotations', 'terms_library', 'customers', 'suppliers', 'products', 'purchases', 'inventory', 'payments']
         );
-        await loadWorkstationPermissions();
+        await loadWorkstationPermissions(true);
       } else if (pinPromptState.type === 'BATCH_STAFF') {
         const { staffList } = pinPromptState.data;
         await api.createStaffMembersBatch(staffList, cleanPin);
@@ -1237,7 +1281,7 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
           { id: String(Date.now()), name: '', role: 'OWNER' },
           { id: String(Date.now() + 1), name: '', role: 'OWNER' },
         ]);
-        await loadWorkstationPermissions();
+        await loadWorkstationPermissions(true);
       } else if (pinPromptState.type === 'SAVE_STAFF') {
         const { ws } = pinPromptState.data;
         setPermSavingId(ws.device_id);
@@ -1255,12 +1299,12 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         setWorkstationNewPasswords((prev) => ({ ...prev, [ws.device_id]: '' }));
         setPermStatus({ success: true, message: `Saved menu permissions for "${ws.device_name}"!` });
         window.dispatchEvent(new Event('eim-permissions-changed'));
-        await loadWorkstationPermissions();
+        await loadWorkstationPermissions(true);
       } else if (pinPromptState.type === 'DELETE_STAFF') {
         const { ws } = pinPromptState.data;
         await api.deleteWorkstation(ws.device_id, cleanPin);
         setPermStatus({ success: true, message: `Removed staff member "${ws.device_name}".` });
-        await loadWorkstationPermissions();
+        await loadWorkstationPermissions(true);
       }
       setSessionAdminPin(cleanPin);
       setPinPromptState(null);
@@ -1281,9 +1325,9 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
     setTimeout(() => setCopiedIp(''), 1800);
   };
 
-  const loadWorkstationPermissions = async () => {
+  const loadWorkstationPermissions = async (preserveStatus = false) => {
     setPermLoading(true);
-    setPermStatus(null);
+    if (!preserveStatus) setPermStatus(null);
     try {
       const me = await api.getMyWorkstationPermission();
       setPermHasAdminPin(true);
@@ -1291,9 +1335,20 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
       setPermMenuCatalog(me.menu_catalog || []);
       setPermPresets(me.presets || {});
 
+      if (!isHostOrAdminUser) {
+        setPermWorkstations([]);
+        setPermUnlocked(false);
+        return;
+      }
+
       try {
         const listRes = await api.getWorkstations();
-        const allStaff = (listRes.workstations || []).filter((w: any) => w.device_id !== 'local-host-pc' && w.device_id !== 'host-server');
+        const allStaff = (listRes.workstations || []).filter(
+          (w: any) =>
+            w.device_id !== 'local-host-pc' &&
+            w.device_id !== 'host-server' &&
+            w.device_id !== 'HOST_LOCAL'
+        );
         setPermWorkstations(allStaff);
         setPermDefaultStaffMenus(listRes.default_staff_menus || []);
         setPermHasCustomPin(Boolean(listRes.has_custom_pin ?? me.has_custom_pin));
@@ -1503,6 +1558,23 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                 — Global System Settings
               </span>
             )}
+            <span
+              className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                isEffectiveCentralHost
+                  ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                  : isHostOrAdminUser
+                  ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+                  : 'bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
+              }`}
+            >
+              {isEffectiveCentralHost
+                ? 'Central Host (Full Control)'
+                : isHostOrAdminUser
+                ? 'Admin (Full Host Privileges)'
+                : hasSettingsEditAccess
+                ? 'Employee (Settings Edit)'
+                : 'Employee (View Only)'}
+            </span>
           </div>
           <button onClick={onClose} className="text-black hover:text-black dark:hover:text-slate-200 p-1 rounded-md transition-colors">
             <X className="w-5 h-5" />
@@ -1610,41 +1682,45 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
               </div>
             </div>
 
-            {/* System Diagnostics & Logs */}
-            <div>
-              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
-                <span>Diagnostics &amp; Logs</span>
+            {/* System Diagnostics & Logs (Central Host & Admin only) */}
+            {isHostOrAdminUser && (
+              <div>
+                <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
+                  <span>Diagnostics &amp; Logs</span>
+                </div>
+                <div className="space-y-0.5">
+                  <button
+                    onClick={() => setActiveCategory('System_Diagnostics')}
+                    className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
+                      activeCategory === 'System_Diagnostics' ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    System Diagnostics &amp; Logs
+                  </button>
+                </div>
               </div>
-              <div className="space-y-0.5">
-                <button
-                  onClick={() => setActiveCategory('System_Diagnostics')}
-                  className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
-                    activeCategory === 'System_Diagnostics' ? 'bg-slate-200 dark:bg-slate-800 text-black dark:text-slate-100 font-bold border border-slate-300 dark:border-slate-700 shadow-xs' : 'text-black dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  System Diagnostics &amp; Logs
-                </button>
-              </div>
-            </div>
+            )}
 
-            {/* Danger Zone / Factory Reset Group */}
-            <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
-                <span>Danger Zone</span>
+            {/* Danger Zone / Factory Reset Group (Central Host & Admin only) */}
+            {isHostOrAdminUser && (
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div className="font-bold text-black uppercase tracking-wider px-2 mb-1">
+                  <span>Danger Zone</span>
+                </div>
+                <div className="space-y-0.5">
+                  <button
+                    onClick={() => setActiveCategory('Factory_Reset')}
+                    className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
+                      activeCategory === 'Factory_Reset'
+                        ? 'bg-slate-100 dark:bg-red-950/80 text-black dark:text-red-300 font-bold'
+                        : 'text-black dark:text-red-400 hover:bg-slate-100 dark:hover:bg-red-950/30'
+                    }`}
+                  >
+                    Factory Reset &amp; Wipe Data
+                  </button>
+                </div>
               </div>
-              <div className="space-y-0.5">
-                <button
-                  onClick={() => setActiveCategory('Factory_Reset')}
-                  className={`w-full text-left px-3 py-1.5 rounded-md transition-colors ${
-                    activeCategory === 'Factory_Reset'
-                      ? 'bg-slate-100 dark:bg-red-950/80 text-black dark:text-red-300 font-bold'
-                      : 'text-black dark:text-red-400 hover:bg-slate-100 dark:hover:bg-red-950/30'
-                  }`}
-                >
-                  Factory Reset &amp; Wipe Data
-                </button>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Right Main Settings Panel */}
@@ -2753,7 +2829,19 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
                   </div>
 
                   {/* ================= CENTRAL HOST SETTINGS ================= */}
-                  {lanRole === 'LAN_CLIENT' ? (
+                  {!isHostOrAdminUser ? (
+                    <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs space-y-1.5">
+                      <div className="font-bold text-amber-900 dark:text-amber-200">
+                        Employee Workstation (Read-Only Network Info)
+                      </div>
+                      <p className="text-amber-800 dark:text-amber-300">
+                        Connected to Central Host: {lanHostIp || 'Local Office Server'} (Port {lanPort}).
+                      </p>
+                      <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                        Host server setup, staff creation, permissions, and Admin PIN controls are restricted to the Central Host and Administrators.
+                      </p>
+                    </div>
+                  ) : lanRole === 'LAN_CLIENT' ? (
                     <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
                       <div className="font-bold text-black dark:text-slate-100">
                         Connected to Central Office Host: {lanHostIp || 'Office LAN'} (Port {lanPort})
@@ -4001,22 +4089,27 @@ export const ConfigurationModal: React.FC<Props> = ({ isOpen, onClose, companyId
         {/* Modal Footer */}
         <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex items-center justify-between">
           <div>
-            {savedSuccess && (
-              <div className="text-black dark:text-emerald-400 text-xs font-bold">
-                <span>All settings saved successfully!</span>
+            {savedSuccess ? (
+              <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                <CheckCircle className="w-3.5 h-3.5" />
+                <span>All settings saved and refreshed!</span>
               </div>
-            )}
+            ) : !hasSettingsEditAccess ? (
+              <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
+                View-Only: Central Host or Admin privileges required to save business settings.
+              </span>
+            ) : null}
           </div>
           <div className="flex items-center space-x-2">
             <button
               onClick={onClose}
               className="px-4 py-1.5 border border-slate-300 dark:border-slate-600 text-black dark:text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
-              Cancel
+              {savedSuccess ? 'Close' : 'Cancel'}
             </button>
             <button
               onClick={handleSave}
-              disabled={loading}
+              disabled={loading || !hasSettingsEditAccess}
               className="px-5 py-1.5 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 shadow-xs rounded-lg text-xs font-bold shadow-sm transition-colors flex items-center space-x-1.5 disabled:opacity-50"
             >
               {loading && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}

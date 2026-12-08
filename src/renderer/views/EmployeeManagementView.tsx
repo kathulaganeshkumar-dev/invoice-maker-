@@ -462,7 +462,7 @@ export const EmployeeManagementView: React.FC = () => {
                         >
                           <KeyRound className="w-3.5 h-3.5" />
                         </button>
-                        {emp.status === 'ACTIVE' ? (
+                        {!emp.is_central_host && (emp.status === 'ACTIVE' ? (
                           <button
                             type="button"
                             onClick={() => handleStatusChange(emp, 'INACTIVE')}
@@ -480,8 +480,8 @@ export const EmployeeManagementView: React.FC = () => {
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </button>
-                        )}
-                        {emp.status !== 'DISABLED' && (
+                        ))}
+                        {!emp.is_central_host && emp.status !== 'DISABLED' && (
                           <button
                             type="button"
                             onClick={() => handleStatusChange(emp, 'DISABLED')}
@@ -752,23 +752,28 @@ export const EmployeeManagementView: React.FC = () => {
                     <label className="block font-semibold mb-1">Role Preset</label>
                     <select
                       value={role}
+                      disabled={Boolean(editingEmployee?.is_central_host)}
                       onChange={(e) => handleRoleChange(e.target.value)}
-                      className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-800"
+                      className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-800 disabled:opacity-60"
                     >
+                      {editingEmployee?.is_central_host && (
+                        <option value="CENTRAL_HOST">Central Host (Primary Server)</option>
+                      )}
                       <option value="BILLING">Billing Staff</option>
                       <option value="ACCOUNTS">Accounts Staff</option>
                       <option value="WAREHOUSE">Warehouse &amp; Stock</option>
                       <option value="MANAGER">Manager</option>
                       <option value="VIEWER">View Only</option>
-                      <option value="ADMIN">Host Administrator</option>
+                      <option value="ADMIN">Admin (Full Host Privileges)</option>
                     </select>
                   </div>
                   <div>
                     <label className="block font-semibold mb-1">Account Status</label>
                     <select
                       value={status}
+                      disabled={Boolean(editingEmployee?.is_central_host)}
                       onChange={(e) => setStatus(e.target.value as EmployeeStatus)}
-                      className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-800"
+                      className="w-full border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-800 disabled:opacity-60"
                     >
                       <option value="ACTIVE">ACTIVE</option>
                       <option value="INACTIVE">INACTIVE</option>

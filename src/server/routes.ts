@@ -151,7 +151,7 @@ export function createApiRouter(db: Knex): Router {
   };
 
   const requireAdminAuthorization = async (req: Request, res: Response): Promise<boolean> => {
-    if (req.authUser?.isAdmin || req.authUser?.permissions?.employees?.admin) {
+    if (req.authUser?.isCentralHost || req.authUser?.isAdmin || req.authUser?.permissions?.employees?.admin) {
       return true;
     }
     res.status(403).json({ error: 'Administrator privileges are required for this operation.' });
@@ -159,7 +159,12 @@ export function createApiRouter(db: Knex): Router {
   };
 
   const requireAdminReadAuthorization = async (req: Request, res: Response): Promise<boolean> => {
-    if (req.authUser?.isAdmin || req.authUser?.permissions?.employees?.admin || req.authUser?.permissions?.settings?.view) {
+    if (
+      req.authUser?.isCentralHost ||
+      req.authUser?.isAdmin ||
+      req.authUser?.permissions?.employees?.admin ||
+      req.authUser?.permissions?.settings?.view
+    ) {
       return true;
     }
     res.status(403).json({ error: 'Administrator access required.' });
@@ -167,7 +172,7 @@ export function createApiRouter(db: Knex): Router {
   };
 
   const isHostOrAdmin = async (req: Request): Promise<boolean> => {
-    return Boolean(req.authUser?.isAdmin || req.authUser?.permissions?.employees?.admin);
+    return Boolean(req.authUser?.isCentralHost || req.authUser?.isAdmin || req.authUser?.permissions?.employees?.admin);
   };
 
   const requireMenuAccess = (menuId: MenuId | MenuId[]) => {
@@ -177,7 +182,7 @@ export function createApiRouter(db: Knex): Router {
         if (!req.authUser) {
           return res.status(401).json({ error: 'Authentication required.', code: 'AUTH_REQUIRED' });
         }
-        if (req.authUser.isAdmin) return next();
+        if (req.authUser.isCentralHost || req.authUser.isAdmin) return next();
 
         const menuToModule = (m: MenuId): AppModuleKey => {
           if (m === 'invoices' || m === 'invoices_other' || m === 'payments') return 'invoices';
@@ -248,7 +253,7 @@ export function createApiRouter(db: Knex): Router {
     const token = extractBearerToken(req);
     if (!token) return false;
     const user = await authService.validateSessionToken(token).catch(() => null);
-    return Boolean(user?.isAdmin);
+    return Boolean(user?.isCentralHost || user?.isAdmin);
   };
 
   router.get('/system/tailscale/status', async (req: Request, res: Response) => {
@@ -294,6 +299,69 @@ export function createApiRouter(db: Knex): Router {
       res.status(400).json({ error: err.message || 'Could not create host administrator account.' });
     }
   });
+
+  router.post(
+    '/auth/bootstrap-with-backup',
+    loginRateLimiter,
+    backupUpload.single('file'),
+    async (req: Request, res: Response) => {
+      const uploaded = req.file;
+      try {
+        const needsBootstrap = await authService.needsBootstrap();
+        if (!needsBootstrap) {
+          return res.status(403).json({
+            error: 'Host administrator account already exists. Backup restore during setup is only allowed on initial host creation.',
+          });
+        }
+        if (!uploaded) {
+          return res.status(400).json({ error: 'Please select a valid .sqlite3 backup file.' });
+        }
+        const fullName = String(req.body?.full_name || '').trim();
+        const employeeCode = String(req.body?.employee_code || '').trim();
+        const username = String(req.body?.username || '').trim();
+        const password = String(req.body?.password || '');
+        if (!fullName || !employeeCode || !username) {
+          return res.status(400).json({ error: 'Full Name, Employee ID, and Username are required.' });
+        }
+        if (password.length < 6) {
+          return res.status(400).json({ error: 'Password must be at least 6 characters long.' });
+        }
+
+        const summary = uploaded.path
+          ? await backupRestoreService.restoreFromUploadedPath(uploaded.path, uploaded.originalname, {
+              mode: 'FULL_REPLACE',
+            })
+          : await backupRestoreService.restoreFromUploadedFile(uploaded.buffer, uploaded.originalname, {
+              mode: 'FULL_REPLACE',
+            });
+
+        const meta = getRequestDeviceMeta(req);
+        const result = await authService.ensureCentralHostAfterBackupRestore({
+          full_name: fullName,
+          employee_code: employeeCode,
+          username,
+          password,
+          designation: req.body?.designation || 'Central Host',
+          device_id: req.body?.device_id || meta.deviceId || 'HOST_LOCAL',
+          device_name: req.body?.device_name || meta.deviceName || 'Host Server',
+          ip_address: meta.remoteIp,
+          user_agent: String(req.headers['user-agent'] || ''),
+        });
+
+        res.status(201).json({ ...result, restoreSummary: summary });
+      } catch (err: any) {
+        res.status(400).json({ error: err.message || 'Could not restore backup and create Central Host account.' });
+      } finally {
+        if (uploaded?.path && fs.existsSync(uploaded.path)) {
+          try {
+            fs.unlinkSync(uploaded.path);
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }
+  );
 
   router.post('/auth/login', loginRateLimiter, async (req: Request, res: Response) => {
     try {
@@ -386,7 +454,7 @@ export function createApiRouter(db: Knex): Router {
   router.use(async (req: Request, res: Response, next) => {
     const user = req.authUser!;
     const reqPerm = resolveRoutePermission(req);
-    if (reqPerm && !user.isAdmin) {
+    if (reqPerm && !user.isCentralHost && !user.isAdmin) {
       const hasAccess = reqPerm.modules.some((mod) => Boolean(user.permissions?.[mod]?.[reqPerm.action]));
       if (!hasAccess) {
         return res.status(403).json({
@@ -918,6 +986,7 @@ export function createApiRouter(db: Knex): Router {
         }
       }
       const settings = await db('app_settings').first();
+      broadcastDataChange('settings', 'update', { keys: Object.keys(updateData) });
       res.json(sanitizeAppSettings(settings));
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to save application settings.' });
@@ -962,6 +1031,7 @@ export function createApiRouter(db: Knex): Router {
         });
       }
 
+      broadcastDataChange('settings', 'icon', { hasIcon: Boolean(softwareIcon) });
       res.json({
         success: true,
         software_icon: softwareIcon,
@@ -1507,6 +1577,7 @@ export function createApiRouter(db: Knex): Router {
         return res.status(403).json({ error: 'Local file save folders can only be modified from the host machine or by an Administrator.' });
       }
       const settings = await companyService.updateCompanySettings(companyId, body);
+      broadcastDataChange('company-settings', 'update', { companyId });
       res.json(settings);
     } catch (err: any) {
       res.status(400).json({ error: err.message });
@@ -1824,6 +1895,7 @@ export function createApiRouter(db: Knex): Router {
     try {
       const { companyId, seqId } = getParams(req);
       const seq = await masterDataService.updateSequence(companyId, seqId, req.body);
+      broadcastDataChange('sequences', 'update', { companyId });
       res.json(seq);
     } catch (err: any) {
       res.status(400).json({ error: err.message });
@@ -1851,7 +1923,8 @@ export function createApiRouter(db: Knex): Router {
         meta.deviceName,
         meta.remoteIp,
         meta.isLocal,
-        meta.staffName
+        meta.staffName,
+        Boolean(req.authUser?.isCentralHost || req.authUser?.isAdmin)
       );
       const [hasAdminPin, hasCustomPin] = await Promise.all([
         workstationService.hasAdminPin(),
@@ -1969,6 +2042,8 @@ export function createApiRouter(db: Knex): Router {
           }
         }
       }
+      broadcastDataChange('workstations', 'create');
+      if (createdEmployees.length > 0) broadcastDataChange('employees', 'create');
       res.status(201).json({
         success: true,
         count: createdList.length,
@@ -2026,6 +2101,8 @@ export function createApiRouter(db: Knex): Router {
           }
         }
       }
+      broadcastDataChange('workstations', 'batch_create');
+      if (createdEmployees.length > 0) broadcastDataChange('employees', 'create');
       res.status(201).json({
         success: true,
         count: created.length,
@@ -2065,6 +2142,7 @@ export function createApiRouter(db: Knex): Router {
       const authorized = await requireAdminAuthorization(req, res);
       if (!authorized) return;
       const menus = await workstationService.setDefaultStaffMenus(req.body?.allowed_menus || []);
+      broadcastDataChange('workstations', 'default_menus');
       res.json({ success: true, default_staff_menus: menus });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to update default staff menus.' });
@@ -2151,6 +2229,8 @@ export function createApiRouter(db: Knex): Router {
         );
       }
 
+      broadcastDataChange('workstations', 'update', { deviceId });
+      broadcastDataChange('employees', 'update');
       res.json({ success: true, workstation: updated });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to update workstation permissions.' });
@@ -2163,6 +2243,7 @@ export function createApiRouter(db: Knex): Router {
       if (!authorized) return;
       const { deviceId } = getParams(req);
       await workstationService.deleteWorkstation(deviceId);
+      broadcastDataChange('workstations', 'delete', { deviceId });
       res.json({ success: true });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to remove workstation.' });

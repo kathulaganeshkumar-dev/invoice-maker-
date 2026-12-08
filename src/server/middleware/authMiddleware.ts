@@ -59,7 +59,7 @@ export function createAuthMiddleware(authService: AuthService) {
       if (!user) {
         return res.status(401).json({ error: 'Authentication required.', code: 'AUTH_REQUIRED' });
       }
-      if (user.isAdmin) {
+      if (user.isCentralHost || user.isAdmin) {
         return next();
       }
       const allowed = modList.some((m) => Boolean(user.permissions?.[m]?.[action]));
@@ -78,7 +78,7 @@ export function createAuthMiddleware(authService: AuthService) {
     if (!user) {
       return res.status(401).json({ error: 'Authentication required.', code: 'AUTH_REQUIRED' });
     }
-    if (!user.isAdmin && !user.permissions?.employees?.admin) {
+    if (!user.isCentralHost && !user.isAdmin && !user.permissions?.employees?.admin) {
       return res.status(403).json({
         error: 'Administrator privileges are required for this operation.',
         code: 'ADMIN_REQUIRED',

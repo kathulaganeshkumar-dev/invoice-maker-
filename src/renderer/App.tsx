@@ -56,7 +56,7 @@ export const App: React.FC = () => {
   const [connectionState, setConnectionState] = useState<HostConnectionState>('CONNECTING');
 
   const deriveMenusFromEmployee = (user: AuthenticatedEmployee | null): string[] | null => {
-    if (!user || user.isAdmin) return null;
+    if (!user || user.isCentralHost || user.isAdmin) return null;
     const p = user.permissions;
     const menus: string[] = [];
     if (p?.dashboard?.view) menus.push('dashboard');
@@ -102,13 +102,24 @@ export const App: React.FC = () => {
   }, [softwareIcon]);
 
   const loadMyPermissions = async (currentUser?: AuthenticatedEmployee | null) => {
-    const user = currentUser !== undefined ? currentUser : authUser;
+    let user = currentUser !== undefined ? currentUser : authUser;
+    if (currentUser === undefined) {
+      try {
+        const meRes = await api.getMe();
+        if (meRes?.session) {
+          user = meRes.session;
+          setAuthUser(meRes.session);
+        }
+      } catch {
+        // ignore if offline or unauthenticated
+      }
+    }
     if (!user) return;
-    const isOwner = Boolean(user.isAdmin || user.permissions?.employees?.admin);
+    const isOwner = Boolean(user.isCentralHost || user.isAdmin || user.permissions?.employees?.admin);
     setIsOwnerOrHost(isOwner);
     const menus = deriveMenusFromEmployee(user);
     setAllowedMenus(menus);
-    setCanOpenSettings(Boolean(isOwner || user.permissions?.settings?.view));
+    setCanOpenSettings(Boolean(isOwner || user.permissions?.settings?.view || user.permissions?.settings?.edit));
     if (menus && menus.length > 0) {
       setActiveTab((prev) => (menus.includes(prev) ? prev : menus[0]));
     }
@@ -128,7 +139,27 @@ export const App: React.FC = () => {
   // and permissions from the Host PC without requiring manual restarts or reloads.
   const syncLiveLanData = async () => {
     try {
-      const freshCompanies = await api.getCompanies();
+      try {
+        const hostIp = localStorage.getItem('eim_lan_host_ip') || '';
+        setSavedServerIp(hostIp);
+      } catch {
+        // ignore
+      }
+      const [freshCompanies, appSettings] = await Promise.all([
+        api.getCompanies(),
+        api.getAppSettings().catch(() => null),
+      ]);
+      if (appSettings) {
+        if (Object.prototype.hasOwnProperty.call(appSettings, 'software_icon')) {
+          setSoftwareIcon(appSettings.software_icon || null);
+        }
+        if (appSettings.theme === 'dark' || appSettings.theme === 'light') {
+          const wantDark = appSettings.theme === 'dark';
+          setIsDarkMode(wantDark);
+          if (wantDark) document.documentElement.classList.add('dark');
+          else document.documentElement.classList.remove('dark');
+        }
+      }
       if (!Array.isArray(freshCompanies)) return;
 
       setActiveCompany((current) => {
@@ -147,19 +178,11 @@ export const App: React.FC = () => {
           return target;
         }
 
-        // Case 2: Active company exists, check if details were updated on Host
+        // Case 2: Active company exists, check if any details were updated on Host
         if (current) {
           const updated = freshCompanies.find((c) => c.id === current.id);
           if (updated) {
-            if (
-              updated.name !== current.name ||
-              updated.gstin !== current.gstin ||
-              updated.registered_address !== current.registered_address ||
-              updated.phone !== current.phone ||
-              updated.email !== current.email ||
-              updated.logo_url !== current.logo_url ||
-              updated.state !== current.state
-            ) {
+            if (JSON.stringify(updated) !== JSON.stringify(current)) {
               return updated;
             }
           } else if (freshCompanies.length > 0) {
@@ -300,6 +323,7 @@ export const App: React.FC = () => {
 
     window.addEventListener('eim-software-icon-changed', onIconChanged);
     window.addEventListener('eim-permissions-changed', onPermissionsChanged);
+    window.addEventListener('eim-data-sync', onPermissionsChanged);
     window.addEventListener('eim-auth-invalid', onAuthInvalid);
     window.addEventListener('eim-host-connection', onHostConnection);
     window.addEventListener('keydown', onKeyDown);
@@ -354,7 +378,7 @@ export const App: React.FC = () => {
             if (payload?.entity === 'server-config') {
               api.syncAndCacheRemoteServerConfig().catch(() => {});
             }
-            if (payload?.entity === 'employees') {
+            if (payload?.entity === 'employees' || payload?.entity === 'workstations') {
               api.getMe().then((r) => {
                 if (r?.session) {
                   setAuthUser(r.session);
@@ -471,7 +495,7 @@ export const App: React.FC = () => {
       setActiveBranch(defaultBranch || null);
       setHasEnteredCompany(true);
       setIsCompanyModalOpen(false);
-    } else if (!verifiedSession.isAdmin) {
+    } else if (!verifiedSession.isAdmin && !verifiedSession.isCentralHost) {
       setActiveCompany(null);
       setActiveBranch(null);
       setHasEnteredCompany(false);
@@ -834,6 +858,11 @@ export const App: React.FC = () => {
         onClose={() => setIsConfigModalOpen(false)}
         companyId={activeCompany?.id}
         isAdmin={isOwnerOrHost}
+        isCentralHost={Boolean(authUser?.isCentralHost)}
+        canEditSettings={Boolean(
+          authUser?.isCentralHost || authUser?.isAdmin || authUser?.permissions?.settings?.edit
+        )}
+        authUser={authUser}
         onOpenCompanyModal={() => {
           setIsConfigModalOpen(false);
           setIsCompanyModalOpen(true);

@@ -1030,6 +1030,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  bootstrapWithBackup: (formData: FormData) =>
+    requestFormData<{ employee: EmployeeRecord; token: string; session: AuthenticatedEmployee; restoreSummary?: any }>(
+      '/auth/bootstrap-with-backup',
+      formData
+    ),
   login: (data: { username: string; password: string; device_id?: string; device_name?: string }) =>
     request<{ employee: EmployeeRecord; token: string; session: AuthenticatedEmployee }>('/auth/login', {
       method: 'POST',

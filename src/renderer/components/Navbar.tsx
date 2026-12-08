@@ -273,8 +273,15 @@ export const Navbar: React.FC<Props> = ({
               <span className="text-[11px] font-bold text-black dark:text-slate-100">
                 {authUser.fullName}
               </span>
-              <span className="text-[10px] text-slate-600 dark:text-slate-400">
-                {authUser.employeeCode} • {authUser.role}
+              <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-400">
+                {authUser.employeeCode} •{' '}
+                {authUser.isCentralHost ? (
+                  <span className="text-emerald-700 dark:text-emerald-400 font-bold">CENTRAL HOST</span>
+                ) : authUser.isAdmin ? (
+                  <span className="text-indigo-700 dark:text-indigo-400 font-bold">ADMIN</span>
+                ) : (
+                  <span>EMPLOYEE ({authUser.role})</span>
+                )}
               </span>
             </div>
             {onLogout && (

@@ -982,7 +982,7 @@ export type ModulePermissionSet = Record<PermissionAction, boolean>;
 export type EmployeePermissions = Record<AppModuleKey, ModulePermissionSet>;
 
 export type EmployeeStatus = 'ACTIVE' | 'INACTIVE' | 'REVOKED' | 'DISABLED';
-export type EmployeeRole = 'ADMIN' | 'MANAGER' | 'BILLING' | 'ACCOUNTS' | 'WAREHOUSE' | 'VIEWER' | string;
+export type EmployeeRole = 'CENTRAL_HOST' | 'ADMIN' | 'MANAGER' | 'BILLING' | 'ACCOUNTS' | 'WAREHOUSE' | 'VIEWER' | string;
 
 export interface EmployeeRecord {
   id: string;
@@ -994,6 +994,7 @@ export interface EmployeeRecord {
   status: EmployeeStatus;
   permissions: EmployeePermissions;
   is_admin: boolean;
+  is_central_host?: boolean;
   created_by?: string | null;
   last_login_at?: string | null;
   last_sync_at?: string | null;
@@ -1009,6 +1010,7 @@ export interface AuthenticatedEmployee {
   designation?: string | null;
   role: EmployeeRole;
   isAdmin: boolean;
+  isCentralHost?: boolean;
   status: EmployeeStatus;
   permissions: EmployeePermissions;
   sessionId: string;

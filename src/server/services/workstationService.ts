@@ -418,10 +418,28 @@ export class WorkstationService {
     rawDeviceName: string | undefined,
     remoteIp: string | undefined,
     isLoopback: boolean,
-    rawStaffName?: string | undefined
+    rawStaffName?: string | undefined,
+    isUserAdmin = false
   ): Promise<WorkstationPermission> {
     const cleanStaffName = rawStaffName ? sanitizeDeviceName(rawStaffName, '').trim() : '';
     const now = new Date().toISOString();
+
+    // 0. Central Host or Admin always has full all-round permissions and should never be registered as STAFF
+    if (isUserAdmin) {
+      return {
+        device_id: sanitizeDeviceId(rawDeviceId) || (isLoopback ? 'local-host-pc' : 'admin-workstation'),
+        device_name: sanitizeDeviceName(rawDeviceName, isLoopback ? 'Central Host Server' : 'Administrator'),
+        staff_name: cleanStaffName || null,
+        role: 'ADMIN',
+        is_admin: true,
+        allowed_menus: [...ALL_MENU_IDS],
+        can_open_settings: true,
+        last_ip: remoteIp || (isLoopback ? '127.0.0.1' : null),
+        last_seen_at: now,
+        created_at: now,
+        updated_at: now,
+      };
+    }
 
     // 1. If staff name is provided by the client, match by staff name first
     if (cleanStaffName) {
