@@ -235,6 +235,42 @@ export function resolveSignOffCompanyName(
 
 export class PdfEngine {
   /**
+   * Resolves the background letterhead image/PDF overlay ONLY when an actual letterhead
+   * template is provided. Never falls back to built-in document format sample PDFs
+   * (builtin-varun-gst, builtin-varun-nogst, builtin-varun-invoice-*, builtin-varun-shree-invoice-*)
+   * or stamps, which would double-render sample forms underneath generated vector text.
+   */
+  private static resolveActiveLetterheadBackground(
+    doc: any,
+    options: PdfGenerationOptions
+  ): LetterheadTemplate | undefined {
+    if (options.mode === 'PREPRINTED_STATIONERY') return undefined;
+    if (options.letterheadTemplate) {
+      return options.letterheadTemplate.applies_to === 'STAMP'
+        ? undefined
+        : options.letterheadTemplate;
+    }
+    const tpl = options.template;
+    if (!tpl) return undefined;
+    const isDocumentFormatSample =
+      tpl.id === 'builtin-varun-gst' ||
+      tpl.id === 'builtin-varun-nogst' ||
+      tpl.id === 'builtin-varun-invoice-gst' ||
+      tpl.id === 'builtin-varun-invoice-normal-gst' ||
+      tpl.id === 'builtin-varun-shree-invoice-normal-gst' ||
+      tpl.id === 'builtin-varun-shree-igst-invoice' ||
+      tpl.applies_to === 'STAMP';
+    if (isDocumentFormatSample) return undefined;
+    if (tpl.applies_to === 'LETTERHEAD' || tpl.id === 'builtin-varun-shree-letterhead') {
+      return tpl;
+    }
+    if (doc?.print_letterhead_overlay || (options as any).showOverlay) {
+      return tpl;
+    }
+    return undefined;
+  }
+
+  /**
    * Draws a PDF/PNG/JPG letterhead template as a full-page background behind document content.
    */
   private static async drawLetterheadBackground(
@@ -401,14 +437,19 @@ export class PdfEngine {
       return { preset, rows };
     };
 
-    // Rule: For <= 5 items, always preserve the original spacious spacing
-    if (items.length <= 5) {
-      return buildRowsForPreset(0);
+    // Try Preset 0 (spacious) first. If all items fit on Page 1, always preserve classic generous spacing.
+    // If <= 10 items overflow Preset 0 (e.g. 4 items with long multi-line descriptions or 6..10 items),
+    // progressively compact fonts and padding so all <= 10 items + footer fit cleanly on Page 1.
+    let chosen = buildRowsForPreset(0);
+    if (items.length <= 5 && availablePage1Height > 0) {
+      const spaciousSum = chosen.rows.reduce((acc, r) => acc + r.rowHeight, 0);
+      if (spaciousSum <= availablePage1Height) {
+        return chosen;
+      }
     }
 
-    // For 6..10 items (fit all on Page 1) or > 10 items (fit first 10 on Page 1),
+    // For 1..10 items (fit all on Page 1) or > 10 items (fit first 10 on Page 1),
     // pick the most readable preset whose first targetCount items fit within availablePage1Height.
-    let chosen = buildRowsForPreset(0);
     for (let pIdx = 0; pIdx < this.ROW_DENSITY_PRESETS.length; pIdx++) {
       const candidate = buildRowsForPreset(pIdx);
       const firstPageSum = candidate.rows
@@ -420,12 +461,12 @@ export class PdfEngine {
       }
     }
 
-    // If 6..10 items still slightly exceed availablePage1Height (e.g. narrower CGST+SGST description column),
-    // proportionally scale vertical spacing so all targetCount items + footer fit cleanly on Page 1.
+    // If <= 10 items still slightly exceed availablePage1Height (e.g. narrower CGST+SGST description column
+    // or multi-line service descriptions), proportionally scale vertical spacing so all items + footer fit on Page 1.
     if (availablePage1Height > 0 && items.length <= 10) {
       const currentSum = chosen.rows.slice(0, targetCount).reduce((acc, r) => acc + r.rowHeight, 0);
       if (currentSum > availablePage1Height) {
-        const ratio = Math.max(0.55, (availablePage1Height - 2) / currentSum);
+        const ratio = Math.max(0.45, (availablePage1Height - 2) / currentSum);
         const scaledPreset = {
           ...chosen.preset,
           titleAdv: chosen.preset.titleAdv * ratio,
@@ -1058,11 +1099,18 @@ export class PdfEngine {
     }
 
     const custNameY = !hasFileBackground ? custY + 13 : custY;
-    page.drawText(invoice.customer_name, {
-      x: custX,
+    const custMaxW = !hasFileBackground ? Math.max(120, invNumX - custX - 14) : 260;
+    this.drawFittedCellText({
+      page,
+      text: invoice.customer_name,
+      colLeftX: custX,
+      colRightX: custX + custMaxW,
       y: toPdfY(custNameY),
-      size: 9.5,
       font: fontBold,
+      baseSize: 9.5,
+      minSize: 5.5,
+      align: 'left',
+      padX: 0,
     });
 
     if (invoice.billing_address) {
@@ -1073,7 +1121,7 @@ export class PdfEngine {
         y: toPdfY(addrY),
         size: 8,
         font: fontRegular,
-        maxWidth: layout?.billing_address?.width || 260,
+        maxWidth: hasFileBackground ? (layout?.billing_address?.width || 260) : custMaxW,
       });
     }
 
@@ -1198,7 +1246,9 @@ export class PdfEngine {
 
       const stdMaxBottomY =
         stdItemCount <= 10 ? height - bottomReserve - 15 : height - 55;
-      const stdOverflows = currentY + estRowH > stdMaxBottomY && stdItemsOnPage > 0;
+      const stdOverflows =
+        (stdItemCount > 10 && stdItemsOnPage >= 10) ||
+        (currentY + estRowH > stdMaxBottomY && stdItemsOnPage > 0);
 
       if (stdOverflows) {
         this.drawContinuedNotice({
@@ -1413,14 +1463,14 @@ export class PdfEngine {
 
         if (!hasFileBackground) {
           page.drawLine({
-            start: { x: leftX, y: toPdfY(noteBottomY + 6) },
-            end: { x: leftX + tableWidth, y: toPdfY(noteBottomY + 6) },
+            start: { x: leftX, y: toPdfY(noteBottomY + 2.5) },
+            end: { x: leftX + tableWidth, y: toPdfY(noteBottomY + 2.5) },
             thickness: 0.5,
             color: rgb(0.88, 0.88, 0.88),
           });
         }
 
-        currentY = noteBottomY + (stdItemCount <= 5 ? 16 : Math.max(8, stdPreset.rowPad + 5));
+        currentY = noteBottomY + (stdItemCount <= 5 ? 16 : Math.max(stdPreset.titleAdv + 3.5, stdPreset.rowPad + 5));
       } else {
         this.drawFittedCellText({ page, text: (i + 1).toString(), colLeftX: leftX, colRightX: leftX + 24, y: toPdfY(rowY), font: fontRegular, baseSize: stdPreset.cellFontSize, align: 'center', padX: 2 });
         let stdLineY = rowY;
@@ -1446,14 +1496,14 @@ export class PdfEngine {
 
         if (!hasFileBackground) {
           page.drawLine({
-            start: { x: leftX, y: toPdfY(noteBottomY + 6) },
-            end: { x: leftX + tableWidth, y: toPdfY(noteBottomY + 6) },
+            start: { x: leftX, y: toPdfY(noteBottomY + 2.5) },
+            end: { x: leftX + tableWidth, y: toPdfY(noteBottomY + 2.5) },
             thickness: 0.5,
             color: rgb(0.88, 0.88, 0.88),
           });
         }
 
-        currentY = noteBottomY + (stdItemCount <= 5 ? 18 : Math.max(9, stdPreset.rowPad + 6));
+        currentY = noteBottomY + (stdItemCount <= 5 ? 18 : Math.max(stdPreset.titleAdv + 3.5, stdPreset.rowPad + 6));
       }
       stdItemsOnPage++;
     }
@@ -1681,10 +1731,13 @@ export class PdfEngine {
         const lbl = isDefault ? '55 mm (DEFAULT TOP)' : `${mm} mm`;
         const f = isDefault ? fontBold : fontRegular;
         const color = isDefault ? rgb(0.85, 0.1, 0.1) : rgb(0.3, 0.3, 0.3);
+        const lblSize = isDefault ? 7.5 : mm === 100 ? 5.5 : 6.5;
+        const lblX = isDefault ? 47 : tickW + 3;
+        const lblY = isDefault ? y + 4 : mm === 0 ? y - 8 : y - 2.5;
         page.drawText(lbl, {
-          x: tickW + 4,
-          y: y - 3,
-          size: isDefault ? 7.5 : 6.5,
+          x: lblX,
+          y: lblY,
+          size: lblSize,
           font: f,
           color,
         });
@@ -1737,10 +1790,13 @@ export class PdfEngine {
         const lbl = isDefault ? '32 mm (DEFAULT BOTTOM)' : `${mm} mm`;
         const f = isDefault ? fontBold : fontRegular;
         const color = isDefault ? rgb(0.1, 0.4, 0.85) : rgb(0.3, 0.3, 0.3);
+        const lblSize = isDefault ? 7.5 : 6.5;
+        const lblX = isDefault ? 47 : tickW + 3;
+        const lblY = isDefault ? y + 4 : mm === 0 ? y + 3 : y - 2.5;
         page.drawText(lbl, {
-          x: tickW + 4,
-          y: y - 3,
-          size: isDefault ? 7.5 : 6.5,
+          x: lblX,
+          y: lblY,
+          size: lblSize,
           font: f,
           color,
         });
@@ -1756,7 +1812,7 @@ export class PdfEngine {
       color: rgb(0.1, 0.4, 0.85),
     });
     page.drawText('--- DEFAULT BOTTOM LETTERHEAD FOOTER CLEARANCE (32 mm / 90.7 pt) ---', {
-      x: 145,
+      x: 158,
       y: botGuideY + 4,
       size: 7.5,
       font: fontBold,
@@ -1911,12 +1967,7 @@ export class PdfEngine {
     };
 
     const MM_TO_PT = 2.83464567;
-    const activeBgTemplateForMargins =
-      options.mode !== 'PREPRINTED_STATIONERY'
-        ? options.letterheadTemplate ||
-          (options.template?.id === 'builtin-varun-shree-letterhead' ? options.template : undefined) ||
-          ((invoice.print_letterhead_overlay || (options as any).showOverlay) ? options.template : undefined)
-        : undefined;
+    const activeBgTemplateForMargins = PdfEngine.resolveActiveLetterheadBackground(invoice, options);
     const hasBgOverlayForMargins = Boolean(
       activeBgTemplateForMargins?.file_path && fs.existsSync(activeBgTemplateForMargins.file_path)
     );
@@ -2005,13 +2056,8 @@ export class PdfEngine {
     const { width, height } = page.getSize();
     const toPdfY = (topY: number) => height - topY;
 
-    // Optional Digital Letterhead Overlay
-    const activeBgTemplate =
-      options.mode !== 'PREPRINTED_STATIONERY'
-        ? options.letterheadTemplate ||
-          (options.template?.id === 'builtin-varun-shree-letterhead' ? options.template : undefined) ||
-          ((invoice.print_letterhead_overlay || (options as any).showOverlay) ? options.template : undefined)
-        : undefined;
+    // Optional Digital Letterhead Overlay (never falls back to sample invoice format PDFs)
+    const activeBgTemplate = PdfEngine.resolveActiveLetterheadBackground(invoice, options);
     if (activeBgTemplate) {
       await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
     }
@@ -2069,56 +2115,20 @@ export class PdfEngine {
       page.drawLine({ start: { x: divX1, y: toPdfY(boxStartY) }, end: { x: divX1, y: toPdfY(boxStartY + row1H) }, thickness: 0.75, color: rgb(0, 0, 0) });
       page.drawLine({ start: { x: divX2, y: toPdfY(boxStartY) }, end: { x: divX2, y: toPdfY(boxStartY + boxTotalH) }, thickness: 0.75, color: rgb(0, 0, 0) });
 
-      // --- Row 1 Texts ---
+      // --- Row 1 Texts (auto-fitted strictly inside column widths) ---
       // Col 1: Invoice No & Date
-      page.drawText(`Invoice No : ${invoice.invoice_number}`, {
-        x: leftX + 5,
-        y: toPdfY(boxStartY + 11),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
-      page.drawText(`Date of invoice :${formatInvoiceDate(invoice.invoice_date)}`, {
-        x: leftX + 5,
-        y: toPdfY(boxStartY + 23),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: `Invoice No : ${invoice.invoice_number}`, colLeftX: leftX, colRightX: divX1, y: toPdfY(boxStartY + 11), font: fontBold, baseSize: 8.5, minSize: 5.0, align: 'left', padX: 5 });
+      this.drawFittedCellText({ page, text: `Date of invoice :${formatInvoiceDate(invoice.invoice_date)}`, colLeftX: leftX, colRightX: divX1, y: toPdfY(boxStartY + 23), font: fontBold, baseSize: 8.5, minSize: 5.0, align: 'left', padX: 5 });
 
       // Col 2: PO No & PO Date
       const poNum = invoice.purchase_order_number || invoice.reference_number || '';
-      page.drawText(`PO No:${poNum}`, {
-        x: divX1 + 5,
-        y: toPdfY(boxStartY + 11),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: `PO No:${poNum}`, colLeftX: divX1, colRightX: divX2, y: toPdfY(boxStartY + 11), font: fontBold, baseSize: 8.5, minSize: 5.0, align: 'left', padX: 5 });
       const poDateStr = formatPoDate(invoice.purchase_order_date || (invoice as any).po_date);
-      page.drawText(`PO Date: ${poDateStr}`, {
-        x: divX1 + 5,
-        y: toPdfY(boxStartY + 23),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: `PO Date: ${poDateStr}`, colLeftX: divX1, colRightX: divX2, y: toPdfY(boxStartY + 23), font: fontBold, baseSize: 8.5, minSize: 5.0, align: 'left', padX: 5 });
 
       // Col 3: GST Registration No & State
-      page.drawText(`GST Registration No: ${companyGstin}`, {
-        x: divX2 + 5,
-        y: toPdfY(boxStartY + 11),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
-      page.drawText(`State : ${companyState}, State Code : ${companyStateCode}`, {
-        x: divX2 + 5,
-        y: toPdfY(boxStartY + 23),
-        size: 8.5,
-        font: fontBold,
-        color: rgb(0, 0, 0),
-      });
+      this.drawFittedCellText({ page, text: `GST Registration No: ${companyGstin}`, colLeftX: divX2, colRightX: rightX, y: toPdfY(boxStartY + 11), font: fontBold, baseSize: 8.5, minSize: 5.0, align: 'left', padX: 5 });
+      this.drawFittedCellText({ page, text: `State : ${companyState}, State Code : ${companyStateCode}`, colLeftX: divX2, colRightX: rightX, y: toPdfY(boxStartY + 23), font: fontBold, baseSize: 8.5, minSize: 5.0, align: 'left', padX: 5 });
 
       // --- Row 2 Texts ---
       // Billed To (Left side, spanning col1 + col2)
@@ -2327,7 +2337,9 @@ export class PdfEngine {
       const { wrappedLines, rowHeight } = precomputedRows[i];
 
       const maxBottomYForItems = height - bottomMarginPt - multiPageBreakReserve;
-      const overflowsCurrentPage = currentY + rowHeight > maxBottomYForItems && itemsOnPage > 0;
+      const overflowsCurrentPage =
+        (itemCount > 10 && itemsOnPage >= 10) ||
+        (currentY + rowHeight > maxBottomYForItems && itemsOnPage > 0);
 
       if (overflowsCurrentPage) {
         const boxBottomY = Math.max(currentY, maxBottomYForItems);
@@ -2769,12 +2781,7 @@ export class PdfEngine {
       fontItalic = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
     }
 
-    const activeBgTemplate =
-      options.mode !== 'PREPRINTED_STATIONERY'
-        ? options.letterheadTemplate ||
-          (options.template?.id === 'builtin-varun-shree-letterhead' ? options.template : undefined) ||
-          ((invoice.print_letterhead_overlay || (options as any).showOverlay) ? options.template : undefined)
-        : undefined;
+    const activeBgTemplate = PdfEngine.resolveActiveLetterheadBackground(invoice, options);
     const hasBgOverlay = Boolean(activeBgTemplate?.file_path && fs.existsSync(activeBgTemplate.file_path));
 
     const MM_TO_PT = 2.83464567;
@@ -3404,22 +3411,30 @@ export class PdfEngine {
         color: rgb(0, 0, 0),
       });
 
-      // Col 2: HSN/SAC Code (stacked)
-      const hsnW = fontBold.widthOfTextAtSize('HSN/SAC', 8);
-      const codeW = fontBold.widthOfTextAtSize('Code', 8);
-      page.drawText('HSN/SAC', {
-        x: colDividers[2] + (colDividers[3] - colDividers[2] - hsnW) / 2,
+      // Col 2: HSN/SAC Code (stacked & fitted so it never touches vertical dividers)
+      this.drawFittedCellText({
+        page,
+        text: 'HSN/SAC',
+        colLeftX: colDividers[2],
+        colRightX: colDividers[3],
         y: toPdfY(tableHeaderTopY + 11),
-        size: 8,
         font: fontBold,
-        color: rgb(0, 0, 0),
+        baseSize: 7.5,
+        minSize: 5.0,
+        align: 'center',
+        padX: 2,
       });
-      page.drawText('Code', {
-        x: colDividers[2] + (colDividers[3] - colDividers[2] - codeW) / 2,
+      this.drawFittedCellText({
+        page,
+        text: 'Code',
+        colLeftX: colDividers[2],
+        colRightX: colDividers[3],
         y: toPdfY(tableHeaderTopY + 22),
-        size: 8,
         font: fontBold,
-        color: rgb(0, 0, 0),
+        baseSize: 7.5,
+        minSize: 5.0,
+        align: 'center',
+        padX: 2,
       });
 
       // Col 3: Qty
@@ -3568,15 +3583,30 @@ export class PdfEngine {
           color: rgb(0, 0, 0),
         });
 
-        // Col 8: Total Amount
-        const totalText = 'Total Amount';
-        const totalW = fontBold.widthOfTextAtSize(totalText, 8.5);
-        page.drawText(totalText, {
-          x: colDividers[10] + (colDividers[11] - colDividers[10] - totalW) / 2,
-          y: toPdfY(tableHeaderTopY + 17),
-          size: 8.5,
+        // Col 8: Total Amount (2-line centered header so it never overflows vertical borders)
+        this.drawFittedCellText({
+          page,
+          text: 'Total',
+          colLeftX: colDividers[10],
+          colRightX: colDividers[11],
+          y: toPdfY(tableHeaderTopY + 11.5),
           font: fontBold,
-          color: rgb(0, 0, 0),
+          baseSize: 8.5,
+          minSize: 5.5,
+          align: 'center',
+          padX: 2,
+        });
+        this.drawFittedCellText({
+          page,
+          text: 'Amount',
+          colLeftX: colDividers[10],
+          colRightX: colDividers[11],
+          y: toPdfY(tableHeaderTopY + 22.5),
+          font: fontBold,
+          baseSize: 8.5,
+          minSize: 5.5,
+          align: 'center',
+          padX: 2,
         });
       }
 
@@ -3618,7 +3648,9 @@ export class PdfEngine {
     for (let i = 0; i < rawItems.length; i++) {
       const { wrappedLines: descLines, rowHeight: rowH } = vsPrecomputedRows[i];
       const pageLimitY = (vsPageNumber === 1 && vsNeedsMultiPage) ? 695.0 : subtotalTopY;
-      const vsOverflows = itemCursorY + rowH > pageLimitY && i > pageItemsStartIndex;
+      const vsOverflows =
+        (rawItems.length > 10 && vsItemsOnPage >= 10) ||
+        (itemCursorY + rowH > pageLimitY && i > pageItemsStartIndex);
       if (vsOverflows) {
         // Multi-page continuation: draw both outer and inner vertical borders
         for (let d = 0; d <= numDividers; d++) {
@@ -3722,6 +3754,40 @@ export class PdfEngine {
 
       itemCursorY += rowH;
       vsItemsOnPage++;
+    }
+
+    // If multi-page items spilled past subtotalTopY on the current page, move Totals/Summary/Footer to a clean next page
+    if (itemCursorY > subtotalTopY) {
+      const boxBottomY = Math.max(itemCursorY + 4, 695.0);
+      for (let d = 0; d <= numDividers; d++) {
+        page.drawLine({
+          start: { x: colDividers[d], y: toPdfY(tableBodyStartY) },
+          end: { x: colDividers[d], y: toPdfY(boxBottomY) },
+          thickness: 0.75,
+          color: rgb(0, 0, 0),
+        });
+      }
+      page.drawLine({
+        start: { x: leftX, y: toPdfY(boxBottomY) },
+        end: { x: rightX, y: toPdfY(boxBottomY) },
+        thickness: 0.75,
+        color: rgb(0, 0, 0),
+      });
+      this.drawContinuedNotice({
+        page,
+        rightX,
+        y: toPdfY(boxBottomY + 11),
+        font: fontBold,
+        label: 'GST-INVOICE (Continued)',
+        size: 7.5,
+      });
+
+      page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
+      if (hasBgOverlay && activeBgTemplate) {
+        await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
+      }
+      currentTopY = drawHeaderAndMetadata(true);
+      tableBodyStartY = drawTableHeader(currentTopY);
     }
 
     // Extended vertical column lines (both outer and inner) all the way from tableBodyStartY to subtotalTopY
@@ -4127,13 +4193,17 @@ export class PdfEngine {
     });
 
     const forText = `For ${companyName}`;
-    const forW = fontBold.widthOfTextAtSize(forText, 8.5);
-    page.drawText(forText, {
-      x: bottomDividers[1] + (rightX - bottomDividers[1] - forW) / 2,
+    this.drawFittedCellText({
+      page,
+      text: forText,
+      colLeftX: bottomDividers[1],
+      colRightX: rightX,
       y: toPdfY(signBoxTopY + 14),
-      size: 8.5,
       font: fontBold,
-      color: rgb(0, 0, 0),
+      baseSize: 8.5,
+      minSize: 5.5,
+      align: 'center',
+      padX: 4,
     });
 
     const authText = 'Authorised signatory';
@@ -4235,18 +4305,26 @@ export class PdfEngine {
     };
 
     const MM_TO_PT = 2.83464567;
-    const activeBgTemplate =
-      options.mode !== 'PREPRINTED_STATIONERY'
-        ? options.letterheadTemplate ||
-          (options.template?.id === 'builtin-varun-shree-letterhead' ? options.template : undefined) ||
-          ((quotation.print_letterhead_overlay || (options as any).showOverlay) ? options.template : undefined)
-        : undefined;
+    const activeBgTemplate = PdfEngine.resolveActiveLetterheadBackground(quotation, options);
     const hasBgOverlay = Boolean(activeBgTemplate?.file_path && fs.existsSync(activeBgTemplate.file_path));
 
     // Configurable letterhead clearances (defaults: Top 55mm, Bottom 32mm, Left 15mm, Right 15mm)
     const rawTopMarginMm = quotation.top_margin_mm !== undefined ? Number(quotation.top_margin_mm) : 55.0;
     const rawBottomMarginMm = quotation.bottom_margin_mm !== undefined ? Number(quotation.bottom_margin_mm) : 32.0;
-    const topMarginMm = hasBgOverlay ? Math.max(rawTopMarginMm, 50.0) : rawTopMarginMm;
+    const bgTplId = (activeBgTemplate?.id || '').toLowerCase();
+    const bgTplPath = (activeBgTemplate?.file_path || '').toLowerCase();
+    const isVarunDigitalLetterhead =
+      hasBgOverlay &&
+      (bgTplId.includes('varun-shree') ||
+        bgTplId.includes('varun-systems') ||
+        bgTplPath.includes('varun_shree') ||
+        bgTplPath.includes('varun_systems'));
+    // Varun digital letterheads end around ~33-36mm at top; align top margin with invoice generators (38..42mm).
+    const topMarginMm = isVarunDigitalLetterhead
+      ? Math.max(Math.min(rawTopMarginMm, 42.0), 38.0)
+      : hasBgOverlay
+      ? Math.max(rawTopMarginMm, 50.0)
+      : rawTopMarginMm;
     const bottomMarginMm = hasBgOverlay ? Math.max(rawBottomMarginMm, 54.0) : rawBottomMarginMm;
     const leftMarginMm = quotation.left_margin_mm !== undefined ? Number(quotation.left_margin_mm) : 15.0;
     const rightMarginMm = quotation.right_margin_mm !== undefined ? Number(quotation.right_margin_mm) : 15.0;
@@ -4325,9 +4403,8 @@ export class PdfEngine {
 
     const qItems = quotation.items || [];
     const qCount = qItems.length;
-    const qCompactOnePage = qCount >= 6 && qCount <= 10;
 
-    // Pre-parse terms line count so 1-page compact budget is exact when 6..10 items fit on Page 1
+    // Pre-parse terms, closing, and bank details so single-page fitting uses EXACT heights (not estimates).
     const rawTerms =
       quotation.terms_and_conditions ||
       quotation.terms_conditions ||
@@ -4355,17 +4432,205 @@ export class PdfEngine {
       ? firstLine
       : 'Terms &Conditions: No warranty for burn / Physical Damage.';
     const bodyLines = isFirstLineHeader ? allLines.slice(1) : allLines;
-    const termsFontSize = qCompactOnePage ? 7.5 : 8.5;
-    const bodyTextLines = bodyLines.flatMap((line) =>
-      this.wrapTextLines(line, tableWidth - 16, fontRegular, termsFontSize)
+
+    const companyPan = (
+      options.company?.pan ||
+      (quotation as any).company_pan ||
+      (options.company?.gstin && options.company.gstin.length >= 12
+        ? options.company.gstin.slice(2, 12)
+        : '') ||
+      ''
+    ).trim();
+
+    const {
+      bankName,
+      bankAccNo: bankAccountNo,
+      bankIfsc,
+      bankBranch,
+    } = resolveDocumentBankDetails(quotation, options.company, options.branch);
+
+    const closingText =
+      quotation.closing_text ||
+      'Thanking you and assuring of our best services and attention at all times.';
+
+    const forCompanyText = this.formatSignOffCompanyLine(
+      quotation.sign_off_company,
+      options.company,
+      hasBgOverlay ? activeBgTemplate : null
     );
 
-    const qSummaryH = qCompactOnePage ? 13.5 : 17;
-    const qTermsStep = qCompactOnePage ? 8.5 : 12;
-    const qBankStep = qCompactOnePage ? 10.5 : 12.5;
-    const qFooterReserve = qCompactOnePage
-      ? qSummaryH * 3 + (isGst ? 22 : 8) + 12 + bodyTextLines.length * qTermsStep + 18 + 5 * qBankStep + 14
-      : 160;
+    const bankDetailsList = [
+      { label: 'PAN Number', value: companyPan },
+      { label: 'Bank Name', value: bankName },
+      { label: 'Account Number', value: bankAccountNo },
+      { label: 'IFSC Code', value: bankIfsc },
+      { label: 'Branch Address', value: bankBranch },
+    ];
+
+    const descColWidth = cols.find((c) => c.name === 'Description of Goods')?.width || 180;
+    const tableHeaderHeight = 24;
+    const usablePageHeight = height - bottomMarginPt - topMarginPt;
+
+    // Helper: estimate exact headerEndY for either spacious (false) or compact (true) layout
+    const estimateHeaderEndY = (compact: boolean): number => {
+      const metaX = rightX - 160;
+      const addrLineStep = compact ? 10 : 12;
+      const customerWidth = Math.min(tableWidth * 0.58, metaX - leftX - 18);
+      let custOffset = topMarginPt + (compact ? 38 : 46);
+      custOffset += this.wrapTextLines(quotation.customer_name || 'Customer', customerWidth, fontBold, 9.5).length * addrLineStep;
+      if (quotation.billing_address) {
+        custOffset += quotation.billing_address
+          .split(/[\r\n]+/)
+          .flatMap((line) => this.wrapTextLines(line.trim(), customerWidth, fontRegular, 8.5))
+          .filter(Boolean).length * addrLineStep;
+      }
+      if (quotation.customer_gstin) {
+        custOffset += this.wrapTextLines(`GSTIN: ${quotation.customer_gstin}`, customerWidth, fontBold, 8.5).length * addrLineStep;
+      }
+      const salutationY = Math.max(custOffset + (compact ? 3 : 6), topMarginPt + (compact ? 64 : 76));
+      const salLines = this.wrapTextLines(quotation.salutation || 'Dear Sir,', tableWidth, fontBold, 9.5);
+      const openingText =
+        quotation.opening_text ||
+        'With the reference to your enquiry, we are herewith quoting our lowest and best possible prices of the following.';
+      const openingLines = this.wrapTextLines(openingText, tableWidth, fontRegular, 8.5);
+      const openingY = salutationY + salLines.length * 11 + (compact ? 2 : 3);
+      return openingY + openingLines.length * (compact ? 10 : 11) + (compact ? 2 : 5);
+    };
+
+    const computeFooterMetrics = (compact: boolean, sideBySideSignOff: boolean) => {
+      const sH = compact ? 14 : 17;
+      const tSize = compact ? 7.5 : 8.5;
+      const tHdrSize = compact ? 8.5 : 9.5;
+      const tStep = compact ? 10 : 12;
+      const bStep = compact ? 11 : 12.5;
+      const cSize = compact ? 8.5 : 9.5;
+      const cStep = compact ? 10.5 : 12;
+      const bFontSize = compact ? 7.5 : 8.5;
+      const colX = leftX + (compact ? 80 : 88);
+      const sFontSize = compact ? 8.5 : 9.5;
+      const sGapY = compact ? 24 : 34;
+
+      const tHdrLines = this.wrapTextLines(headerText, tableWidth, fontBold, tHdrSize);
+      const tBodyLines = bodyLines.flatMap((line) =>
+        this.wrapTextLines(line, tableWidth - 16, fontRegular, tSize)
+      );
+      const cLines = this.wrapTextLines(closingText, tableWidth, fontRegular, cSize);
+
+      const signBlockW = sideBySideSignOff
+        ? Math.max(
+            fontRegular.widthOfTextAtSize('Yours truly,', sFontSize),
+            fontBold.widthOfTextAtSize(forCompanyText, sFontSize),
+            120
+          ) + 18
+        : 0;
+      const bValWidth = Math.max(80, rightX - colX - 4 - signBlockW);
+      const bDetailLines = bankDetailsList.map((item) => ({
+        ...item,
+        lines: item.value ? this.wrapTextLines(item.value, bValWidth, fontRegular, bFontSize) : [],
+      }));
+      const bRowsH = bDetailLines.reduce((sum, item) => sum + Math.max(1, item.lines.length) * bStep, 0);
+
+      const totalsH = sH * 3;
+      const gstGapBefore = compact ? 11 : 12;
+      const gstGapAfter = compact ? 13 : 16;
+      const gstH = isGst ? gstGapBefore + gstGapAfter : compact ? 10 : 12;
+      const termsAfterHdrGap = compact ? 2 : 3;
+      const termsH = tHdrLines.length * tStep + termsAfterHdrGap + tBodyLines.length * tStep;
+      const courtesyGapBefore = compact ? 5 : 6;
+      const closingToBankGap = compact ? 5 : 5;
+      const signOffsetAfterBank = compact ? 4 : 6;
+      const signBlockH = sGapY + 12;
+      const bankAndSignH = sideBySideSignOff
+        ? Math.max(bRowsH, signBlockH + 4)
+        : bRowsH + signOffsetAfterBank + signBlockH;
+      const courtesyBlockH = courtesyGapBefore + cLines.length * cStep + closingToBankGap + bankAndSignH;
+
+      return {
+        summaryH: sH,
+        termsFontSize: tSize,
+        termsHdrSize: tHdrSize,
+        termsStep: tStep,
+        bankStep: bStep,
+        closingSize: cSize,
+        closingLineStep: cStep,
+        bankFontSize: bFontSize,
+        colonX: colX,
+        signFontSize: sFontSize,
+        signGapY: sGapY,
+        sideBySideSignOff,
+        gstGapBefore,
+        gstGapAfter,
+        termsAfterHdrGap,
+        courtesyGapBefore,
+        closingToBankGap,
+        signOffsetAfterBank,
+        termsHeaderLines: tHdrLines,
+        bodyTextLines: tBodyLines,
+        closingLines: cLines,
+        bankDetailLines: bDetailLines,
+        bankRowsHeight: bRowsH,
+        totalsH,
+        gstH,
+        termsH,
+        courtesyBlockH,
+        footerReserve: totalsH + gstH + termsH + courtesyBlockH,
+      };
+    };
+
+    // Determine whether spacious layout fits everything cleanly on Page 1.
+    // Only engage compact one-page mode when <= 10 items and terms are reasonable (<= 14 lines),
+    // so long multi-clause contracts (e.g. 24+ terms) still flow naturally across pages without clipping.
+    const spaciousFooter = computeFooterMetrics(false, false);
+    const spaciousHeaderEndY = estimateHeaderEndY(false);
+    const spaciousAvailableBodyH =
+      height - bottomMarginPt - spaciousFooter.footerReserve - (spaciousHeaderEndY + tableHeaderHeight);
+    const spaciousItemsH =
+      qCount <= 10
+        ? PdfEngine.selectAdaptiveRowPreset({
+            items: qItems,
+            maxWidth: descColWidth - 8,
+            availablePage1Height: Infinity,
+            fontBold,
+            fontRegular,
+          }).rows.reduce((sum, r) => sum + r.rowHeight, 0)
+        : Infinity;
+
+    const spaciousFitsOnePage = qCount <= 10 && spaciousItemsH <= spaciousAvailableBodyH;
+    const allowCompactOnePage =
+      qCount <= 10 && !spaciousFitsOnePage && bodyLines.length <= 14;
+    // Try compact with stacked sign-off first; switch to side-by-side sign-off if needed to stay on 1 page.
+    const compactStackedFooter = computeFooterMetrics(true, false);
+    const compactSideBySideFooter = computeFooterMetrics(true, true);
+    const compactHeaderEndY = estimateHeaderEndY(true);
+    const compactStackedAvailH =
+      height - bottomMarginPt - compactStackedFooter.footerReserve - (compactHeaderEndY + tableHeaderHeight);
+    const compactStackedItemsH = allowCompactOnePage
+      ? PdfEngine.selectAdaptiveRowPreset({
+          items: qItems,
+          maxWidth: descColWidth - 8,
+          availablePage1Height: Infinity,
+          fontBold,
+          fontRegular,
+        }).rows.reduce((sum, r) => sum + r.rowHeight, 0)
+      : Infinity;
+    const useSideBySideSignOff =
+      allowCompactOnePage &&
+      (compactStackedItemsH > compactStackedAvailH ||
+        compactStackedFooter.footerReserve > usablePageHeight * 0.62);
+
+    const qCompactOnePage = allowCompactOnePage;
+    const qFooter = qCompactOnePage
+      ? (useSideBySideSignOff ? compactSideBySideFooter : compactStackedFooter)
+      : spaciousFooter;
+
+    const termsFontSize = qFooter.termsFontSize;
+    const bodyTextLines = qFooter.bodyTextLines;
+    const qSummaryH = qFooter.summaryH;
+    const qTermsStep = qFooter.termsStep;
+    const qBankStep = qFooter.bankStep;
+    const qFooterReserve = qFooter.footerReserve;
+    const keepOnSinglePage =
+      qCount <= 10 && (spaciousFitsOnePage || (qCompactOnePage && qFooterReserve <= usablePageHeight * 0.72));
 
     const drawHeader = (isContinuation: boolean = false) => {
       // Starting vertical coordinate below the physical letterhead header
@@ -4393,22 +4658,32 @@ export class PdfEngine {
       });
 
       if (!isContinuation) {
-        // 2. Top Right: Quotation No & Date
+        // 2. Top Right: Quotation No & Date (fitted strictly inside right margin)
         const metaX = rightX - 160;
         const qNo = quotation.quotation_number || 'VS-QT-001';
-        page.drawText(`Quotation No ${qNo}`, {
-          x: metaX,
+        this.drawFittedCellText({
+          page,
+          text: `Quotation No ${qNo}`,
+          colLeftX: metaX,
+          colRightX: rightX,
           y: toPdfY(startContentY + (qCompactOnePage ? 24 : 28)),
-          size: 9.5,
           font: fontBold,
-          color: rgb(0, 0, 0),
+          baseSize: 9.5,
+          minSize: 5.5,
+          align: 'left',
+          padX: 0,
         });
-        page.drawText(`Date: ${formatDate(quotation.quotation_date)}`, {
-          x: metaX,
+        this.drawFittedCellText({
+          page,
+          text: `Date: ${formatDate(quotation.quotation_date)}`,
+          colLeftX: metaX,
+          colRightX: rightX,
           y: toPdfY(startContentY + (qCompactOnePage ? 36 : 42)),
-          size: 9.5,
           font: fontRegular,
-          color: rgb(0, 0, 0),
+          baseSize: 9.5,
+          minSize: 6.0,
+          align: 'left',
+          padX: 0,
         });
 
         // 3. Top Left: Recipient Block (To,)
@@ -4560,9 +4835,8 @@ export class PdfEngine {
     const splitTextToLines = (text: string, maxWidth: number, font: any, size: number): string[] =>
       this.wrapTextLines(text, maxWidth, font, size);
 
-    const descColWidth = cols.find((c) => c.name === 'Description of Goods')?.width || 180;
     const qPage1AvailableBodyH =
-      qCount <= 10
+      keepOnSinglePage
         ? height - bottomMarginPt - qFooterReserve - currentY - 4
         : height - bottomMarginPt - 14 - currentY;
 
@@ -4582,10 +4856,10 @@ export class PdfEngine {
       const { wrappedLines, rowHeight } = qPrecomputedRows[i];
 
       const qMaxBottomYForItems =
-        qCount <= 10
+        keepOnSinglePage
           ? height - bottomMarginPt - qFooterReserve
           : height - bottomMarginPt - 14;
-      const qOverflowsPage = currentY + rowHeight > qMaxBottomYForItems && qItemsOnPage > 0;
+      const qOverflowsPage = !keepOnSinglePage && currentY + rowHeight > qMaxBottomYForItems && qItemsOnPage > 0;
 
       // Check remaining space against bottom margin clearance
       if (qOverflowsPage) {
@@ -4615,7 +4889,7 @@ export class PdfEngine {
       }
 
       const rowStartY = currentY;
-      const qTextBaseOffset = Math.max(qPreset.textBaseOffset - 1, 7);
+      const qTextBaseOffset = Math.max(qPreset.textBaseOffset - 1, 5.0);
 
       // Draw Cells
       let colX = leftX;
@@ -4709,8 +4983,8 @@ export class PdfEngine {
     });
 
     // Check space for Summary Totals & Terms
-    const totalsPreCheckH = qCompactOnePage ? 95 : 160;
-    if (currentY + totalsPreCheckH > height - bottomMarginPt) {
+    const totalsPreCheckH = keepOnSinglePage ? 0 : (qFooter.totalsH + qFooter.gstH);
+    if (!keepOnSinglePage && currentY + totalsPreCheckH > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
       if (hasBgOverlay && activeBgTemplate) {
         await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
@@ -4846,8 +5120,8 @@ export class PdfEngine {
       const gstPrefix = `${stateInitials}-GST Number :`;
       const gstLine = companyGstin ? `${gstPrefix} ${companyGstin}` : `${gstPrefix} `;
 
-      // Spacing: exactly below table bottom line
-      currentY += qCompactOnePage ? 6 : 12;
+      // Spacing: cleanly below table bottom line
+      currentY += qFooter.gstGapBefore;
 
       page.drawText(gstLine, {
         x: leftX,
@@ -4857,13 +5131,13 @@ export class PdfEngine {
         color: rgb(0, 0, 0),
       });
 
-      currentY += qCompactOnePage ? 6 : 16;
+      currentY += qFooter.gstGapAfter;
     } else {
-      currentY += qCompactOnePage ? 8 : 12;
+      currentY += qFooter.gstH;
     }
 
     // Check space for Terms & Conditions Block
-    if (currentY + (qCompactOnePage ? 45 : 110) > height - bottomMarginPt) {
+    if (!keepOnSinglePage && currentY + Math.min(qFooter.termsH, 110) > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
       if (hasBgOverlay && activeBgTemplate) {
         await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
@@ -4873,8 +5147,8 @@ export class PdfEngine {
 
     // Terms & Conditions Block - Fully dynamic from quotation terms / company default terms
     const termsY = currentY;
-    const termsHdrSize = qCompactOnePage ? 8.5 : 9.5;
-    const termsHeaderLines = this.wrapTextLines(headerText, tableWidth, fontBold, termsHdrSize);
+    const termsHdrSize = qFooter.termsHdrSize;
+    const termsHeaderLines = qFooter.termsHeaderLines;
     let itemTermsY = termsY;
     for (const headerLine of termsHeaderLines) {
       page.drawText(headerLine, { x: leftX, y: toPdfY(itemTermsY), size: termsHdrSize, font: fontBold, color: rgb(0, 0, 0) });
@@ -4882,10 +5156,10 @@ export class PdfEngine {
       page.drawLine({ start: { x: leftX, y: toPdfY(itemTermsY + 2) }, end: { x: leftX + headerTextW, y: toPdfY(itemTermsY + 2) }, thickness: 1, color: rgb(0, 0, 0) });
       itemTermsY += qTermsStep;
     }
-    itemTermsY += qCompactOnePage ? 0 : 3;
+    itemTermsY += qFooter.termsAfterHdrGap;
     for (const tLine of bodyTextLines) {
-      // Check page boundary for long terms
-      if (itemTermsY + 14 > height - bottomMarginPt - (qCompactOnePage ? 30 : 50)) {
+      // Check page boundary for long terms (when not guaranteed single-page)
+      if (!keepOnSinglePage && itemTermsY + 14 > height - bottomMarginPt - (qCompactOnePage ? 30 : 50)) {
         page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
         if (hasBgOverlay && activeBgTemplate) {
           await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
@@ -4903,57 +5177,23 @@ export class PdfEngine {
     }
 
     // Courtesy line
-    let courtesyY = itemTermsY + (qCompactOnePage ? 0 : 6);
+    let courtesyY = itemTermsY + qFooter.courtesyGapBefore;
 
-    // Resolve Bank & PAN details (document-selected / options.branch / options.company)
-    const companyPan = (
-      options.company?.pan ||
-      (quotation as any).company_pan ||
-      (options.company?.gstin && options.company.gstin.length >= 12
-        ? options.company.gstin.slice(2, 12)
-        : '') ||
-      ''
-    ).trim();
-
-    const {
-      bankName,
-      bankAccNo: bankAccountNo,
-      bankIfsc,
-      bankBranch,
-    } = resolveDocumentBankDetails(quotation, options.company, options.branch);
-
-    const closingText =
-      quotation.closing_text ||
-      'Thanking you and assuring of our best services and attention at all times.';
-    const closingSize = qCompactOnePage ? 8.5 : 9.5;
-    const closingLineStep = qCompactOnePage ? 10 : 12;
-    const closingLines = this.wrapTextLines(closingText, tableWidth, fontRegular, closingSize);
-
-    // Bank details in requested series:
-    // 1. PAN Number of the company
-    // 2. Bank Name
-    // 3. Account Number
-    // 4. IFSC Code
-    // 5. Branch Address
-    const bankDetailsList = [
-      { label: 'PAN Number', value: companyPan },
-      { label: 'Bank Name', value: bankName },
-      { label: 'Account Number', value: bankAccountNo },
-      { label: 'IFSC Code', value: bankIfsc },
-      { label: 'Branch Address', value: bankBranch },
-    ];
-
-    const bankFontSize = qCompactOnePage ? 7.5 : 8.5;
-    const colonX = leftX + (qCompactOnePage ? 80 : 88);
-    const bankValueWidth = Math.max(80, rightX - colonX - 4);
-    const bankDetailLines = bankDetailsList.map((item) => ({
-      ...item,
-      lines: item.value ? this.wrapTextLines(item.value, bankValueWidth, fontRegular, bankFontSize) : [],
-    }));
-    const bankRowsHeight = bankDetailLines.reduce((sum, item) => sum + Math.max(1, item.lines.length) * qBankStep, 0);
-    const qSignGapY = qCompactOnePage ? 24 : 34;
-    const totalFooterHeight = closingLines.length * closingLineStep + 5 + bankRowsHeight + qSignGapY + 14;
-    if (courtesyY + totalFooterHeight > height - bottomMarginPt) {
+    const closingSize = qFooter.closingSize;
+    const closingLineStep = qFooter.closingLineStep;
+    const closingLines = qFooter.closingLines;
+    const bankFontSize = qFooter.bankFontSize;
+    const colonX = qFooter.colonX;
+    const bankDetailLines = qFooter.bankDetailLines;
+    const bankRowsHeight = qFooter.bankRowsHeight;
+    const qSignGapY = qFooter.signGapY;
+    const qSignFontSize = qFooter.signFontSize;
+    const closingToBankGap = qFooter.closingToBankGap;
+    const bankAndSignH = qFooter.sideBySideSignOff
+      ? Math.max(bankRowsHeight, qSignGapY + 16)
+      : bankRowsHeight + qFooter.signOffsetAfterBank + qSignGapY + 12;
+    const totalFooterHeight = closingLines.length * closingLineStep + closingToBankGap + bankAndSignH;
+    if (!keepOnSinglePage && courtesyY + totalFooterHeight > height - bottomMarginPt) {
       page = pdfDoc.addPage([pageWidthPt, pageHeightPt]);
       if (hasBgOverlay && activeBgTemplate) {
         await this.drawLetterheadBackground(pdfDoc, page, activeBgTemplate);
@@ -4964,7 +5204,8 @@ export class PdfEngine {
     closingLines.forEach((line, index) => {
       page.drawText(line, { x: leftX, y: toPdfY(courtesyY + index * closingLineStep), size: closingSize, font: fontRegular, color: rgb(0, 0, 0) });
     });
-    let bankItemY = courtesyY + closingLines.length * closingLineStep + 5;
+    const bankStartY = courtesyY + closingLines.length * closingLineStep + closingToBankGap;
+    let bankItemY = bankStartY;
 
     for (const bItem of bankDetailLines) {
       page.drawText(`${bItem.label} :`, {
@@ -4991,15 +5232,11 @@ export class PdfEngine {
     }
 
     // Sign-Off Block
-    // Positioned on the right side below the bank details, with "Yours truly," left-aligned above "For <Company>."
-    const forCompanyText = this.formatSignOffCompanyLine(
-      quotation.sign_off_company,
-      options.company,
-      hasBgOverlay ? activeBgTemplate : null
-    );
-
-    const qSignFontSize = qCompactOnePage ? 8.5 : 9.5;
-    let signY = bankItemY + (qCompactOnePage ? 2 : 6);
+    // In spacious mode: positioned below bank details on the right.
+    // In tight compact mode (sideBySideSignOff): aligned cleanly alongside bank details on the right to fit on 1 page.
+    let signY = qFooter.sideBySideSignOff
+      ? bankStartY
+      : bankItemY + qFooter.signOffsetAfterBank;
     if (signY + qSignGapY + 12 > height - bottomMarginPt) {
       signY = Math.max(courtesyY + 16, height - bottomMarginPt - qSignGapY - 8);
     }
@@ -5011,7 +5248,7 @@ export class PdfEngine {
       fontBold,
       toPdfY,
       signY,
-      minLeftX: leftX + 180,
+      minLeftX: qFooter.sideBySideSignOff ? leftX + 265 : leftX + 180,
       rightAlignX: rightX - 5,
       forCompanyText,
       yoursSize: qSignFontSize,

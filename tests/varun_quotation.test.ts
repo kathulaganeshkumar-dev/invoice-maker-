@@ -407,4 +407,171 @@ describe('Varun Systems Quotation Management & Precision Calculation', () => {
     expect(totalsWith15.roundOff).toBe('15.00');
     expect(totalsWith15.grandTotal).toBe('60.85');
   });
+
+  it('keeps 1 to 10 item quotations (including 4 items with long descriptions & letterhead) on one page, and paginates 11 items', async () => {
+    const sysTemplates = getSystemQuotationTemplates();
+    const gstTpl = sysTemplates.find((t: any) => t.id === 'builtin-varun-gst')!;
+    const lhTpl = sysTemplates.find((t: any) => t.id === 'builtin-varun-shree-letterhead')!;
+    const company: Company = {
+      id: 'comp-vsit',
+      name: 'VARUN SHREE INFOTECH PRIVATE LIMITED',
+      legal_name: 'VARUN SHREE INFOTECH PRIVATE LIMITED',
+      gstin: '36AAKCV1634J1Z3',
+      pan: 'AAKCV1634J',
+      state: 'Telangana',
+      state_code: '36',
+      bank_name: 'state bank of India',
+      bank_account_no: '43167049390',
+      bank_ifsc: 'SBIN0013272',
+      bank_branch: 'Erragadda, Hyderabad.',
+      created_at: '',
+      updated_at: '',
+    } as any;
+
+    const makeItems = (count: number) =>
+      Array.from({ length: count }, (_, idx) => ({
+        id: `it-${idx + 1}`,
+        quotation_id: 'q-fit',
+        item_name: idx === 3 ? 'service charges' : `Product Item ${idx + 1} EPABX System`,
+        description:
+          idx === 3
+            ? 'Supply, Installation, Configuration, Testing and Commissioning of EPABX System, including programming of extensions, incoming/outgoing call settings and internal communication setup.'
+            : 'Supported: 17+3 trunk Line (1 year warranty)',
+        units: '01',
+        quantity: '1',
+        base_rate: '4500.00',
+        rate: '4500.00',
+        taxable_amount: '4500.00',
+        gst_rate: '18.00',
+        gst_amount: '810.00',
+        cgst_rate: '9.00',
+        cgst_amount: '405.00',
+        sgst_rate: '9.00',
+        sgst_amount: '405.00',
+        total_amount: '5310.00',
+      }));
+
+    const baseQuote = {
+      id: 'q-fit',
+      company_id: company.id,
+      quotation_number: 'VS-QT-001-26-27',
+      quotation_date: '2026-12-29',
+      valid_until_date: '2027-01-05',
+      customer_name: 'Shrutham School International',
+      billing_address: 'sy no .180, Plot no.1 to 10, Mirzaguda Village, Indra Reddy Nagar, shankarpally, Hyderabad, Telangana',
+      place_of_supply_state: 'Telangana',
+      place_of_supply_code: '36',
+      status: 'DRAFT' as const,
+      subtotal: '33690.00',
+      total_taxable_value: '33690.00',
+      total_cgst: '3032.10',
+      total_sgst: '3032.10',
+      total_igst: '0.00',
+      total_tax: '6064.20',
+      round_off: '0.00',
+      grand_total: '39754.20',
+      top_margin_mm: 55,
+      bottom_margin_mm: 32,
+      left_margin_mm: 15,
+      right_margin_mm: 15,
+      terms_conditions: `1. No warranty for burn / Physical Damage.\n2. Payment: 100% Advance along with PO.\n3. Validity: 7 Days.\n4. Delivery: 1 week from the date of PO.\n5. Installation and transport included.\n6. service warranty 3 visit for 1 year which over year`,
+      print_letterhead_overlay: true,
+      created_at: '',
+      updated_at: '',
+    };
+
+    for (const count of [4, 5, 6, 8, 10]) {
+      const pdfBytes = await PdfEngine.generateQuotationPdf(
+        { ...baseQuote, items: makeItems(count) } as Quotation,
+        { mode: 'DIGITAL_LETTERHEAD', template: gstTpl, letterheadTemplate: lhTpl, company }
+      );
+      const doc = await PDFDocument.load(pdfBytes);
+      expect(doc.getPageCount(), `Expected ${count}-item quotation with digital letterhead to fit on 1 page`).toBe(1);
+    }
+
+    // Also verify 10 items on pre-printed stationery (55mm top, 32mm bottom) stays on 1 page
+    const preprinted10 = await PdfEngine.generateQuotationPdf(
+      { ...baseQuote, items: makeItems(10), print_letterhead_overlay: false } as Quotation,
+      { mode: 'PREPRINTED_STATIONERY', template: gstTpl, company }
+    );
+    expect((await PDFDocument.load(preprinted10)).getPageCount()).toBe(1);
+
+    // 11 items should cleanly paginate to 2 pages
+    const pdf11 = await PdfEngine.generateQuotationPdf(
+      { ...baseQuote, items: makeItems(11) } as Quotation,
+      { mode: 'DIGITAL_LETTERHEAD', template: gstTpl, letterheadTemplate: lhTpl, company }
+    );
+    expect((await PDFDocument.load(pdf11)).getPageCount()).toBeGreaterThanOrEqual(2);
+  });
+
+  it('does not double-render built-in sample PDF when letterheadTemplate is omitted with overlay enabled', async () => {
+    const sysTemplates = getSystemQuotationTemplates();
+    const gstTpl = sysTemplates.find((t: any) => t.id === 'builtin-varun-gst')!;
+    const lhTpl = sysTemplates.find((t: any) => t.id === 'builtin-varun-shree-letterhead')!;
+    const company: Company = {
+      id: 'comp-vsit',
+      name: 'VARUN SHREE INFOTECH PRIVATE LIMITED',
+      gstin: '36AAKCV1634J1Z3',
+      state: 'Telangana',
+      state_code: '36',
+      created_at: '',
+      updated_at: '',
+    } as any;
+    const q: Quotation = {
+      id: 'q-no-lh',
+      company_id: company.id,
+      quotation_number: 'VS-QT-002-26-27',
+      quotation_date: '2026-12-30',
+      valid_until_date: '2027-01-06',
+      customer_name: 'Test Customer',
+      status: 'DRAFT',
+      subtotal: '1000.00',
+      total_taxable_value: '1000.00',
+      total_cgst: '90.00',
+      total_sgst: '90.00',
+      total_igst: '0.00',
+      total_tax: '180.00',
+      round_off: '0.00',
+      grand_total: '1180.00',
+      print_letterhead_overlay: true,
+      items: [
+        {
+          id: 'i-1',
+          quotation_id: 'q-no-lh',
+          item_name: 'Router',
+          units: '01',
+          quantity: '1',
+          base_rate: '1000.00',
+          rate: '1000.00',
+          taxable_amount: '1000.00',
+          gst_rate: '18.00',
+          gst_amount: '180.00',
+          total_amount: '1180.00',
+        },
+      ],
+      created_at: '',
+      updated_at: '',
+    } as any;
+
+    const noLhBytes = await PdfEngine.generateQuotationPdf(q, {
+      mode: 'DIGITAL_LETTERHEAD',
+      template: gstTpl,
+      company,
+      showOverlay: true,
+    } as any);
+    const withLhBytes = await PdfEngine.generateQuotationPdf(q, {
+      mode: 'DIGITAL_LETTERHEAD',
+      template: gstTpl,
+      letterheadTemplate: lhTpl,
+      company,
+      showOverlay: true,
+    } as any);
+
+    const noLhDoc = await PDFDocument.load(noLhBytes);
+    const withLhDoc = await PDFDocument.load(withLhBytes);
+    expect(noLhDoc.getPageCount()).toBe(1);
+    expect(withLhDoc.getPageCount()).toBe(1);
+    // Without an actual letterhead, no background PDF XObject should be embedded (unlike withLhBytes)
+    expect(noLhBytes.length).toBeLessThan(withLhBytes.length - 100000);
+  });
 });
