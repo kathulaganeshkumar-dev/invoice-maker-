@@ -1,7 +1,7 @@
 // src/renderer/views/PurchasesView.tsx - Purchase Orders & Vendor Bills
 import React, { useState, useEffect, useMemo } from 'react';
 import Decimal from 'decimal.js';
-import { PurchaseInvoice, Supplier, Product, Warehouse, Category, Unit } from '../../shared/types';
+import { PurchaseInvoice, PurchaseOrder, Supplier, Product, Warehouse, Category, Unit } from '../../shared/types';
 import { api } from '../services/api';
 import { formatIndianCurrency } from '../../server/finance/decimalCalc';
 import { GST_RATES } from '../../shared/constants';
@@ -57,7 +57,9 @@ interface Props {
 }
 
 export const PurchasesView: React.FC<Props> = ({ companyId }) => {
+  const [activeTab, setActiveTab] = useState<'BILLS' | 'ORDERS'>('BILLS');
   const [bills, setBills] = useState<PurchaseInvoice[]>([]);
+  const [orders, setOrders] = useState<PurchaseOrder[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -244,8 +246,12 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
 
   const loadBillsSilently = async () => {
     try {
-      const data = await api.getPurchaseInvoices(companyId);
+      const [data, poData] = await Promise.all([
+        api.getPurchaseInvoices(companyId),
+        api.getPurchaseOrders(companyId).catch(() => []),
+      ]);
       setBills(data);
+      setOrders(poData);
     } catch {
       // ignore
     }
@@ -317,8 +323,12 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
   const loadBills = async () => {
     setLoading(true);
     try {
-      const data = await api.getPurchaseInvoices(companyId);
+      const [data, poData] = await Promise.all([
+        api.getPurchaseInvoices(companyId),
+        api.getPurchaseOrders(companyId).catch(() => []),
+      ]);
       setBills(data);
+      setOrders(poData);
     } catch (err) {
       console.error(err);
     } finally {
@@ -706,6 +716,21 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
         });
       }
 
+      if (activeTab === 'ORDERS') {
+        await api.createPurchaseOrder(companyId, {
+          supplier_id: sup.id,
+          supplier_name: sup.name,
+          supplier_gstin: sup.gstin,
+          po_date: billDate,
+          expected_delivery_date: dueDate,
+          items: resolvedItems,
+        });
+        setIsModalOpen(false);
+        resetForm();
+        await loadBillsSilently();
+        return;
+      }
+
       const trimmedDisc = overallDiscountValue.trim();
       const createdBill = await api.createPurchaseInvoice(companyId, {
         supplier_id: sup.id,
@@ -793,20 +818,80 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
     return true;
   });
 
+  const handleConvertPoToBill = async (po: PurchaseOrder, finalize: boolean) => {
+    const whId = selectedWarehouseId || warehouses.find((w) => w.is_default)?.id || warehouses[0]?.id;
+    const actionLabel = finalize ? 'convert & receive stock' : 'convert to draft bill';
+    if (!window.confirm(`Do you want to ${actionLabel} for Purchase Order "${po.po_number}"?`)) return;
+    try {
+      await api.convertPurchaseOrderToBill(companyId, po.id, {
+        warehouse_id: whId,
+        finalize,
+      });
+      await Promise.all([loadBills(), loadBillsSilently()]);
+      setActiveTab('BILLS');
+      alert(`Purchase Order ${po.po_number} converted to Purchase Bill successfully!`);
+    } catch (err: any) {
+      alert(err.message || 'Failed to convert Purchase Order.');
+    }
+  };
+
+  const handleDeletePo = async (po: PurchaseOrder) => {
+    if (!window.confirm(`Delete Purchase Order "${po.po_number}"?`)) return;
+    try {
+      await api.deletePurchaseOrder(companyId, po.id);
+      await loadBillsSilently();
+    } catch (err: any) {
+      alert(err.message || 'Failed to delete Purchase Order.');
+    }
+  };
+
+  const filteredOrders = orders.filter((po) => {
+    if (searchQuery.trim()) {
+      const s = searchQuery.toLowerCase();
+      return po.po_number.toLowerCase().includes(s) || (po.supplier_name || '').toLowerCase().includes(s);
+    }
+    return true;
+  });
+
   return (
     <div className="p-6 space-y-5">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-extrabold text-black dark:text-slate-100 tracking-tight">
-            Purchases & Vendor Invoices
+            Purchases &amp; Vendor Invoices
           </h1>
           <p className="text-xs text-black dark:text-slate-400 mt-0.5">
-            Record supplier bills, inward stock movements, and accounts payable
+            Record supplier bills, purchase orders, GRN conversions, and inward stock movements
           </p>
         </div>
 
         <div className="flex items-center space-x-2">
+          <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setActiveTab('BILLS')}
+              className={`px-3 py-1.5 cursor-pointer ${
+                activeTab === 'BILLS'
+                  ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                  : 'bg-white dark:bg-slate-800 text-black dark:text-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              Bills ({bills.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ORDERS')}
+              className={`px-3 py-1.5 cursor-pointer ${
+                activeTab === 'ORDERS'
+                  ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                  : 'bg-white dark:bg-slate-800 text-black dark:text-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              Purchase Orders ({orders.length})
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => {
@@ -828,7 +913,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
             }}
             className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer"
           >
-            <span>New Purchase Bill</span>
+            <span>{activeTab === 'ORDERS' ? 'New Purchase Order' : 'New Purchase Bill'}</span>
           </button>
         </div>
       </div>
@@ -839,7 +924,7 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
           <Search className="w-4 h-4 text-black absolute left-3 top-2.5" />
           <input
             type="text"
-            placeholder="Search bill #, vendor name..."
+            placeholder={activeTab === 'ORDERS' ? 'Search PO #, vendor name...' : 'Search bill #, vendor name...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg outline-none focus:ring-2 focus:ring-brand-500"
@@ -847,8 +932,74 @@ export const PurchasesView: React.FC<Props> = ({ companyId }) => {
         </div>
       </div>
 
+      {/* Purchase Orders Table */}
+      {activeTab === 'ORDERS' && (
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto shadow-sm">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-black dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
+              <tr>
+                <th className="py-3 px-4">PO #</th>
+                <th className="py-3 px-4">Date</th>
+                <th className="py-3 px-4">Supplier</th>
+                <th className="py-3 px-4 text-right">Total</th>
+                <th className="py-3 px-4 text-center">Status</th>
+                <th className="py-3 px-4 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
+              {filteredOrders.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-black dark:text-slate-400">
+                    No purchase orders yet. Click <strong>New Purchase Order</strong> to create one.
+                  </td>
+                </tr>
+              ) : (
+                filteredOrders.map((po) => (
+                  <tr key={po.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                    <td className="py-3 px-4 font-bold text-black dark:text-slate-100">{po.po_number}</td>
+                    <td className="py-3 px-4 text-black dark:text-slate-300">{isoToDisplayDate(po.po_date) || po.po_date}</td>
+                    <td className="py-3 px-4 text-black dark:text-slate-200">{po.supplier_name}</td>
+                    <td className="py-3 px-4 text-right font-bold text-black dark:text-white">{formatIndianCurrency(po.grand_total)}</td>
+                    <td className="py-3 px-4 text-center font-bold text-xs">{po.status}</td>
+                    <td className="py-3 px-4 text-center">
+                      <div className="flex items-center justify-center space-x-2">
+                        {po.status !== 'CONVERTED' && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => handleConvertPoToBill(po, false)}
+                              className="px-2.5 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 text-black dark:text-slate-200 rounded text-[11px] font-semibold cursor-pointer"
+                            >
+                              Convert to Bill
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleConvertPoToBill(po, true)}
+                              className="px-2.5 py-1 border border-emerald-600 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-semibold cursor-pointer"
+                            >
+                              Convert &amp; Receive
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePo(po)}
+                          className="p-1 text-black dark:text-rose-400 hover:underline text-xs font-semibold cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {/* Table */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto shadow-sm">
+      <div className={`bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto shadow-sm ${activeTab !== 'BILLS' ? 'hidden' : ''}`}>
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-100/70 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-700 text-black dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
             <tr>

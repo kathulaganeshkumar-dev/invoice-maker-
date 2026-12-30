@@ -17,6 +17,7 @@ import {
 } from './events';
 import { AuthService } from './services/authService';
 import { extractBearerToken } from './middleware/authMiddleware';
+import { isLoopbackRequest } from './services/pathSecurity';
 
 let activeHttpServer: any = null;
 let activeWatchInterval: NodeJS.Timeout | null = null;
@@ -88,7 +89,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "font-src 'self' data:",
-        "connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*",
+        "connect-src 'self' http: https: ws: wss:",
         "object-src 'self' blob:",
         "frame-ancestors 'none'",
         "base-uri 'self'",
@@ -126,7 +127,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
   app.use(cors((req, callback) => {
     const origin = req.headers.origin;
     const baseOptions = {
-      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: [
         'Content-Type',
         'Authorization',
@@ -213,31 +214,19 @@ export async function startServer(port = 4200): Promise<express.Express> {
     logger.warn('[Server] Could not initialize daily rolling backup:', err);
   }
 
-  // Mount API router
-  const authService = new AuthService(db);
-  app.use('/api', createApiRouter(db));
+  // Resolve static UI bundle path (used by local auto-reload watcher & static serving)
+  const candidatePaths = [
+    path.join(process.cwd(), 'dist'),
+    path.resolve(__dirname, '../../dist'),
+    path.resolve(__dirname, '../dist'),
+    path.resolve(__dirname, '../../../dist'),
+  ];
+  const distPath =
+    candidatePaths.find((p) => fs.existsSync(path.join(p, 'index.html')))
+    || candidatePaths.find((p) => fs.existsSync(p))
+    || path.join(process.cwd(), 'dist');
 
-  // Health check endpoint with real database verification
-  app.get('/health', async (_req, res) => {
-    try {
-      await db.raw('SELECT 1');
-      res.json({
-        status: 'ok',
-        dbConnected: true,
-        timestamp: new Date().toISOString(),
-        environment: process.env.NODE_ENV || 'development',
-      });
-    } catch (err: any) {
-      res.status(503).json({
-        status: 'degraded',
-        dbConnected: false,
-        code: 'DATABASE_UNAVAILABLE',
-        error: err?.message || 'Database health check failed',
-        timestamp: new Date().toISOString(),
-      });
-    }
-  });
-
+  // Register public & SSE endpoints BEFORE the authenticated /api router so requireAuth does not intercept them
   // Local LAN & Tailscale network info for Direct Desktop-to-Desktop & Remote Worker setup
   app.get('/api/network-info', (_req, res) => {
     const lanIps: string[] = [];
@@ -275,6 +264,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
   });
 
   // Real-time server-sent events (SSE) stream for instant multi-user synchronization across LAN & Tailscale
+  const authService = new AuthService(db);
   serverEvents.on(NOTIFY_DATA_CHANGE, (data) => {
     const payload = JSON.stringify({ type: 'data-changed', ...data });
     for (const client of realtimeClients) {
@@ -328,21 +318,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
     });
   });
 
-  // Serve static UI bundle if built
-  const candidatePaths = [
-    path.join(process.cwd(), 'dist'),
-    path.resolve(__dirname, '../../dist'),
-    path.resolve(__dirname, '../dist'),
-    path.resolve(__dirname, '../../../dist'),
-  ];
-  const distPath =
-    candidatePaths.find((p) => fs.existsSync(path.join(p, 'index.html')))
-    || candidatePaths.find((p) => fs.existsSync(p))
-    || path.join(process.cwd(), 'dist');
-
-  logger.info(`[Server] Serving static UI from ${distPath}`);
-
-  // Local auto-reload SSE stream for port 4200 development (100% offline/local)
+  // Local auto-reload SSE stream for port 4200 development (100% offline/local, loopback only)
   const serverBootId = String(Date.now());
   const indexHtmlPath = path.join(distPath, 'index.html');
   let lastIndexSignature = '';
@@ -384,6 +360,9 @@ export async function startServer(port = 4200): Promise<express.Express> {
   };
 
   app.get('/api/dev-reload', (req, res) => {
+    if (!isLoopbackRequest(req)) {
+      return res.status(403).end();
+    }
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
@@ -407,6 +386,32 @@ export async function startServer(port = 4200): Promise<express.Express> {
       sseClients.delete(res);
     });
   });
+
+  // Mount API router
+  app.use('/api', createApiRouter(db));
+
+  // Health check endpoint with real database verification
+  app.get('/health', async (_req, res) => {
+    try {
+      await db.raw('SELECT 1');
+      res.json({
+        status: 'ok',
+        dbConnected: true,
+        timestamp: new Date().toISOString(),
+        environment: process.env.NODE_ENV || 'development',
+      });
+    } catch (err: any) {
+      res.status(503).json({
+        status: 'degraded',
+        dbConnected: false,
+        code: 'DATABASE_UNAVAILABLE',
+        error: err?.message || 'Database health check failed',
+        timestamp: new Date().toISOString(),
+      });
+    }
+  });
+
+  logger.info(`[Server] Serving static UI from ${distPath}`);
 
   app.use(
     express.static(distPath, {

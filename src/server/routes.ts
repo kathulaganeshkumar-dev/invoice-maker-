@@ -48,7 +48,7 @@ import {
 } from './services/pathSecurity';
 
 import { DiagnosticsService } from './services/diagnosticsService';
-import { getTailscaleStatus, connectTailscale } from './services/tailscaleService';
+import { getTailscaleStatus, connectTailscale, switchTailscaleAccount } from './services/tailscaleService';
 import { ActivityService } from './services/activityService';
 import { DocumentArchiveService } from './services/documentArchiveService';
 import { getActiveDbConfig, switchDatabase, getDefaultDataDir, getDefaultSqlitePath } from './database/connection';
@@ -280,6 +280,18 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
+  router.post('/system/tailscale/switch-account', adminRateLimiter, async (req: Request, res: Response) => {
+    if (!(await canAccessTailscaleControl(req))) {
+      return res.status(403).json({ error: 'Tailscale account switching can only be triggered from the host machine or by an Administrator.' });
+    }
+    try {
+      const result = await switchTailscaleAccount();
+      res.json(result);
+    } catch (err: any) {
+      sendInternalError(res, err, 'Failed to switch Tailscale account.');
+    }
+  });
+
   router.post('/auth/bootstrap-admin', loginRateLimiter, async (req: Request, res: Response) => {
     try {
       const meta = getRequestDeviceMeta(req);
@@ -392,7 +404,7 @@ export function createApiRouter(db: Knex): Router {
     const m = req.method.toUpperCase();
 
     // Session / sync / workspace bootstrap read-only endpoints allowed for any authenticated user
-    if (p.startsWith('/auth/') || p.startsWith('/sync/')) return null;
+    if (p.startsWith('/auth/') || p.startsWith('/sync/') || (m === 'GET' && p.startsWith('/export/template/'))) return null;
     if (m === 'GET' && (p === '/companies' || /^\/companies\/[^/]+$/.test(p) || /^\/companies\/[^/]+\/branches$/.test(p) || p === '/database/mode' || p === '/system/version' || p === '/system/lan-config')) {
       return null;
     }
@@ -425,6 +437,8 @@ export function createApiRouter(db: Knex): Router {
         ? 'create'
         : 'view';
 
+    // Check /purchases BEFORE /invoices so /purchases/invoices is authorized under purchases, not invoices!
+    if (p.includes('/purchases') || p.includes('/purchase-orders') || p.includes('/purchase-invoices')) return { modules: ['purchases'], action };
     if (p.includes('/invoices')) return { modules: ['invoices'], action };
     if (p.includes('/quotations')) return { modules: ['quotations'], action };
     if (p.includes('/customers')) return { modules: ['customers', 'invoices', 'quotations'], action: m === 'GET' ? 'view' : action };
@@ -432,12 +446,11 @@ export function createApiRouter(db: Knex): Router {
     if (p.includes('/products') || p.includes('/categories') || p.includes('/units')) {
       return { modules: ['products', 'invoices', 'quotations', 'purchases'], action: m === 'GET' ? 'view' : action };
     }
-    if (p.includes('/purchases') || p.includes('/purchase-orders') || p.includes('/purchase-invoices')) return { modules: ['purchases'], action };
     if (p.includes('/inventory') || p.includes('/warehouses') || p.includes('/stock')) return { modules: ['inventory', 'stock'], action };
     if (p.includes('/customer-payments') || p.includes('/supplier-payments') || p.includes('/payments')) {
       return { modules: ['invoices', 'purchases', 'reports'], action };
     }
-    if (p.includes('/reports')) return { modules: ['reports', 'dashboard'], action };
+    if (p.includes('/reports')) return { modules: ['reports'], action };
     if (p.includes('/import')) return { modules: ['settings', 'products', 'customers'], action: 'create' };
     if (p.includes('/export')) return { modules: ['reports'], action: 'export' };
     if (p.includes('/settings') || p.includes('/sequences') || p.includes('/terms-points') || p.includes('/letterheads') || p.includes('/workstations')) {
@@ -1584,6 +1597,18 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
+  // Backward-compatible server-side pagination helper (only slices when ?limit= is provided)
+  const applyOptionalPagination = <T>(rows: T[], req: Request, res: Response): T[] => {
+    const rawLimit = req.query.limit;
+    if (rawLimit === undefined || rawLimit === '') return rows;
+    const limit = Math.min(1000, Math.max(1, Number(rawLimit) || 50));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+    res.setHeader('X-Total-Count', String(rows.length));
+    res.setHeader('X-Limit', String(limit));
+    res.setHeader('X-Offset', String(offset));
+    return rows.slice(offset, offset + limit);
+  };
+
   // ===================== MASTER DATA =====================
   // Customers
   router.get('/companies/:companyId/customers', async (req: Request, res: Response) => {
@@ -1591,7 +1616,7 @@ export function createApiRouter(db: Knex): Router {
       const { companyId } = getParams(req);
       const search = req.query.search as string;
       const customers = await masterDataService.getCustomers(companyId, search);
-      res.json(customers);
+      res.json(applyOptionalPagination(customers, req, res));
     } catch (err: any) {
       sendInternalError(res, err);
     }
@@ -1760,7 +1785,7 @@ export function createApiRouter(db: Knex): Router {
         category_id: req.query.category_id as string,
         search: req.query.search as string,
       });
-      res.json(products);
+      res.json(applyOptionalPagination(products, req, res));
     } catch (err: any) {
       sendInternalError(res, err);
     }
@@ -2293,7 +2318,7 @@ export function createApiRouter(db: Knex): Router {
         endDate: req.query.end_date as string,
         search: req.query.search as string,
       });
-      res.json(invoices);
+      res.json(applyOptionalPagination(invoices, req, res));
     } catch (err: any) {
       sendInternalError(res, err);
     }
@@ -2860,6 +2885,28 @@ export function createApiRouter(db: Knex): Router {
       await purchaseService.deletePurchaseOrder(companyId, orderId);
       broadcastDataChange('purchases', 'delete_order', { id: orderId });
       res.json({ success: true });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message });
+    }
+  });
+
+  router.post('/companies/:companyId/purchases/orders/:orderId/convert-to-bill', async (req: Request, res: Response) => {
+    try {
+      const { companyId, orderId } = getParams(req);
+      const meta = getRequestDeviceMeta(req);
+      const bill = await purchaseService.convertPurchaseOrderToBill(companyId, orderId, {
+        warehouse_id: req.body?.warehouse_id,
+        bill_number: req.body?.bill_number,
+        bill_date: req.body?.bill_date,
+        finalize: Boolean(req.body?.finalize),
+        created_by_device_id: meta.deviceId || undefined,
+        created_by_device_name: meta.deviceName || undefined,
+      });
+      broadcastDataChange('purchases', 'convert_order', bill);
+      if (bill.is_finalized) {
+        broadcastDataChange('inventory', 'purchase', bill);
+      }
+      res.status(201).json(bill);
     } catch (err: any) {
       res.status(400).json({ error: err.message });
     }

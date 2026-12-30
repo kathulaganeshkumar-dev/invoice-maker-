@@ -3702,11 +3702,15 @@ export class PdfEngine {
         this.drawFittedCellText({ page, text: formatAmt(it.line_total), colLeftX: colDividers[8], colRightX: colDividers[9], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
       } else {
         // Normal GST: CGST & SGST
-        const halfRate = Math.round(Number(it.cgst_rate || (Number(it.gst_rate || 18) / 2)));
-        const cgstRateVal = String(halfRate);
+        const halfRate = new Decimal(
+          it.cgst_rate ?? new Decimal(it.gst_rate ?? 18).div(2)
+        ).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+        const cgstRateVal = halfRate.toString();
         this.drawFittedCellText({ page, text: cgstRateVal, colLeftX: colDividers[6], colRightX: colDividers[7], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'center', padX: 2 });
 
-        const halfTax = formatAmt(it.cgst_amount || (Number(it.total_tax || 0) / 2));
+        const halfTax = formatAmt(
+          it.cgst_amount ?? new Decimal(it.total_tax ?? 0).div(2).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString()
+        );
         this.drawFittedCellText({ page, text: halfTax, colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'right', padX: 4 });
 
         this.drawFittedCellText({ page, text: cgstRateVal, colLeftX: colDividers[8], colRightX: colDividers[9], y: toPdfY(cellBaseY), font: fontRegular, baseSize: vsPreset.cellFontSize, align: 'center', padX: 2 });
@@ -3765,25 +3769,30 @@ export class PdfEngine {
     this.drawFittedCellText({ page, text: totTaxableStr, colLeftX: colDividers[5], colRightX: colDividers[6], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
 
     if (isInterState) {
-      const totIgstStr = formatAmt(invoice.total_igst || invoice.total_tax || 0);
+      const totIgstDec = new Decimal(invoice.total_igst ?? invoice.total_tax ?? 0);
+      const totTaxableDec = new Decimal(invoice.total_taxable_value ?? invoice.subtotal ?? 0);
+      const totIgstStr = formatAmt(totIgstDec.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString());
       this.drawFittedCellText({ page, text: totIgstStr, colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
 
       const totBeforeRound = formatAmt(
-        Number(invoice.total_taxable_value || invoice.subtotal || 0) +
-        Number(invoice.total_igst || invoice.total_tax || 0)
+        totTaxableDec.plus(totIgstDec).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString()
       );
       this.drawFittedCellText({ page, text: totBeforeRound, colLeftX: colDividers[8], colRightX: colDividers[9], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
     } else {
-      const totCgstNum = Number(invoice.total_cgst || (Number(invoice.total_tax || 0) / 2));
-      this.drawFittedCellText({ page, text: formatAmt(totCgstNum), colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
+      const totTaxableDec = new Decimal(invoice.total_taxable_value ?? invoice.subtotal ?? 0);
+      const totTaxFallbackHalf = new Decimal(invoice.total_tax ?? 0).div(2);
+      const totCgstDec = invoice.total_cgst !== undefined && invoice.total_cgst !== null && invoice.total_cgst !== ''
+        ? new Decimal(invoice.total_cgst)
+        : totTaxFallbackHalf;
+      this.drawFittedCellText({ page, text: formatAmt(totCgstDec.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString()), colLeftX: colDividers[7], colRightX: colDividers[8], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
 
-      const totSgstNum = Number(invoice.total_sgst || (Number(invoice.total_tax || 0) / 2));
-      this.drawFittedCellText({ page, text: formatAmt(totSgstNum), colLeftX: colDividers[9], colRightX: colDividers[10], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
+      const totSgstDec = invoice.total_sgst !== undefined && invoice.total_sgst !== null && invoice.total_sgst !== ''
+        ? new Decimal(invoice.total_sgst)
+        : totTaxFallbackHalf;
+      this.drawFittedCellText({ page, text: formatAmt(totSgstDec.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString()), colLeftX: colDividers[9], colRightX: colDividers[10], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
 
       const totBeforeRound = formatAmt(
-        Number(invoice.total_taxable_value || invoice.subtotal || 0) +
-        Number(invoice.total_cgst || (Number(invoice.total_tax || 0) / 2)) +
-        Number(invoice.total_sgst || (Number(invoice.total_tax || 0) / 2))
+        totTaxableDec.plus(totCgstDec).plus(totSgstDec).toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toString()
       );
       this.drawFittedCellText({ page, text: totBeforeRound, colLeftX: colDividers[10], colRightX: colDividers[11], y: toPdfY(subtotalTopY + 10.5), font: fontBold, baseSize: 8.5, align: 'right', padX: 4 });
     }

@@ -325,7 +325,7 @@ export const DashboardView: React.FC<Props> = ({ companyId, onNavigate }) => {
           </div>
 
           <div className="flex items-center justify-between text-xs text-black pt-3">
-            <span>
+            <span className="text-slate-700 dark:text-slate-300">
               {fromDate || toDate
                 ? `Showing: ${fromDate || 'Start'} to ${toDate || 'Latest'}`
                 : 'Showing: All Time Records'}{' '}

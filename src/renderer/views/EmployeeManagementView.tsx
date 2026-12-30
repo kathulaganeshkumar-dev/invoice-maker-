@@ -88,8 +88,16 @@ function buildPresetForRole(role: string): EmployeePermissions {
     return p;
   }
   if (r === 'BILLING') {
-    for (const k of ['dashboard', 'invoices', 'quotations', 'customers', 'products'] as AppModuleKey[]) {
-      p[k] = { view: true, create: true, edit: true, delete: false, approve: false, export: true, admin: false };
+    for (const k of ['invoices', 'quotations', 'customers', 'products'] as AppModuleKey[]) {
+      p[k] = {
+        view: true,
+        create: true,
+        edit: true,
+        delete: false,
+        approve: k === 'invoices' || k === 'quotations',
+        export: true,
+        admin: false,
+      };
     }
     return p;
   }

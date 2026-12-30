@@ -126,44 +126,26 @@ if (!gotSingleLock) {
     console.log('[Electron] Loaded LAN config:', activeLanConfig.role, activeLanConfig.hostIp || 'local', activeLanConfig.port);
 
     let connectToRemoteHost = false;
+    let remoteHostOffline = false;
     if (activeLanConfig.role === 'LAN_CLIENT' && activeLanConfig.hostIp) {
-      let resolvedRemote = false;
-      let initialAttempts = 0;
-      while (!resolvedRemote) {
-        initialAttempts++;
-        console.log(`[Electron] Auto-connecting to Main Office Server at ${activeLanConfig.hostIp}:${activeLanConfig.port} (Attempt ${initialAttempts})...`);
-        const probe = await testLanHostConnection(activeLanConfig.hostIp, activeLanConfig.port, 4000);
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        console.log(`[Electron] Auto-connecting to Main Office Server at ${activeLanConfig.hostIp}:${activeLanConfig.port} (Attempt ${attempt})...`);
+        const probe = await testLanHostConnection(activeLanConfig.hostIp, activeLanConfig.port, 2500);
         if (probe.success) {
           connectToRemoteHost = true;
           activeAppOrigin = `http://${activeLanConfig.hostIp}:${activeLanConfig.port}`;
           console.log(`[Electron] Successfully connected to Main Office Server at ${activeAppOrigin}`);
-          resolvedRemote = true;
           break;
         }
-
-        // Automatically retry 3 times without disturbing the user (allows Tailscale or WiFi to settle on boot)
-        if (initialAttempts < 3) {
-          console.log('[Electron] Server not reachable yet, waiting 1500ms before next automatic retry...');
-          await new Promise((res) => setTimeout(res, 1500));
-          continue;
+        if (attempt < 2) {
+          await new Promise((res) => setTimeout(res, 800));
         }
-
-        const choice = await dialog.showMessageBox({
-          type: 'warning',
-          title: 'Main Office Server Unreachable',
-          message: `Could not connect to Main Office Server at ${activeLanConfig.hostIp}:${activeLanConfig.port}.`,
-          detail:
-            `Server IP "${activeLanConfig.hostIp}" is saved. Business operations stay unavailable until the Main Office PC is reachable. Check that it is powered on and connected to Tailscale or office LAN, then retry.`,
-          buttons: ['Retry Connection', 'Exit'],
-          defaultId: 0,
-          cancelId: 1,
-        });
-        if (choice.response === 0) {
-          continue;
-        } else {
-          app.quit();
-          return;
-        }
+      }
+      if (!connectToRemoteHost) {
+        remoteHostOffline = true;
+        console.warn(
+          `[Electron] Main Office Server at ${activeLanConfig.hostIp}:${activeLanConfig.port} is unreachable. Opening Login Window so the user can change the IP/Tailscale/VPN.`
+        );
       }
     }
 
@@ -174,7 +156,7 @@ if (!gotSingleLock) {
         await startServer(activeLanConfig.port || 4200);
         const boundPort = process.env.ACTUAL_SERVER_PORT || String(activeLanConfig.port || 4200);
         activeAppOrigin = `http://127.0.0.1:${boundPort}`;
-        if (Number(boundPort) !== activeLanConfig.port) {
+        if (!remoteHostOffline && Number(boundPort) !== activeLanConfig.port) {
           // startServer may move to the next free port; persist it so the host
           // advertises the port that staff computers can actually reach.
           activeLanConfig = saveLanConfig(resolvedDataDir, { ...activeLanConfig, port: Number(boundPort) });
@@ -192,7 +174,7 @@ if (!gotSingleLock) {
       ensureHostTray();
     }
     console.log('[Electron] Invoking createMainWindow()...');
-    await createMainWindow();
+    await createMainWindow(remoteHostOffline);
     console.log('[Electron] Main window created successfully');
 
     app.on('activate', () => {
@@ -282,7 +264,7 @@ function ensureHostTray() {
   }
 }
 
-async function createMainWindow() {
+async function createMainWindow(remoteHostOffline = false) {
   const savedIcon = loadSavedSoftwareIcon();
   const startHiddenInTray = launchedHidden && activeLanConfig.role === 'LAN_HOST' && activeLanConfig.minimizeToTray;
   mainWindow = new BrowserWindow({
@@ -374,7 +356,10 @@ async function createMainWindow() {
     }
   });
 
-  const appUrl = activeAppOrigin || `http://127.0.0.1:${process.env.ACTUAL_SERVER_PORT || '4200'}`;
+  const baseAppUrl = activeAppOrigin || `http://127.0.0.1:${process.env.ACTUAL_SERVER_PORT || '4200'}`;
+  const appUrl = remoteHostOffline
+    ? `${baseAppUrl}/?hostOffline=1&savedHost=${encodeURIComponent(activeLanConfig.hostIp || '')}&savedPort=${encodeURIComponent(String(activeLanConfig.port || 4200))}`
+    : baseAppUrl;
   let loaded = false;
 
   // Clear session cache on launch to prevent stale script/styling execution across version updates

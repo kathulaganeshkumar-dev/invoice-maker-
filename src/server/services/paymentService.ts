@@ -79,6 +79,9 @@ export class PaymentService {
           const allocAmount = new Decimal(alloc.amount);
           if (allocAmount.lte(0)) continue;
 
+          if (!alloc.invoiceId || !String(alloc.invoiceId).trim()) {
+            throw new Error('Each payment allocation must include a valid invoiceId.');
+          }
           const inv = await trx('invoices').where({ id: alloc.invoiceId, company_id: companyId }).first();
           if (!inv) throw new Error(`Invoice ${alloc.invoiceId} not found`);
 
@@ -379,6 +382,9 @@ export class PaymentService {
           const allocAmount = new Decimal(alloc.amount);
           if (allocAmount.lte(0)) continue;
 
+          if (!alloc.invoiceId || !String(alloc.invoiceId).trim()) {
+            throw new Error('Each payment allocation must include a valid invoiceId.');
+          }
           const inv = await trx('invoices').where({ id: alloc.invoiceId, company_id: companyId }).first();
           if (!inv) throw new Error(`Invoice ${alloc.invoiceId} not found`);
 

@@ -82,7 +82,7 @@ export const Sidebar: React.FC<Props> = ({
       {/* Software Build Info */}
       <div className="px-4 pt-2.5 text-[10px] text-black space-y-0.5">
         <div className="font-semibold text-black dark:text-slate-400">Enterprise Management v2.0.0</div>
-        <div>Offline Enterprise Edition</div>
+        <div className="text-slate-700 dark:text-slate-300">Offline Enterprise Edition</div>
       </div>
     </aside>
   );

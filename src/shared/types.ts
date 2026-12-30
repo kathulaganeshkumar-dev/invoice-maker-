@@ -542,7 +542,7 @@ export interface QuotationSequence {
   updated_at: string;
 }
 
-export type PurchaseOrderStatus = 'DRAFT' | 'CONFIRMED' | 'RECEIVED' | 'CANCELLED';
+export type PurchaseOrderStatus = 'DRAFT' | 'CONFIRMED' | 'RECEIVED' | 'CONVERTED' | 'CANCELLED';
 
 export interface PurchaseOrderItem {
   id: string;

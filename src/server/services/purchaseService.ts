@@ -509,4 +509,71 @@ export class PurchaseService {
       return true;
     });
   }
+
+  async convertPurchaseOrderToBill(
+    companyId: string,
+    poId: string,
+    options?: {
+      warehouse_id?: string;
+      bill_number?: string;
+      bill_date?: string;
+      finalize?: boolean;
+      created_by_device_id?: string;
+      created_by_device_name?: string;
+    }
+  ): Promise<PurchaseInvoice> {
+    const po = await this.db('purchase_orders').where({ id: poId, company_id: companyId }).first();
+    if (!po) {
+      throw new Error('Purchase order not found.');
+    }
+    if (String(po.status || '').toUpperCase() === 'CONVERTED') {
+      throw new Error(`Purchase order ${po.po_number} has already been converted to a purchase bill.`);
+    }
+
+    const poItems = await this.db('purchase_order_items').where({ purchase_order_id: poId });
+    if (!poItems || poItems.length === 0) {
+      throw new Error(`Purchase order ${po.po_number} has no line items to convert.`);
+    }
+
+    let warehouseId = options?.warehouse_id;
+    if (!warehouseId) {
+      const defWh =
+        (await this.db('warehouses').where({ company_id: companyId, is_default: true }).first()) ||
+        (await this.db('warehouses').where({ company_id: companyId }).first());
+      warehouseId = defWh?.id || undefined;
+    }
+
+    const bill = await this.createPurchaseInvoice(companyId, {
+      branch_id: po.branch_id,
+      supplier_id: po.supplier_id,
+      supplier_name: po.supplier_name,
+      supplier_gstin: po.supplier_gstin,
+      warehouse_id: warehouseId,
+      bill_number: options?.bill_number || `GRN-${po.po_number}`,
+      bill_date: options?.bill_date || new Date().toISOString().split('T')[0],
+      notes: [po.notes, `Converted from Purchase Order ${po.po_number}.`].filter(Boolean).join('\n'),
+      items: poItems.map((it: any) => ({
+        product_id: it.product_id || undefined,
+        item_name: it.item_name,
+        hsn_code: it.hsn_code || '',
+        unit: it.unit || 'NOS',
+        quantity: it.quantity,
+        rate: it.rate,
+        gst_rate: it.gst_rate,
+      })),
+      created_by_device_id: options?.created_by_device_id,
+      created_by_device_name: options?.created_by_device_name,
+    });
+
+    await this.db('purchase_orders').where({ id: poId, company_id: companyId }).update({
+      status: 'CONVERTED',
+      updated_at: new Date().toISOString(),
+    });
+
+    if (options?.finalize) {
+      return this.finalizePurchaseInvoice(companyId, bill.id);
+    }
+
+    return bill;
+  }
 }

@@ -198,6 +198,33 @@ export class BackupRestoreService {
     }, 0);
   }
 
+  private async hydrateCustomBackupDir(companyId?: string): Promise<string> {
+    if (this.cachedCustomBackupDir && fs.existsSync(this.cachedCustomBackupDir)) {
+      return this.cachedCustomBackupDir;
+    }
+    try {
+      let rawPath = '';
+      if (companyId) {
+        const compRow = await this.db('company_settings').where({ company_id: companyId }).first();
+        rawPath = String(compRow?.backup_save_path || '').trim();
+      }
+      if (!rawPath) {
+        const appRow = await this.db('app_settings').first();
+        rawPath = String(appRow?.backup_save_path || '').trim();
+      }
+      if (rawPath) {
+        const validated = validateSafeLocalSaveDir(rawPath);
+        if (fs.existsSync(validated)) {
+          this.cachedCustomBackupDir = validated;
+          return validated;
+        }
+      }
+    } catch {
+      // ignore invalid or unavailable custom dir
+    }
+    return '';
+  }
+
   resolveAuthorizedBackupPath(
     backupFilename: string,
     allowJson = false,
@@ -217,7 +244,8 @@ export class BackupRestoreService {
     }
 
     const candidateDirs = [
-      path.resolve(companyId ? this.getCompanyBackupDir(companyId) : this.getBackupDir()),
+      ...(companyId ? [path.resolve(this.getCompanyBackupDir(companyId))] : []),
+      path.resolve(this.getBackupDir()),
       path.resolve(this.getBackupDir(), 'rolling'),
     ];
     if (this.cachedCustomBackupDir) {
@@ -252,10 +280,18 @@ export class BackupRestoreService {
 
     const tableRows = new Map<string, any[]>();
     try {
-      const existingTablesRows = await srcDb.raw(
-        "SELECT name FROM sqlite_master WHERE type = 'table'"
-      );
-      const integrityRows = await srcDb.raw('PRAGMA quick_check');
+      let existingTablesRows: any[];
+      let integrityRows: any[];
+      try {
+        existingTablesRows = await srcDb.raw(
+          "SELECT name FROM sqlite_master WHERE type = 'table'"
+        );
+        integrityRows = await srcDb.raw('PRAGMA quick_check');
+      } catch {
+        throw new Error(
+          'Invalid or corrupted .sqlite3 backup file. Please choose a valid backup created by this software.'
+        );
+      }
       if (Array.isArray(integrityRows) && integrityRows.some((row: any) => Object.values(row)[0] !== 'ok')) {
         throw new Error('Backup file failed SQLite integrity validation. The live database was not changed.');
       }
@@ -448,7 +484,9 @@ export class BackupRestoreService {
         appSettings,
         branches,
         compSettings,
+        termsPoints,
         sequences,
+        quotationSequences,
         categories,
         units,
         products,
@@ -469,7 +507,9 @@ export class BackupRestoreService {
         this.db('app_settings').select('*'),
         this.db('branches').where({ company_id: companyId }),
         this.db('company_settings').where({ company_id: companyId }),
+        this.db('company_terms_points').where({ company_id: companyId }),
         this.db('numbering_sequences').where({ company_id: companyId }),
+        this.db('quotation_sequences').where({ company_id: companyId }),
         this.db('categories').where({ company_id: companyId }),
         this.db('units').where({ company_id: companyId }),
         this.db('products').where({ company_id: companyId }),
@@ -493,15 +533,17 @@ export class BackupRestoreService {
       const qIds = quotations.map((r: any) => r.id);
       const poIds = pos.map((r: any) => r.id);
       const purInvIds = purInvoices.map((r: any) => r.id);
+      const tplIds = templates.map((r: any) => r.id);
       const payIds = [...custPays.map((r: any) => r.id), ...supPays.map((r: any) => r.id)];
 
-      const [custAddrs, invItems, qItems, poItems, purInvItems, payAllocs] = await Promise.all([
+      const [custAddrs, invItems, qItems, poItems, purInvItems, payAllocs, tplOverrides] = await Promise.all([
         custIds.length ? this.db('customer_addresses').whereIn('customer_id', custIds) : [],
         invIds.length ? this.db('invoice_items').whereIn('invoice_id', invIds) : [],
         qIds.length ? this.db('quotation_items').whereIn('quotation_id', qIds) : [],
         poIds.length ? this.db('purchase_order_items').whereIn('purchase_order_id', poIds) : [],
         purInvIds.length ? this.db('purchase_invoice_items').whereIn('purchase_invoice_id', purInvIds) : [],
         payIds.length ? this.db('payment_allocations').whereIn('payment_id', payIds) : [],
+        tplIds.length ? this.db('letterhead_template_overrides').whereIn('template_id', tplIds) : [],
       ]);
 
       // Scrub sensitive PostgreSQL server credentials before writing into a per-company portable backup
@@ -517,7 +559,9 @@ export class BackupRestoreService {
         companies: [company],
         branches,
         company_settings: compSettings,
+        company_terms_points: termsPoints,
         numbering_sequences: sequences,
+        quotation_sequences: quotationSequences,
         categories,
         units,
         products,
@@ -539,6 +583,7 @@ export class BackupRestoreService {
         supplier_payments: supPays,
         payment_allocations: payAllocs,
         letterhead_templates: templates,
+        letterhead_template_overrides: tplOverrides,
         audit_logs: auditLogs,
       };
 
@@ -778,7 +823,9 @@ export class BackupRestoreService {
     }
 
     // Prepare target directories
-    const internalRollingDir = path.join(this.getBackupDir(), 'rolling');
+    const internalRollingDir = companyId
+      ? this.getCompanyBackupDir(companyId)
+      : path.join(this.getBackupDir(), 'rolling');
     if (!fs.existsSync(internalRollingDir)) {
       fs.mkdirSync(internalRollingDir, { recursive: true });
     }
@@ -803,16 +850,33 @@ export class BackupRestoreService {
     await assertDiskSpace(primaryDir, sourceBytes + 25 * 1024 * 1024);
 
     // Filename generation
-    let filename = `auto_backup_${todayDate}.sqlite3`;
+    let filename = companyId
+      ? `auto_company_${companyId.slice(0, 8)}_${todayDate}.sqlite3`
+      : `auto_backup_${todayDate}.sqlite3`;
     const primaryPath = path.join(primaryDir, filename);
     if (fs.existsSync(primaryPath)) {
       const timeStr = new Date().toISOString().slice(11, 19).replace(/[:.]/g, '');
-      filename = `auto_backup_${todayDate}_${timeStr}.sqlite3`;
+      filename = companyId
+        ? `auto_company_${companyId.slice(0, 8)}_${todayDate}_${timeStr}.sqlite3`
+        : `auto_backup_${todayDate}_${timeStr}.sqlite3`;
     }
 
-    const targetFilePath = path.join(primaryDir, filename);
+    let targetFilePath = path.join(primaryDir, filename);
     const internalFilePath = path.join(internalRollingDir, filename);
-    if (this.isSqliteClient() && fs.existsSync(sqlitePath)) {
+    if (companyId) {
+      // Create an isolated per-company snapshot and mirror to custom folder if configured
+      const created = await this.createCompanyBackup(
+        companyId,
+        `auto_company_${companyId.slice(0, 8)}_${todayDate}`
+      );
+      filename = created.filename;
+      targetFilePath = created.filePath;
+      if (customDir && path.resolve(customDir) !== path.resolve(path.dirname(created.filePath))) {
+        const customDest = path.join(customDir, filename);
+        fs.copyFileSync(created.filePath, customDest);
+        targetFilePath = customDest;
+      }
+    } else if (this.isSqliteClient() && fs.existsSync(sqlitePath)) {
       await this.writeSqliteSnapshot(targetFilePath);
       if (customDir && customDir !== internalRollingDir) {
         await this.writeSqliteSnapshot(internalFilePath);
@@ -877,6 +941,7 @@ export class BackupRestoreService {
   }
 
   async listBackups(companyId?: string): Promise<BackupMetadata[]> {
+    await this.hydrateCustomBackupDir(companyId);
     const targetDir = companyId ? this.getCompanyBackupDir(companyId) : this.getBackupDir();
     const rollingDir = path.join(this.getBackupDir(), 'rolling');
 
@@ -1546,6 +1611,7 @@ export class BackupRestoreService {
    * Restores from a saved snapshot (either into active company OR full DB replace)
    */
   async restoreFromBackup(backupFilename: string, options: RestoreOptions = {}): Promise<RestoreSummary> {
+    await this.hydrateCustomBackupDir(options.targetCompanyId);
     if (options.mode === 'INTO_COMPANY' && options.targetCompanyId) {
       const { backupPath } = this.resolveAuthorizedBackupPath(backupFilename, false, options.targetCompanyId);
       // 1. Take isolated safety snapshot of ONLY the target company before restoration

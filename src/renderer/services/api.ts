@@ -163,7 +163,7 @@ export async function initDeviceIdentity(): Promise<{ deviceId: string; deviceNa
     if (electronAPI?.getLanConfig) {
       const info = await electronAPI.getLanConfig();
       config = info?.config;
-    } else if (isLocalBrowser) {
+    } else if (isLocalBrowser && getAuthToken()) {
       try {
         const res = await request<{ config: any }>('/system/lan-config');
         config = res?.config;
@@ -352,7 +352,9 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Failed to check Tailscale status.');
+      const msg = err.error || 'Failed to check Tailscale status.';
+      if (res.status === 401 && token) notifyAuthInvalid(msg);
+      throw new Error(msg);
     }
     return res.json() as Promise<{
       installed: boolean;
@@ -374,7 +376,9 @@ export const api = {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || 'Failed to connect Tailscale.');
+      const msg = err.error || 'Failed to connect Tailscale.';
+      if (res.status === 401 && token) notifyAuthInvalid(msg);
+      throw new Error(msg);
     }
     return res.json() as Promise<{
       success: boolean;
@@ -392,7 +396,35 @@ export const api = {
       };
     }>;
   },
-  getDiagnosticsDownloadUrl: () => `${getBaseUrl()}/system/diagnostics`,
+  switchTailscaleAccount: async () => {
+    const token = getAuthToken();
+    const res = await fetch(`${getBaseUrl()}/system/tailscale/switch-account`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const msg = err.error || 'Failed to switch Tailscale account.';
+      if (res.status === 401 && token) notifyAuthInvalid(msg);
+      throw new Error(msg);
+    }
+    return res.json() as Promise<{
+      success: boolean;
+      authUrl: string | null;
+      message: string;
+      status: {
+        installed: boolean;
+        running: boolean;
+        loggedIn: boolean;
+        backendState: string;
+        selfIp: string | null;
+        selfName: string | null;
+        authUrl: string | null;
+        peers: Array<{ id: string; hostName: string; dnsName: string; ip: string; online: boolean; os?: string }>;
+      };
+    }>;
+  },
+  getDiagnosticsDownloadUrl: () => withAuthToken(`${getBaseUrl()}/system/diagnostics`),
   getSystemVersion: () =>
     request<{
       success: boolean;
@@ -404,11 +436,11 @@ export const api = {
       serverPort: number;
     }>('/system/version'),
   installOfflineUpdateWeb: (formData: FormData) =>
-    request<{ success: boolean; message: string; backupPath?: string }>('/system/install-offline-update', {
-      method: 'POST',
-      body: formData,
-    }),
-  getUpdateBundleDownloadUrl: () => `${getBaseUrl()}/system/update-bundle`,
+    requestFormData<{ success: boolean; message: string; backupPath?: string }>(
+      '/system/install-offline-update',
+      formData
+    ),
+  getUpdateBundleDownloadUrl: () => withAuthToken(`${getBaseUrl()}/system/update-bundle`),
   getNetworkInfo: () =>
     request<{ localIps: string[]; serverHost: string; serverPort: number }>('/network-info'),
   getLanConfig: () =>
@@ -691,9 +723,9 @@ export const api = {
     if (options?.top_margin_mm !== undefined) params.append('top_margin_mm', options.top_margin_mm.toString());
     if (options?.bottom_margin_mm !== undefined) params.append('bottom_margin_mm', options.bottom_margin_mm.toString());
     const qs = params.toString();
-    return `${getBaseUrl()}/companies/${companyId}/quotations/${id}/pdf${qs ? `?${qs}` : ''}`;
+    return withAuthToken(`${getBaseUrl()}/companies/${companyId}/quotations/${id}/pdf${qs ? `?${qs}` : ''}`);
   },
-  getQuotationCalibrationPdfUrl: () => `${getBaseUrl()}/quotations/calibration-pdf`,
+  getQuotationCalibrationPdfUrl: () => withAuthToken(`${getBaseUrl()}/quotations/calibration-pdf`),
 
   // Purchases
   getPurchaseOrders: (companyId: string) => request<PurchaseOrder[]>(`/companies/${companyId}/purchases/orders`),
@@ -701,6 +733,15 @@ export const api = {
     request<PurchaseOrder>(`/companies/${companyId}/purchases/orders`, { method: 'POST', body: JSON.stringify(data) }),
   deletePurchaseOrder: (companyId: string, id: string) =>
     request<{ success: boolean }>(`/companies/${companyId}/purchases/orders/${id}`, { method: 'DELETE' }),
+  convertPurchaseOrderToBill: (
+    companyId: string,
+    id: string,
+    data?: { warehouse_id?: string; bill_number?: string; bill_date?: string; finalize?: boolean }
+  ) =>
+    request<PurchaseInvoice>(`/companies/${companyId}/purchases/orders/${id}/convert-to-bill`, {
+      method: 'POST',
+      body: JSON.stringify(data || {}),
+    }),
   getPurchaseInvoices: (companyId: string) => request<PurchaseInvoice[]>(`/companies/${companyId}/purchases/invoices`),
   createPurchaseInvoice: (companyId: string, data: any) =>
     request<PurchaseInvoice>(`/companies/${companyId}/purchases/invoices`, { method: 'POST', body: JSON.stringify(data) }),
@@ -783,14 +824,14 @@ export const api = {
     if (startDate) params.set('start_date', startDate);
     if (endDate) params.set('end_date', endDate);
     const qs = params.toString();
-    return `${getBaseUrl()}/companies/${companyId}/reports/gstr1-excel${qs ? `?${qs}` : ''}`;
+    return withAuthToken(`${getBaseUrl()}/companies/${companyId}/reports/gstr1-excel${qs ? `?${qs}` : ''}`);
   },
   getGstr1JsonUrl: (companyId: string, startDate?: string, endDate?: string) => {
     const params = new URLSearchParams();
     if (startDate) params.set('start_date', startDate);
     if (endDate) params.set('end_date', endDate);
     const qs = params.toString();
-    return `${getBaseUrl()}/companies/${companyId}/reports/gstr1-json${qs ? `?${qs}` : ''}`;
+    return withAuthToken(`${getBaseUrl()}/companies/${companyId}/reports/gstr1-json${qs ? `?${qs}` : ''}`);
   },
 
   // Letterheads
@@ -820,16 +861,16 @@ export const api = {
     withAuthToken(`${getBaseUrl()}/companies/${companyId}/letterheads/${templateId}/file`),
 
   // Export & Import URLs
-  getCustomersExportUrl: (companyId: string) => `${getBaseUrl()}/companies/${companyId}/export/customers`,
-  getProductsExportUrl: (companyId: string) => `${getBaseUrl()}/companies/${companyId}/export/products`,
-  getSuppliersExportUrl: (companyId: string) => `${getBaseUrl()}/companies/${companyId}/export/suppliers`,
-  getPurchasesExportUrl: (companyId: string) => `${getBaseUrl()}/companies/${companyId}/export/purchases`,
-  getInventoryExportUrl: (companyId: string) => `${getBaseUrl()}/companies/${companyId}/export/inventory`,
-  getPaymentsReceivableExportUrl: (companyId: string) => `${getBaseUrl()}/companies/${companyId}/export/payments-receivable`,
-  getPaymentsToSuppliersExportUrl: (companyId: string) => `${getBaseUrl()}/companies/${companyId}/export/payments-suppliers`,
-  getActivityCsvExportUrl: (companyId: string) => `${getBaseUrl()}/companies/${companyId}/activity/export-csv`,
-  getCustomerImportTemplateUrl: () => `${getBaseUrl()}/export/template/customers`,
-  getImportTemplateUrl: (category: string) => `${getBaseUrl()}/export/template/${category}`,
+  getCustomersExportUrl: (companyId: string) => withAuthToken(`${getBaseUrl()}/companies/${companyId}/export/customers`),
+  getProductsExportUrl: (companyId: string) => withAuthToken(`${getBaseUrl()}/companies/${companyId}/export/products`),
+  getSuppliersExportUrl: (companyId: string) => withAuthToken(`${getBaseUrl()}/companies/${companyId}/export/suppliers`),
+  getPurchasesExportUrl: (companyId: string) => withAuthToken(`${getBaseUrl()}/companies/${companyId}/export/purchases`),
+  getInventoryExportUrl: (companyId: string) => withAuthToken(`${getBaseUrl()}/companies/${companyId}/export/inventory`),
+  getPaymentsReceivableExportUrl: (companyId: string) => withAuthToken(`${getBaseUrl()}/companies/${companyId}/export/payments-receivable`),
+  getPaymentsToSuppliersExportUrl: (companyId: string) => withAuthToken(`${getBaseUrl()}/companies/${companyId}/export/payments-suppliers`),
+  getActivityCsvExportUrl: (companyId: string) => withAuthToken(`${getBaseUrl()}/companies/${companyId}/activity/export-csv`),
+  getCustomerImportTemplateUrl: () => withAuthToken(`${getBaseUrl()}/export/template/customers`),
+  getImportTemplateUrl: (category: string) => withAuthToken(`${getBaseUrl()}/export/template/${category}`),
   importExcelData: (companyId: string, category: string, formData: FormData) =>
     requestFormData<{
       category: string;

@@ -233,7 +233,12 @@ describe('Phase 3 & 4: Setup Wizard, Employee Auth, Sessions & Granular RBAC', (
     );
     expect(badPwd.status).toBe(400);
 
-    // Valid password change revokes old session
+    // Create a second session for viewer1 so we can verify current session stays signed in while other sessions are revoked
+    const vOtherLogin = await reqJson('POST', '/auth/login', { username: 'viewer1', password: 'UserPass123!', device_id: 'viewer-other' });
+    expect(vOtherLogin.status).toBe(200);
+    const otherViewerToken = vOtherLogin.body.token;
+
+    // Valid password change keeps current session active and revokes other sessions
     const goodPwd = await reqJson(
       'POST',
       '/auth/change-password',
@@ -241,7 +246,8 @@ describe('Phase 3 & 4: Setup Wizard, Employee Auth, Sessions & Granular RBAC', (
       viewerToken
     );
     expect(goodPwd.status).toBe(200);
-    expect((await reqJson('GET', '/auth/me', undefined, viewerToken)).status).toBe(401);
+    expect((await reqJson('GET', '/auth/me', undefined, viewerToken)).status).toBe(200);
+    expect((await reqJson('GET', '/auth/me', undefined, otherViewerToken)).status).toBe(401);
 
     // Re-login with new password
     const vLogin2 = await reqJson('POST', '/auth/login', { username: 'viewer1', password: 'NewPassword123!' });

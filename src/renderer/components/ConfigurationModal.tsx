@@ -158,6 +158,23 @@ export const ConfigurationModal: React.FC<Props> = ({
     }
   };
 
+  const handleSwitchTailscaleAccount = async () => {
+    setTsConnecting(true);
+    setTsMsg(null);
+    try {
+      const res = await api.switchTailscaleAccount();
+      setTsStatus(res.status);
+      setTsMsg(res.message);
+      if (res.authUrl) {
+        window.open(res.authUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err: any) {
+      setTsMsg(err?.message || 'Could not switch Tailscale account.');
+    } finally {
+      setTsConnecting(false);
+    }
+  };
+
   useEffect(() => {
     if (isOpen && activeCategory === 'Deployment_Mode') {
       loadTailscaleStatus();
@@ -2815,15 +2832,28 @@ export const ConfigurationModal: React.FC<Props> = ({
                         >
                           Download Tailscale
                         </a>
-                      ) : tsStatus && !tsStatus.running ? (
-                        <button
-                          type="button"
-                          onClick={handleConnectTailscale}
-                          disabled={tsConnecting}
-                          className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold disabled:opacity-50"
-                        >
-                          {tsConnecting ? 'Connecting...' : 'Connect / Sign In'}
-                        </button>
+                      ) : tsStatus ? (
+                        <>
+                          {!tsStatus.running && (
+                            <button
+                              type="button"
+                              onClick={handleConnectTailscale}
+                              disabled={tsConnecting}
+                              className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold disabled:opacity-50"
+                            >
+                              {tsConnecting ? 'Connecting...' : 'Connect / Sign In'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={handleSwitchTailscaleAccount}
+                            disabled={tsConnecting}
+                            className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 font-semibold disabled:opacity-50"
+                            title="Sign out of the current Tailscale ID and authenticate a different account"
+                          >
+                            Switch Tailscale ID
+                          </button>
+                        </>
                       ) : null}
                     </div>
                   </div>

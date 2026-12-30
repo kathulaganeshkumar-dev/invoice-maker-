@@ -70,6 +70,9 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
   let tempDir: string;
   let testCompanyId: string;
   let defaultBranchId: string;
+  let hostToken: string;
+  let priyaToken: string;
+  let anikaToken: string;
 
   beforeAll(async () => {
     // 1. Isolate test database in temporary directory
@@ -79,6 +82,18 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
 
     // 2. Start embedded server in LAN Host mode on TEST_PORT
     await startServer(TEST_PORT);
+
+    // 3. Bootstrap Central Host account for authenticated LAN tests
+    const bootRes = await makeHttpRequest('POST', '/api/auth/bootstrap-admin', {
+      full_name: 'Main Office Host Admin',
+      employee_code: 'EMP-HOST',
+      username: 'lan_host_admin',
+      password: 'HostPassword123!',
+      device_id: 'pc-host-main',
+      device_name: 'Main Office Host PC',
+    });
+    expect(bootRes.status).toBe(201);
+    hostToken = bootRes.body.token;
   });
 
   afterAll(async () => {
@@ -133,6 +148,7 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
         email: 'accounts@apexglobal.example',
       },
       {
+        Authorization: `Bearer ${hostToken}`,
         'x-eim-device-id': 'pc-host-main',
         'x-eim-device-name': 'Main Office Host PC',
         'x-eim-admin-pin': '1234',
@@ -142,69 +158,85 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
     testCompanyId = companyRes.body.id;
 
     // Retrieve default branch
-    const branchRes = await makeHttpRequest('GET', `/api/companies/${testCompanyId}/branches`);
+    const branchRes = await makeHttpRequest(
+      'GET',
+      `/api/companies/${testCompanyId}/branches`,
+      null,
+      { Authorization: `Bearer ${hostToken}` }
+    );
     expect(branchRes.status).toBe(200);
     expect(branchRes.body.length).toBeGreaterThan(0);
     defaultBranchId = branchRes.body[0].id;
 
-    // Create staff member "Priya Billing" with restricted menus (Invoices & Customers only, NO Reports or Settings)
-    const staffRes = await makeHttpRequest(
+    // Create authenticated staff member accounts matching LAN workstations
+    const priyaEmp = await makeHttpRequest(
       'POST',
-      '/api/workstations/staff',
+      '/api/employees',
       {
-        staff_name: 'Priya Billing',
-        allowed_menus: ['invoices', 'quotations', 'customers', 'products'],
-        can_open_settings: false,
+        full_name: 'Priya Billing',
+        employee_code: 'EMP-PRIYA',
+        username: 'priya_billing',
+        password: 'PriyaPassword123!',
+        role: 'EMPLOYEE',
+        status: 'ACTIVE',
+        permissions: {
+          invoices: { view: true, create: true, edit: true, delete: false, approve: false, export: true, admin: false },
+          quotations: { view: true, create: true, edit: true, delete: false, approve: false, export: true, admin: false },
+          customers: { view: true, create: true, edit: true, delete: false, approve: false, export: false, admin: false },
+          products: { view: true, create: true, edit: false, delete: false, approve: false, export: false, admin: false },
+        },
       },
-      {
-        'x-eim-device-id': 'pc-host-main',
-        'x-eim-device-name': 'Main Office Host PC',
-        'x-eim-admin-pin': '1234',
-      }
+      { Authorization: `Bearer ${hostToken}` }
     );
-    expect(staffRes.status).toBe(201);
-    expect(staffRes.body.success).toBe(true);
-    expect(staffRes.body.workstation.staff_name).toBe('Priya Billing');
+    expect(priyaEmp.status).toBe(201);
 
-    // Exercise the multi-role/batch employee creation path used by the LAN settings screen.
-    const batchRes = await makeHttpRequest(
+    const anikaEmp = await makeHttpRequest(
       'POST',
-      '/api/workstations/staff/batch',
+      '/api/employees',
       {
-        staff_list: [
-          { staff_name: 'Anika Accounts', allowed_menus: ['invoices', 'payments'], can_open_settings: false },
-          { staff_name: 'Ravi Inventory', allowed_menus: ['products', 'inventory'], can_open_settings: false },
-        ],
+        full_name: 'Anika Accounts',
+        employee_code: 'EMP-ANIKA',
+        username: 'anika_accounts',
+        password: 'AnikaPassword123!',
+        role: 'EMPLOYEE',
+        status: 'ACTIVE',
+        permissions: {
+          invoices: { view: true, create: true, edit: true, delete: false, approve: false, export: true, admin: false },
+          customers: { view: true, create: true, edit: true, delete: false, approve: false, export: false, admin: false },
+        },
       },
-      {
-        'x-eim-device-id': 'pc-host-main',
-        'x-eim-device-name': 'Main Office Host PC',
-        'x-eim-admin-pin': '1234',
-      }
+      { Authorization: `Bearer ${hostToken}` }
     );
-    expect(batchRes.status).toBe(201);
-    expect(batchRes.body.count).toBe(2);
-    expect(batchRes.body.workstations.map((row: any) => row.staff_name)).toEqual(['Anika Accounts', 'Ravi Inventory']);
+    expect(anikaEmp.status).toBe(201);
+
+    const priyaLogin = await makeHttpRequest('POST', '/api/auth/login', {
+      username: 'priya_billing',
+      password: 'PriyaPassword123!',
+      device_id: 'pc-staff-laptop-02',
+      device_name: 'Billing Desk Laptop',
+    });
+    expect(priyaLogin.status).toBe(200);
+    priyaToken = priyaLogin.body.token;
+
+    const anikaLogin = await makeHttpRequest('POST', '/api/auth/login', {
+      username: 'anika_accounts',
+      password: 'AnikaPassword123!',
+      device_id: 'pc-staff-laptop-03',
+      device_name: 'Accounts Desk PC',
+    });
+    expect(anikaLogin.status).toBe(200);
+    anikaToken = anikaLogin.body.token;
   });
 
   it('4. Client Computer 2 connects as "Priya Billing" and accesses the system', async () => {
-    // Client 2 sends initial registration / touch
-    const clientRes = await makeHttpRequest(
-      'GET',
-      '/api/workstations/me',
-      null,
-      {
-        'x-eim-device-id': 'pc-staff-laptop-02',
-        'x-eim-device-name': 'Billing Desk Laptop',
-        'x-eim-staff-name': 'Priya Billing',
-      }
-    );
+    const clientRes = await makeHttpRequest('GET', '/api/auth/me', null, {
+      Authorization: `Bearer ${priyaToken}`,
+    });
     expect(clientRes.status).toBe(200);
-    expect(clientRes.body.workstation).toBeDefined();
-    // Priya Billing should inherit the assigned permissions
-    expect(clientRes.body.workstation.allowed_menus).toContain('invoices');
-    expect(clientRes.body.workstation.allowed_menus).toContain('customers');
-    expect(clientRes.body.workstation.allowed_menus).not.toContain('reports');
+    expect(clientRes.body.session.fullName).toBe('Priya Billing');
+    expect(clientRes.body.session.permissions.invoices.create).toBe(true);
+    expect(clientRes.body.session.permissions.customers.create).toBe(true);
+    expect(clientRes.body.session.permissions.reports.view).toBe(false);
   });
 
   it('5. Client Computer 2 creates a Customer over the LAN network', async () => {
@@ -224,11 +256,7 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
         pin_code: '201301',
         gstin: '09AAACZ1234M1Z2',
       },
-      {
-        'x-eim-device-id': 'pc-staff-laptop-02',
-        'x-eim-device-name': 'Billing Desk Laptop',
-        'x-eim-staff-name': 'Priya Billing',
-      }
+      { Authorization: `Bearer ${priyaToken}` }
     );
     expect(custRes.status).toBe(201);
     expect(custRes.body.id).toBeDefined();
@@ -239,10 +267,7 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
       'GET',
       `/api/companies/${testCompanyId}/customers?search=Zenith`,
       null,
-      {
-        'x-eim-device-id': 'pc-host-main',
-        'x-eim-device-name': 'Main Office Host PC',
-      }
+      { Authorization: `Bearer ${hostToken}` }
     );
     expect(verifyCust.status).toBe(200);
     expect(Array.isArray(verifyCust.body)).toBe(true);
@@ -264,17 +289,18 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
         purchase_price: '14000.00',
         current_stock: '50.00',
       },
-      {
-        'x-eim-device-id': 'pc-staff-laptop-02',
-        'x-eim-device-name': 'Billing Desk Laptop',
-        'x-eim-staff-name': 'Priya Billing',
-      }
+      { Authorization: `Bearer ${priyaToken}` }
     );
     expect(prodRes.status).toBe(201);
     const productId = prodRes.body.id;
 
     // 2. Fetch Customers to get the Customer ID
-    const custListRes = await makeHttpRequest('GET', `/api/companies/${testCompanyId}/customers`);
+    const custListRes = await makeHttpRequest(
+      'GET',
+      `/api/companies/${testCompanyId}/customers`,
+      null,
+      { Authorization: `Bearer ${priyaToken}` }
+    );
     expect(custListRes.status).toBe(200);
     const customer = custListRes.body[0];
 
@@ -306,11 +332,7 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
       'POST',
       `/api/companies/${testCompanyId}/invoices`,
       invoicePayload,
-      {
-        'x-eim-device-id': 'pc-staff-laptop-02',
-        'x-eim-device-name': 'Billing Desk Laptop',
-        'x-eim-staff-name': 'Priya Billing',
-      }
+      { Authorization: `Bearer ${priyaToken}` }
     );
     expect(invRes.status).toBe(201);
     expect(invRes.body.id).toBeDefined();
@@ -325,10 +347,7 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
       'GET',
       `/api/companies/${testCompanyId}/invoices/${invRes.body.id}`,
       null,
-      {
-        'x-eim-device-id': 'pc-host-main',
-        'x-eim-device-name': 'Main Office Host PC',
-      }
+      { Authorization: `Bearer ${hostToken}` }
     );
     expect(hostQuery.status).toBe(200);
     expect(hostQuery.body.invoice_number).toBe(invRes.body.invoice_number);
@@ -342,11 +361,7 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
       'GET',
       `/api/companies/${testCompanyId}/reports/staff-activity`,
       null,
-      {
-        'x-eim-device-id': 'pc-host-main',
-        'x-eim-device-name': 'Main Office Host PC',
-        'x-eim-admin-pin': '1234',
-      }
+      { Authorization: `Bearer ${hostToken}` }
     );
     expect(activityRes.status).toBe(200);
     const activityList = activityRes.body;
@@ -361,35 +376,22 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
   });
 
   it('8. Two registered client PCs can write concurrently and the host reads both saved records', async () => {
-    const secondClientHeaders = {
-      'x-eim-device-id': 'pc-staff-laptop-03',
-      'x-eim-device-name': 'Anika Accounts',
-      'x-eim-staff-name': 'Anika Accounts',
-    };
-    const secondClient = await makeHttpRequest('GET', '/api/workstations/me', null, secondClientHeaders);
-    expect(secondClient.status).toBe(200);
-    expect(secondClient.body.workstation.allowed_menus).toEqual(['invoices', 'payments']);
-    expect(secondClient.body.workstation.can_open_settings).toBe(false);
-
-    const clientOneHeaders = {
-      'x-eim-device-id': 'pc-staff-laptop-02',
-      'x-eim-device-name': 'Billing Desk Laptop',
-      'x-eim-staff-name': 'Priya Billing',
-    };
     const writes = await Promise.all([
       makeHttpRequest('POST', `/api/companies/${testCompanyId}/customers`, {
         name: 'Concurrent Client One Ltd', state: 'Telangana', state_code: '36',
-      }, clientOneHeaders),
+      }, { Authorization: `Bearer ${priyaToken}` }),
       makeHttpRequest('POST', `/api/companies/${testCompanyId}/customers`, {
         name: 'Concurrent Client Two Ltd', state: 'Kerala', state_code: '32',
-      }, secondClientHeaders),
+      }, { Authorization: `Bearer ${anikaToken}` }),
     ]);
 
     expect(writes.map((result) => result.status)).toEqual([201, 201]);
-    const hostRead = await makeHttpRequest('GET', `/api/companies/${testCompanyId}/customers`, null, {
-      'x-eim-device-id': 'pc-host-main',
-      'x-eim-device-name': 'Main Office Host PC',
-    });
+    const hostRead = await makeHttpRequest(
+      'GET',
+      `/api/companies/${testCompanyId}/customers`,
+      null,
+      { Authorization: `Bearer ${hostToken}` }
+    );
     const names = hostRead.body.map((row: any) => row.name);
     expect(names).toContain('Concurrent Client One Ltd');
     expect(names).toContain('Concurrent Client Two Ltd');
@@ -397,7 +399,7 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
 
   it('9. LAN clients receive real-time change notifications after host writes', async () => {
     const responsePromise = new Promise<{ req: http.ClientRequest; event: Promise<string> }>((resolve, reject) => {
-      const req = http.get(`${HOST_BASE}/api/realtime-sync`, (res) => {
+      const req = http.get(`${HOST_BASE}/api/realtime-sync?token=${encodeURIComponent(priyaToken)}`, (res) => {
         let buffer = '';
         let connected = false;
         let eventResolve: (value: string) => void = () => {};
@@ -429,10 +431,7 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
     const stream = await responsePromise;
     const created = await makeHttpRequest('POST', `/api/companies/${testCompanyId}/customers`, {
       name: 'Realtime Transfer Check Ltd', state: 'Telangana', state_code: '36',
-    }, {
-      'x-eim-device-id': 'pc-host-main',
-      'x-eim-device-name': 'Main Office Host PC',
-    });
+    }, { Authorization: `Bearer ${hostToken}` });
     expect(created.status).toBe(201);
     const notification = await Promise.race([
       stream.event,
@@ -442,18 +441,12 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
     stream.req.destroy();
   });
 
-  it('10. An unassigned client is registered with limited access and no settings permission', async () => {
+  it('10. An unauthenticated client is blocked from protected workstation endpoints', async () => {
     const response = await makeHttpRequest('GET', '/api/workstations/me', null, {
       'x-eim-device-id': 'pc-unassigned-demo',
       'x-eim-device-name': 'Temporary Demo PC',
       'x-eim-staff-name': 'Temporary Demo Staff',
     });
-    expect(response.status).toBe(200);
-    expect(response.body.workstation.is_admin).toBe(false);
-    expect(response.body.workstation.can_open_settings).toBe(false);
-    expect(response.body.workstation.allowed_menus).toContain('invoices');
-    expect(response.body.workstation.allowed_menus).not.toContain('dashboard');
-    expect(response.body.workstation.allowed_menus).not.toContain('reports');
-    expect(response.body.workstation.allowed_menus).not.toContain('backup_restore');
+    expect(response.status).toBe(401);
   });
 });

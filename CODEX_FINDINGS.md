@@ -1,0 +1,9 @@
+# Codex Findings — 2026-12-07
+
+1. **P1 — Company/branch administration authorization gap (fixed).** `POST /companies`, company update/default, and branch create/update were not consistently covered by route-level admin authorization. Added `requireAdmin` guards and regression tests using a non-admin employee token. Evidence: `tests/auth-rbac-sync.test.ts` passes.
+2. **P1 — Disconnected LAN client could accept local unsynchronized writes (fixed).** Electron offered an offline-local backend after the office server probe failed. Removed the option; the client now retries or exits. Evidence: `electron/main.ts`, successful Electron build. Physical LAN behavior remains untested.
+3. **P2 — Current-password change flow unusable (fixed).** The UI passed one argument while the API requires current and new passwords. Added current-password entry and corrected the call. Evidence: typecheck and `tests/settings-backup-wipe.test.ts` pass.
+4. **P2 — Tests could touch local business database (fixed).** Isolated the offline-readiness and security database tests using temporary `APP_DATA_DIR` paths.
+5. **P1 — Phantom warehouse stock on reconciliation (fixed in current worktree).** Re-seeding a zero-quantity warehouse balance from `products.current_stock` can duplicate stock held elsewhere. Current `InventoryService` preserves existing zero rows; the finance regression passed three isolated repeats and in the stable-worktree full suite. Review the local source diff before integration.
+6. **Fail — Stale LAN tests.** Current LAN transfer integration requests lack bearer tokens; UI tests assert labels no longer in source.
+7. **Not tested — Dependencies, installer and physical network.** Existing dependency findings are stale pending a fresh advisory audit; no external registry was queried. The 1–50 virtual-user HTTP benchmark passed its limited workload; it is not a physical-workstation test.

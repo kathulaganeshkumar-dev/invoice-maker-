@@ -346,7 +346,13 @@ export class ImportExportService {
     }
 
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer as any);
+    try {
+      await workbook.xlsx.load(buffer as any);
+    } catch {
+      throw new Error(
+        'Invalid Excel (.xlsx) file. Please upload a valid .xlsx spreadsheet or download a blank template first.'
+      );
+    }
     const sheets: ParsedSheet[] = [];
 
     workbook.eachSheet((ws) => {

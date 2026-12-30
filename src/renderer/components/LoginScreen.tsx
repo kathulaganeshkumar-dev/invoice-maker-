@@ -139,6 +139,41 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
     }
   };
 
+  const handleSwitchTailscaleAccount = async () => {
+    setTsConnecting(true);
+    setTsMessage(null);
+    try {
+      const res = await api.switchTailscaleAccount();
+      setTsStatus(res.status);
+      setTsMessage(res.message);
+      if (res.authUrl) {
+        window.open(res.authUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err: any) {
+      setTsMessage(err?.message || 'Could not switch Tailscale account.');
+    } finally {
+      setTsConnecting(false);
+    }
+  };
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('hostOffline') === '1') {
+        const savedHost = params.get('savedHost');
+        const savedPort = params.get('savedPort');
+        if (savedHost) setHostIp(savedHost);
+        if (savedPort) setHostPort(savedPort);
+        setShowHostConfig(true);
+        setError(
+          `Could not reach Central Host${savedHost ? ` at ${savedHost}:${savedPort || '4200'}` : ''}. Update the IP / Tailscale / VPN below or switch to This PC as Central Host.`
+        );
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
   useEffect(() => {
     if (showHostConfig) {
       loadTailscaleStatus();
@@ -158,6 +193,7 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
       const health = await api.checkHostHealthDetailed();
       if (!health.reachable) {
         setHostOnline(false);
+        setShowHostConfig(true);
         const mode = localStorage.getItem('eim_lan_role');
         const hostVal = localStorage.getItem('eim_lan_host_ip');
         if (mode === 'LAN_CLIENT' && !hostVal) {
@@ -315,7 +351,7 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-4 select-none">
+    <main className="min-h-screen w-full flex items-center justify-center bg-slate-100 dark:bg-slate-950 p-4 select-none">
       <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 flex items-center justify-between">
@@ -429,16 +465,29 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
                     >
                       Install Tailscale
                     </a>
-                  ) : !tsStatus.running ? (
-                    <button
-                      type="button"
-                      onClick={handleConnectTailscale}
-                      disabled={tsConnecting}
-                      className="px-2.5 py-1 rounded bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold disabled:opacity-50"
-                    >
-                      {tsConnecting ? 'Connecting...' : 'Connect / Sign In'}
-                    </button>
-                  ) : null}
+                  ) : (
+                    <div className="flex items-center space-x-1.5">
+                      {!tsStatus.running && (
+                        <button
+                          type="button"
+                          onClick={handleConnectTailscale}
+                          disabled={tsConnecting}
+                          className="px-2.5 py-1 rounded bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-[10px] font-bold disabled:opacity-50"
+                        >
+                          {tsConnecting ? 'Connecting...' : 'Connect / Sign In'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleSwitchTailscaleAccount}
+                        disabled={tsConnecting}
+                        className="px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-[10px] font-semibold hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50"
+                        title="Sign out of current Tailscale ID and log in with a different Tailscale account"
+                      >
+                        Switch Tailscale ID
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {tsMessage && (
@@ -512,20 +561,33 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
               />
               <span>Save host connection for automatic connection on startup</span>
             </label>
-            <div className="flex justify-end space-x-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={() => setShowHostConfig(false)}
-                className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold"
+                onClick={() => {
+                  setHostIp('');
+                  setHostPort('4200');
+                  setUseHttps(false);
+                }}
+                className="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700"
               >
-                Cancel
+                Use This PC (Central Host)
               </button>
-              <button
-                type="submit"
-                className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold"
-              >
-                Save &amp; Test Host
-              </button>
+              <div className="flex space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setShowHostConfig(false)}
+                  className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-semibold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold"
+                >
+                  Save &amp; Test Host
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -554,10 +616,12 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
           {needsBootstrap && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
+                <label htmlFor="bootstrap-full-name" className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
                   Full Name
                 </label>
                 <input
+                  id="bootstrap-full-name"
+                  name="full_name"
                   type="text"
                   required
                   value={fullName}
@@ -567,10 +631,12 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
+                <label htmlFor="bootstrap-employee-code" className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
                   Employee ID
                 </label>
                 <input
+                  id="bootstrap-employee-code"
+                  name="employee_code"
                   type="text"
                   required
                   value={employeeCode}
@@ -583,12 +649,14 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
+            <label htmlFor="login-username" className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
               {needsBootstrap ? 'Central Host Username' : 'Username (Central Host / Admin / Employee)'}
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
+                id="login-username"
+                name="username"
                 type="text"
                 required
                 autoFocus
@@ -602,12 +670,14 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
+            <label htmlFor="login-password" className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
               Password
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
+                id="login-password"
+                name="password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 autoComplete={needsBootstrap ? 'new-password' : 'current-password'}
@@ -618,6 +688,8 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
               />
               <button
                 type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                title={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
@@ -629,10 +701,12 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
           {needsBootstrap && (
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
+                <label htmlFor="bootstrap-confirm-password" className="block text-xs font-semibold text-black dark:text-slate-200 mb-1">
                   Confirm Password
                 </label>
                 <input
+                  id="bootstrap-confirm-password"
+                  name="confirm_password"
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={confirmPassword}
@@ -645,7 +719,7 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
               {/* Optional Backup Upload on Initial Central Host Creation */}
               <div className="p-3 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-black dark:text-slate-200 flex items-center space-x-1.5">
+                  <label htmlFor="bootstrap-backup-file" className="text-xs font-bold text-black dark:text-slate-200 flex items-center space-x-1.5">
                     <Upload className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
                     <span>Optional: Upload Backup File (.sqlite3)</span>
                   </label>
@@ -664,6 +738,8 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
                   Restore your old companies, settings, and data while creating this Central Host. If you don&apos;t have a backup, leave this empty to continue fresh.
                 </p>
                 <input
+                  id="bootstrap-backup-file"
+                  name="backup_file"
                   type="file"
                   accept=".sqlite3,.db"
                   onChange={(e) => setBackupFile(e.target.files?.[0] || null)}
@@ -730,6 +806,6 @@ export const LoginScreen: React.FC<Props> = ({ onLoginSuccess, initialError }) =
           </p>
         </form>
       </div>
-    </div>
+    </main>
   );
 };

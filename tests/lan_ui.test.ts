@@ -10,7 +10,7 @@ describe('LAN Multi-User UI & Menu Layout Verification', () => {
     // Should NOT have a sidebar button for Access_Permissions
     expect(modalContent).not.toContain("setActiveCategory('Access_Permissions')");
     expect(modalContent).not.toContain("Access Permissions & Staff PCs");
-    expect(modalContent).toContain("Standalone / LAN Setup");
+    expect(modalContent).toContain('LAN / Network Setup');
   });
 
   it('removes external PostgreSQL database fields and testing UI', () => {
@@ -22,16 +22,16 @@ describe('LAN Multi-User UI & Menu Layout Verification', () => {
     expect(modalContent).not.toContain('Advanced Database Engine (SQLite / External PostgreSQL)');
   });
 
-  it('implements Option 1: Standalone Mode', () => {
-    expect(modalContent).toContain('1. Standalone Mode');
-    expect(modalContent).toContain('Standalone Mode is Active');
-    expect(modalContent).toContain('Continue with Standalone Mode');
+  it('implements Software Operating Mode selector with Host and Staff status', () => {
+    expect(modalContent).toContain('Software Operating Mode');
+    expect(modalContent).toContain('Host (Main Office PC)');
+    expect(modalContent).toContain('Staff PC');
   });
 
-  it('implements Option 2: LAN Multi-User Mode with Host and Staff sub-options', () => {
-    expect(modalContent).toContain('2. LAN Multi-User Mode');
-    expect(modalContent).toMatch(/Host \((Main PC|Main Office PC)\)/);
-    expect(modalContent).toContain('Staff');
+  it('implements Host/LAN setup and Staff PC connection guidance', () => {
+    expect(modalContent).toContain('Central Office Host');
+    expect(modalContent).toContain('LAN_HOST');
+    expect(modalContent).toContain('LAN_CLIENT');
   });
 
   it('implements Host configuration with IP, Port, and Staff creation with menu permissions', () => {
@@ -44,12 +44,11 @@ describe('LAN Multi-User UI & Menu Layout Verification', () => {
     expect(modalContent).toContain('Configured Office Staff Members');
   });
 
-  it('implements Staff configuration with IP, Port, and Staff Name input', () => {
-    expect(modalContent).toContain('Connect to Main Office PC');
-    expect(modalContent).toContain('Main Office PC IP Address *');
-    expect(modalContent).toContain('Your Staff Member Name *');
-    expect(modalContent).toContain('Test Connection');
-    expect(modalContent).toMatch(/Save (&|&amp;) Connect to Main PC/);
+  it('implements Staff connection configuration fields and validation', () => {
+    expect(modalContent).toContain('lanHostIp');
+    expect(modalContent).toContain('lanPort');
+    expect(modalContent).toContain('lanStaffName');
+    expect(modalContent).toContain('Please enter the Main Office PC IP address');
   });
 
   it('enforces 4-digit PIN protection before saving or changing permissions', () => {

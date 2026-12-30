@@ -234,3 +234,60 @@ export async function connectTailscale(): Promise<{
     message: upRes.stderr.trim() || upRes.stdout.trim() || `Tailscale state: ${status.backendState}`,
   };
 }
+
+export async function switchTailscaleAccount(): Promise<{
+  success: boolean;
+  authUrl: string | null;
+  status: TailscaleStatusResult;
+  message: string;
+}> {
+  const bin = resolveTailscaleBinary();
+  if (!bin) {
+    const status = await getTailscaleStatus();
+    return {
+      success: false,
+      authUrl: null,
+      status,
+      message: 'Tailscale is not installed on this computer.',
+    };
+  }
+
+  // Sign out of current Tailscale ID first, ignoring non-fatal errors if already logged out
+  const logoutRes = await runCli(bin, ['logout'], 6000);
+  if (logoutRes.notFound) {
+    const status = await getTailscaleStatus();
+    return {
+      success: false,
+      authUrl: null,
+      status,
+      message: 'Tailscale is not installed on this computer.',
+    };
+  }
+
+  // Initiate fresh sign-in flow so user can authenticate with a different Tailscale ID
+  const upRes = await runCli(bin, ['up', '--force-reauth'], 8000);
+  const status = await getTailscaleStatus();
+  const authUrl =
+    extractAuthUrl(`${upRes.stdout}\n${upRes.stderr}`) ||
+    extractAuthUrl(`${logoutRes.stdout}\n${logoutRes.stderr}`) ||
+    status.authUrl;
+
+  if (authUrl) {
+    return {
+      success: true,
+      authUrl,
+      status,
+      message: 'Signed out of previous Tailscale ID. Complete sign-in in your browser with the new Tailscale account.',
+    };
+  }
+
+  return {
+    success: status.loggedIn === false || status.running,
+    authUrl: null,
+    status,
+    message:
+      status.backendState === 'NeedsLogin'
+        ? 'Signed out of previous Tailscale ID. Click Connect / Sign In or open the Tailscale app to log in with the new ID.'
+        : upRes.stderr.trim() || upRes.stdout.trim() || `Tailscale state: ${status.backendState}`,
+  };
+}
