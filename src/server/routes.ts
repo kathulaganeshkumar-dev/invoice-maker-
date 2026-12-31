@@ -247,9 +247,8 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  // Local Tailscale VPN status & one-click connect (available on host or for authenticated Admins)
+  // Local Tailscale VPN status & one-click connect (strictly restricted to authenticated Administrators / Central Host)
   const canAccessTailscaleControl = async (req: Request): Promise<boolean> => {
-    if (isLoopbackRequest(req)) return true;
     const token = extractBearerToken(req);
     if (!token) return false;
     const user = await authService.validateSessionToken(token).catch(() => null);
@@ -1206,7 +1205,7 @@ export function createApiRouter(db: Knex): Router {
   });
 
   // ===================== DESKTOP & WORKSTATION LAN CONFIG =====================
-  router.get('/system/lan-config', async (_req: Request, res: Response) => {
+  router.get('/system/lan-config', requireAdmin, async (_req: Request, res: Response) => {
     try {
       const dataDir = getDefaultDataDir();
       const lanFile = path.join(dataDir, 'lan-config.json');
@@ -1229,11 +1228,8 @@ export function createApiRouter(db: Knex): Router {
     }
   });
 
-  router.post('/system/lan-config', adminRateLimiter, async (req: Request, res: Response) => {
+  router.post('/system/lan-config', adminRateLimiter, requireAdmin, async (req: Request, res: Response) => {
     try {
-      if (!isLoopbackRequest(req) && !req.authUser?.isAdmin) {
-        return res.status(403).json({ error: 'Host LAN configuration can only be modified from the host computer or by an Administrator.' });
-      }
       const dataDir = getDefaultDataDir();
       const lanFile = path.join(dataDir, 'lan-config.json');
       let current: any = {};

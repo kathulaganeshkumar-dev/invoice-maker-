@@ -84,6 +84,10 @@ export class PaymentService {
           }
           const inv = await trx('invoices').where({ id: alloc.invoiceId, company_id: companyId }).first();
           if (!inv) throw new Error(`Invoice ${alloc.invoiceId} not found`);
+          const invStatus = String(inv.status || '').toUpperCase();
+          if (invStatus !== 'FINALIZED' && invStatus !== 'PARTIALLY_PAID') {
+            throw new Error(`Cannot allocate payment to invoice "${inv.invoice_number || inv.id}" with status "${inv.status}". Only FINALIZED or PARTIALLY_PAID invoices accept payments.`);
+          }
 
           const invBalance = new Decimal(inv.balance_amount);
           if (allocAmount.gt(invBalance)) {
@@ -387,6 +391,10 @@ export class PaymentService {
           }
           const inv = await trx('invoices').where({ id: alloc.invoiceId, company_id: companyId }).first();
           if (!inv) throw new Error(`Invoice ${alloc.invoiceId} not found`);
+          const invStatus = String(inv.status || '').toUpperCase();
+          if (invStatus !== 'FINALIZED' && invStatus !== 'PARTIALLY_PAID') {
+            throw new Error(`Cannot allocate payment to invoice "${inv.invoice_number || inv.id}" with status "${inv.status}". Only FINALIZED or PARTIALLY_PAID invoices accept payments.`);
+          }
 
           const invBalance = new Decimal(inv.balance_amount);
           if (allocAmount.gt(invBalance)) {

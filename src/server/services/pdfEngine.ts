@@ -990,12 +990,40 @@ export class PdfEngine {
       });
     }
 
-    // Print dynamic document values (respects uploaded template layout if present)
-    const baseMetaY = hasFileBackground ? (layout?.invoice_number?.y || 120) : 98;
-    const invNumX = Math.min(layout?.invoice_number?.x || 390, width - 195);
+    // Print dynamic document values (respects uploaded preprinted-box templates when column X coords exist;
+    // blank digital letterheads get full bordered table, headers, labels, bank details & terms!)
+    const preprintedCols = layout?.table_columns;
+    const isPreprintedOverlay =
+      options.mode === 'PREPRINTED_STATIONERY' || Boolean(hasFileBackground && preprintedCols?.item_name?.x);
+    const drawChrome = !isPreprintedOverlay;
+
+    const baseMetaY = hasFileBackground ? (layout?.invoice_number?.y || 168) : 98;
+    const invNumX = Math.min(drawChrome && hasFileBackground ? 390 : (layout?.invoice_number?.x || 390), width - 195);
+
+    // Centered document title on blank digital letterheads (mirrors Quotations' clean title)
+    if (hasFileBackground && drawChrome) {
+      const docTitleMap: Record<string, string> = {
+        TAX_INVOICE: 'TAX INVOICE',
+        PROFORMA_INVOICE: 'PROFORMA INVOICE',
+        CREDIT_NOTE: 'CREDIT NOTE',
+        DEBIT_NOTE: 'DEBIT NOTE',
+        DELIVERY_CHALLAN: 'DELIVERY CHALLAN',
+      };
+      const titleText = docTitleMap[String(invoice.document_type || 'TAX_INVOICE')] || 'TAX INVOICE';
+      const titleSize = 13;
+      const titleW = fontBold.widthOfTextAtSize(titleText, titleSize);
+      const titleY = Math.max(148, baseMetaY - 16);
+      page.drawText(titleText, {
+        x: (width - titleW) / 2,
+        y: toPdfY(titleY),
+        size: titleSize,
+        font: fontBold,
+        color: rgb(0.08, 0.15, 0.28),
+      });
+    }
 
     // 1. Document Meta Information (respects detected template coordinates)
-    const invNoStr = hasFileBackground ? invoice.invoice_number : `No: ${invoice.invoice_number}`;
+    const invNoStr = drawChrome ? `No: ${invoice.invoice_number}` : invoice.invoice_number;
     page.drawText(invNoStr, {
       x: invNumX,
       y: toPdfY(baseMetaY),
@@ -1003,16 +1031,16 @@ export class PdfEngine {
       font: fontBold,
     });
 
-    const invDateY = hasFileBackground ? (layout?.invoice_date?.y || baseMetaY + 15) : baseMetaY + 14;
-    const invDateStr = hasFileBackground ? invoice.invoice_date : `Date: ${invoice.invoice_date}`;
+    const invDateY = hasFileBackground && !drawChrome ? (layout?.invoice_date?.y || baseMetaY + 15) : baseMetaY + 14;
+    const invDateStr = drawChrome ? `Date: ${invoice.invoice_date}` : invoice.invoice_date;
     page.drawText(invDateStr, {
-      x: hasFileBackground && layout?.invoice_date?.x ? layout.invoice_date.x : invNumX,
+      x: hasFileBackground && !drawChrome && layout?.invoice_date?.x ? layout.invoice_date.x : invNumX,
       y: toPdfY(invDateY),
       size: 8.5,
       font: fontRegular,
     });
 
-    if (hasFileBackground) {
+    if (hasFileBackground && !drawChrome) {
       if (layout?.po_number && invoice.po_number) {
         page.drawText(invoice.po_number, {
           x: layout.po_number.x,
@@ -1086,9 +1114,9 @@ export class PdfEngine {
 
     // 2. Customer Details
     const custX = layout?.customer_name?.x || leftX;
-    const custY = hasFileBackground ? (layout?.customer_name?.y || Math.max(baseMetaY + 10, 145)) : baseMetaY;
+    const custY = hasFileBackground ? (drawChrome ? baseMetaY : (layout?.customer_name?.y || Math.max(baseMetaY + 10, 145))) : baseMetaY;
 
-    if (!hasFileBackground) {
+    if (drawChrome) {
       page.drawText('BILLED TO / CUSTOMER:', {
         x: custX,
         y: toPdfY(custY),
@@ -1098,8 +1126,8 @@ export class PdfEngine {
       });
     }
 
-    const custNameY = !hasFileBackground ? custY + 13 : custY;
-    const custMaxW = !hasFileBackground ? Math.max(120, invNumX - custX - 14) : 260;
+    const custNameY = drawChrome ? custY + 13 : custY;
+    const custMaxW = drawChrome ? Math.max(120, invNumX - custX - 14) : 260;
     this.drawFittedCellText({
       page,
       text: invoice.customer_name,
@@ -1113,22 +1141,35 @@ export class PdfEngine {
       padX: 0,
     });
 
+    let nextCustY = custNameY + 13;
     if (invoice.billing_address) {
       const addrY = hasFileBackground && layout?.billing_address?.y ? layout.billing_address.y : custNameY + 13;
       const addrX = hasFileBackground && layout?.billing_address?.x ? layout.billing_address.x : custX;
-      page.drawText(invoice.billing_address.slice(0, 120), {
-        x: addrX,
-        y: toPdfY(addrY),
-        size: 8,
-        font: fontRegular,
-        maxWidth: hasFileBackground ? (layout?.billing_address?.width || 260) : custMaxW,
-      });
+      const addrMaxW = hasFileBackground ? (layout?.billing_address?.width || 260) : custMaxW;
+      const addrLines = invoice.billing_address
+        .slice(0, 240)
+        .replace(/\r/g, '')
+        .split('\n')
+        .map((ln) => ln.trim())
+        .filter(Boolean)
+        .flatMap((ln) => this.wrapTextLines(ln, addrMaxW, fontRegular, 8));
+      let cursorAddrY = addrY;
+      for (const ln of addrLines.slice(0, 4)) {
+        page.drawText(ln, {
+          x: addrX,
+          y: toPdfY(cursorAddrY),
+          size: 8,
+          font: fontRegular,
+        });
+        cursorAddrY += 10.5;
+      }
+      nextCustY = cursorAddrY + 2;
     }
 
     if (invoice.customer_gstin) {
-      const gstinY = hasFileBackground && layout?.customer_gstin?.y ? layout.customer_gstin.y : custNameY + 38;
-      const gstinX = hasFileBackground && layout?.customer_gstin?.x ? layout.customer_gstin.x : custX;
-      const gstinLabel = hasFileBackground ? invoice.customer_gstin : `GSTIN: ${invoice.customer_gstin}`;
+      const gstinY = drawChrome ? nextCustY : (hasFileBackground && layout?.customer_gstin?.y ? Math.max(layout.customer_gstin.y, nextCustY) : nextCustY);
+      const gstinX = drawChrome ? custX : (hasFileBackground && layout?.customer_gstin?.x ? layout.customer_gstin.x : custX);
+      const gstinLabel = drawChrome ? `GSTIN: ${invoice.customer_gstin}` : invoice.customer_gstin;
       page.drawText(gstinLabel, {
         x: gstinX,
         y: toPdfY(gstinY),
@@ -1162,30 +1203,45 @@ export class PdfEngine {
       tCols && (tCols.sr_no || tCols.item_name || tCols.total || tCols.taxable || tCols.rate)
     );
 
-    const tableTop = hasFileBackground
-      ? Math.max(layout?.table_top_y || 230, custY + 50)
-      : Math.max(172, custNameY + 54);
+    const tableTop = drawChrome
+      ? Math.max(hasFileBackground ? 225 : 172, nextCustY + 26)
+      : Math.max(layout?.table_top_y || 230, custY + 50);
     let currentY = tableTop;
+    let stdTableStartTopY = tableTop;
+    const stdColDividers = [
+      leftX,
+      leftX + 24,
+      leftX + 185,
+      leftX + 240,
+      leftX + 282,
+      leftX + 344,
+      leftX + 412,
+      leftX + 444,
+      leftX + tableWidth,
+    ];
 
     const drawStdTableHeader = (yTop: number): number => {
-      if (!hasFileBackground) {
+      stdTableStartTopY = yTop;
+      if (drawChrome) {
         page.drawRectangle({
           x: leftX,
-          y: toPdfY(yTop + 16),
+          y: toPdfY(yTop + 20),
           width: tableWidth,
-          height: 19,
+          height: 20,
           color: rgb(0.93, 0.95, 0.98),
+          borderColor: rgb(0.25, 0.3, 0.38),
+          borderWidth: 0.75,
         });
 
         const stdCols = [
-          { name: '#', left: leftX, right: leftX + 24, align: 'center' as const },
-          { name: 'Item Description', left: leftX + 24, right: leftX + 185, align: 'left' as const },
-          { name: 'HSN/SAC', left: leftX + 185, right: leftX + 240, align: 'center' as const },
-          { name: 'Qty', left: leftX + 240, right: leftX + 282, align: 'center' as const },
-          { name: 'Rate (Rs)', left: leftX + 282, right: leftX + 344, align: 'right' as const },
-          { name: 'Taxable (Rs)', left: leftX + 344, right: leftX + 412, align: 'right' as const },
-          { name: 'GST %', left: leftX + 412, right: leftX + 444, align: 'center' as const },
-          { name: 'Total (Rs)', left: leftX + 444, right: leftX + tableWidth, align: 'right' as const },
+          { name: '#', left: stdColDividers[0], right: stdColDividers[1], align: 'center' as const },
+          { name: 'Item Description', left: stdColDividers[1], right: stdColDividers[2], align: 'left' as const },
+          { name: 'HSN/SAC', left: stdColDividers[2], right: stdColDividers[3], align: 'center' as const },
+          { name: 'Qty', left: stdColDividers[3], right: stdColDividers[4], align: 'center' as const },
+          { name: 'Rate (Rs)', left: stdColDividers[4], right: stdColDividers[5], align: 'right' as const },
+          { name: 'Taxable (Rs)', left: stdColDividers[5], right: stdColDividers[6], align: 'right' as const },
+          { name: 'GST %', left: stdColDividers[6], right: stdColDividers[7], align: 'center' as const },
+          { name: 'Total (Rs)', left: stdColDividers[7], right: stdColDividers[8], align: 'right' as const },
         ];
 
         for (const c of stdCols) {
@@ -1194,23 +1250,26 @@ export class PdfEngine {
             text: c.name,
             colLeftX: c.left,
             colRightX: c.right,
-            y: toPdfY(yTop + 12),
+            y: toPdfY(yTop + 13),
             font: fontBold,
             baseSize: 8,
             align: c.align,
             padX: 4,
-            color: rgb(0.15, 0.2, 0.25),
+            color: rgb(0.12, 0.18, 0.28),
           });
         }
 
-        page.drawLine({
-          start: { x: leftX, y: toPdfY(yTop + 17) },
-          end: { x: leftX + tableWidth, y: toPdfY(yTop + 17) },
-          thickness: 0.75,
-          color: rgb(0.75, 0.75, 0.75),
-        });
+        // Draw crisp vertical dividers inside the table header
+        for (const divX of stdColDividers) {
+          page.drawLine({
+            start: { x: divX, y: toPdfY(yTop) },
+            end: { x: divX, y: toPdfY(yTop + 20) },
+            thickness: 0.6,
+            color: rgb(0.45, 0.5, 0.58),
+          });
+        }
 
-        return yTop + 28;
+        return yTop + 32;
       }
       return yTop + 5;
     };
@@ -1494,18 +1553,38 @@ export class PdfEngine {
 
         const noteBottomY = stdLineY;
 
-        if (!hasFileBackground) {
+        if (drawChrome) {
           page.drawLine({
-            start: { x: leftX, y: toPdfY(noteBottomY + 2.5) },
-            end: { x: leftX + tableWidth, y: toPdfY(noteBottomY + 2.5) },
+            start: { x: leftX, y: toPdfY(noteBottomY + 6) },
+            end: { x: leftX + tableWidth, y: toPdfY(noteBottomY + 6) },
             thickness: 0.5,
-            color: rgb(0.88, 0.88, 0.88),
+            color: rgb(0.72, 0.76, 0.82),
           });
         }
 
         currentY = noteBottomY + (stdItemCount <= 5 ? 18 : Math.max(stdPreset.titleAdv + 3.5, stdPreset.rowPad + 6));
       }
       stdItemsOnPage++;
+    }
+
+    // Close the table with crisp outer & vertical column borders right after the last item row!
+    if (drawChrome) {
+      const tableBodyCloseY = currentY - (stdItemCount <= 5 ? 12 : 4);
+      for (const divX of stdColDividers) {
+        page.drawLine({
+          start: { x: divX, y: toPdfY(stdTableStartTopY + 20) },
+          end: { x: divX, y: toPdfY(tableBodyCloseY) },
+          thickness: 0.6,
+          color: rgb(0.45, 0.5, 0.58),
+        });
+      }
+      page.drawLine({
+        start: { x: leftX, y: toPdfY(tableBodyCloseY) },
+        end: { x: leftX + tableWidth, y: toPdfY(tableBodyCloseY) },
+        thickness: 0.75,
+        color: rgb(0.25, 0.3, 0.38),
+      });
+      currentY = tableBodyCloseY;
     }
 
     // Ensure footer/totals have room on last page
@@ -1517,9 +1596,10 @@ export class PdfEngine {
       currentY = hasFileBackground ? Math.max(130, (layout?.table_top_y || 230) - 20) : 45;
     }
 
-    // 4. Totals Section (transparent text — respects uploaded template layout)
-    const maxTotalsStart = stdPageNumber === 1 ? Math.max(height - (layout?.table_bottom_margin || 220), 420) : currentY + 15;
-    const totalsY = Math.min(Math.max(currentY + 15, maxTotalsStart), height - bottomReserve);
+    // 4. Totals Section — flow immediately after the last item row (respect uploaded preprinted-box coordinates when present)
+    const totalsY = hasFileBackground && layout?.table_bottom_margin
+      ? Math.min(Math.max(currentY + 18, height - layout.table_bottom_margin), height - bottomReserve)
+      : Math.min(currentY + 22, height - bottomReserve);
 
     if (invoice.amount_in_words) {
       const wordsX = hasFileBackground && layout?.amount_in_words?.x ? layout.amount_in_words.x : leftX;
@@ -1585,7 +1665,7 @@ export class PdfEngine {
       color: rgb(0.08, 0.15, 0.25),
     });
 
-    if (!hasFileBackground) {
+    if (drawChrome) {
       // Bank details for payment (leave clearance below wrapped amount_in_words)
       const { bankName: compBankName, bankAccNo: compBankAccNo, bankIfsc: compBankIfsc } = resolveDocumentBankDetails(
         invoice,
@@ -1622,23 +1702,35 @@ export class PdfEngine {
           font: fontBold,
           color: rgb(0.4, 0.45, 0.5),
         });
-        page.drawText(terms.slice(0, 90), {
-          x: leftX,
-          y: toPdfY(totalsY + 74),
-          size: 6.5,
-          font: fontRegular,
-          color: rgb(0.4, 0.45, 0.5),
-        });
+        const termLines = String(terms)
+          .replace(/\r/g, '')
+          .split('\n')
+          .map((ln) => ln.trim())
+          .filter(Boolean)
+          .flatMap((ln) => this.wrapTextLines(ln, 315, fontRegular, 6.5));
+        let tY = totalsY + 74;
+        for (const tLine of termLines.slice(0, 7)) {
+          page.drawText(tLine, {
+            x: leftX,
+            y: toPdfY(tY),
+            size: 6.5,
+            font: fontRegular,
+            color: rgb(0.4, 0.45, 0.5),
+          });
+          tY += 9;
+        }
       }
 
-      // Bottom computer generated footnote
-      page.drawText('This is a computer generated document and does not require a physical signature.', {
-        x: leftX,
-        y: toPdfY(height - 18),
-        size: 6.5,
-        font: fontRegular,
-        color: rgb(0.55, 0.6, 0.65),
-      });
+      // Bottom computer generated footnote (only on blank white pages — avoids colliding with company letterhead footers)
+      if (!hasFileBackground) {
+        page.drawText('This is a computer generated document and does not require a physical signature.', {
+          x: leftX,
+          y: toPdfY(height - 18),
+          size: 6.5,
+          font: fontRegular,
+          color: rgb(0.55, 0.6, 0.65),
+        });
+      }
     }
 
     const forCompanyText = this.formatSignOffCompanyLine(
@@ -2030,7 +2122,7 @@ export class PdfEngine {
     const cols = isInterState
       ? [
           { name: 'S No', key: 'sr', width: 22, align: 'center' },
-          { name: 'Description of Goodes', key: 'desc', width: tableWidth - (22 + 48 + 26 + 58 + 64 + 18 + 58 + 68), align: 'left' },
+          { name: 'Description of Goods', key: 'desc', width: tableWidth - (22 + 48 + 26 + 58 + 64 + 18 + 58 + 68), align: 'left' },
           { name: 'HSN/SAC Code', key: 'hsn', width: 48, align: 'center' },
           { name: 'Qty', key: 'qty', width: 26, align: 'center' },
           { name: 'Base Rate', key: 'rate', width: 58, align: 'right' },
@@ -2042,7 +2134,7 @@ export class PdfEngine {
           { name: 'S No', key: 'sr', width: 18, align: 'center' },
           // Match the IGST description width; the extra tax columns are balanced by
           // compacting HSN and quantity slightly so both variants wrap rows identically.
-          { name: 'Description of Goodes', key: 'desc', width: tableWidth - (18 + 41 + 21 + 50 + 56 + 56 + 56 + 64), align: 'left' },
+          { name: 'Description of Goods', key: 'desc', width: tableWidth - (18 + 41 + 21 + 50 + 56 + 56 + 56 + 64), align: 'left' },
           { name: 'HSN/SAC Code', key: 'hsn', width: 41, align: 'center' },
           { name: 'Qty', key: 'qty', width: 21, align: 'center' },
           { name: 'Base Rate', key: 'rate', width: 50, align: 'right' },
@@ -2468,10 +2560,10 @@ export class PdfEngine {
       pageNumber++;
     }
 
-    // Anchor the invoice footer cleanly at the bottom of the page above the letterhead footer
-    const maxAllowedBodyEnd = height - bottomMarginPt - singlePageFooterReserve;
-    if (currentY < maxAllowedBodyEnd) {
-      currentY = maxAllowedBodyEnd;
+    // End table immediately after the last item row — never stretch empty space to the bottom of the page.
+    // Leave a compact minimum pad only when there are zero items.
+    if ((invoice.items || []).length === 0) {
+      currentY = Math.max(currentY, tableBodyStartY + 24);
     }
 
     // Draw all vertical column divider lines running through the table body
@@ -2957,7 +3049,7 @@ export class PdfEngine {
           borderColor: rgb(0, 0, 0),
           borderWidth: 0.75,
         });
-        const copyText = 'Orginal/Duplicate/Triplicate';
+        const copyText = 'Original/Duplicate/Triplicate';
         const copyW = fontRegular.widthOfTextAtSize(copyText, 8);
         page.drawText(copyText, {
           x: copyBoxX + (copyBoxW - copyW) / 2,
@@ -3400,8 +3492,8 @@ export class PdfEngine {
         color: rgb(0, 0, 0),
       });
 
-      // Col 1: Description of Goodes
-      const descText = 'Description of Goodes';
+      // Col 1: Description of Goods
+      const descText = 'Description of Goods';
       const descW = fontBold.widthOfTextAtSize(descText, 8.5);
       page.drawText(descText, {
         x: colDividers[1] + (colDividers[2] - colDividers[1] - descW) / 2,
@@ -3617,16 +3709,17 @@ export class PdfEngine {
     let currentTopY = drawHeaderAndMetadata(false); // 200.42
     let tableBodyStartY = drawTableHeader(currentTopY); // 229.58
 
-    const subtotalTopY = 517.51;
+    const maxSubtotalTopY = 517.51;
+    let subtotalTopY = maxSubtotalTopY;
     const subtotalH = 14.28;
-    const summaryTopY = subtotalTopY + subtotalH; // 531.79
+    let summaryTopY = subtotalTopY + subtotalH; // recalculated dynamically after items
     const summaryH = 45.00;
-    const bottomBoxTopY = summaryTopY + summaryH; // 576.79
-    const bottomBoxH = 138.27; // down to 715.06
+    let bottomBoxTopY = summaryTopY + summaryH; // recalculated dynamically after items
+    const bottomBoxH = 138.27;
 
     const rawItems = invoice.items || [];
     const vsMaxWidth = colDividers[2] - colDividers[1] - 8;
-    const vsPage1BodyBudget = subtotalTopY - tableBodyStartY;
+    const vsPage1BodyBudget = maxSubtotalTopY - tableBodyStartY;
     const { preset: vsPreset, rows: vsPrecomputedRows } = PdfEngine.selectAdaptiveRowPreset({
       items: rawItems,
       maxWidth: vsMaxWidth,
@@ -3790,7 +3883,14 @@ export class PdfEngine {
       tableBodyStartY = drawTableHeader(currentTopY);
     }
 
-    // Extended vertical column lines (both outer and inner) all the way from tableBodyStartY to subtotalTopY
+    // Close table immediately after the last item row — never stretch empty blank space to y=517.51
+    subtotalTopY = rawItems.length === 0
+      ? Math.max(itemCursorY, tableBodyStartY + 24)
+      : itemCursorY;
+    summaryTopY = subtotalTopY + subtotalH;
+    bottomBoxTopY = summaryTopY + summaryH;
+
+    // Vertical column lines (both outer and inner) strictly from tableBodyStartY to subtotalTopY
     for (let d = 0; d <= numDividers; d++) {
       page.drawLine({
         start: { x: colDividers[d], y: toPdfY(tableBodyStartY) },
@@ -4225,12 +4325,13 @@ export class PdfEngine {
       66
     );
 
-    // Outer border surrounding the entire document
+    // Outer border surrounding the entire document — snaps cleanly below the bottom box (+2pt margin)
+    const snappedOuterBottomY = bottomBoxTopY + bottomBoxH + 2;
     page.drawRectangle({
       x: outerLeft,
-      y: toPdfY(outerBottomY),
+      y: toPdfY(snappedOuterBottomY),
       width: outerRight - outerLeft,
-      height: (outerBottomY - outerTopY) * yScale,
+      height: (snappedOuterBottomY - outerTopY) * yScale,
       borderColor: rgb(0, 0, 0),
       borderWidth: 0.96,
     });

@@ -89,7 +89,7 @@ export async function startServer(port = 4200): Promise<express.Express> {
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
         "font-src 'self' data:",
-        "connect-src 'self' http: https: ws: wss:",
+        "connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*",
         "object-src 'self' blob:",
         "frame-ancestors 'none'",
         "base-uri 'self'",
@@ -227,8 +227,16 @@ export async function startServer(port = 4200): Promise<express.Express> {
     || path.join(process.cwd(), 'dist');
 
   // Register public & SSE endpoints BEFORE the authenticated /api router so requireAuth does not intercept them
-  // Local LAN & Tailscale network info for Direct Desktop-to-Desktop & Remote Worker setup
-  app.get('/api/network-info', (_req, res) => {
+  // Local LAN & Tailscale network info for Direct Desktop-to-Desktop & Remote Worker setup (requires authenticated Admin)
+  app.get('/api/network-info', async (req, res) => {
+    const token = extractBearerToken(req);
+    const authUser = token ? await authService.validateSessionToken(token).catch(() => null) : null;
+    if (!authUser) {
+      return res.status(401).json({ error: 'Authentication required.', code: 'AUTH_REQUIRED' });
+    }
+    if (!authUser.isAdmin && !authUser.isCentralHost) {
+      return res.status(403).json({ error: 'Administrator privileges required to view network interfaces.', code: 'ADMIN_REQUIRED' });
+    }
     const lanIps: string[] = [];
     const tailscaleIps: string[] = [];
     try {
@@ -389,6 +397,11 @@ export async function startServer(port = 4200): Promise<express.Express> {
 
   // Mount API router
   app.use('/api', createApiRouter(db));
+
+  // Return structured JSON 404 for unknown /api/* routes instead of Express HTML error pages
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.', code: 'NOT_FOUND' });
+  });
 
   // Health check endpoint with real database verification
   app.get('/health', async (_req, res) => {

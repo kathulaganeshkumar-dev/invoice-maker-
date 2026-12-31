@@ -12,13 +12,34 @@ declare global {
   }
 }
 
+const QUERY_TOKEN_ALLOWED_PATTERNS: RegExp[] = [
+  /^\/(api\/)?realtime-sync$/,
+  /^\/(api\/)?dev-reload$/,
+  /^\/(api\/)?system\/diagnostics$/,
+  /^\/(api\/)?system\/update-bundle$/,
+  /^\/(api\/)?companies\/[^/]+\/invoices\/[^/]+\/pdf$/,
+  /^\/(api\/)?companies\/[^/]+\/quotations\/[^/]+\/pdf$/,
+  /^\/(api\/)?(companies\/[^/]+\/)?quotations\/calibration-pdf$/,
+  /^\/(api\/)?companies\/[^/]+\/reports\/(gstr1-excel|gstr1-json|tally-gstr1|tally-gstr2|tally-gstr3b)$/,
+  /^\/(api\/)?companies\/[^/]+\/activity\/export-csv$/,
+  /^\/(api\/)?companies\/[^/]+\/letterheads\/[^/]+\/file$/,
+  /^\/(api\/)?companies\/[^/]+\/export\/[^/]+$/,
+  /^\/(api\/)?export\/template\/[^/]+$/,
+  /^\/(api\/)?backups\/[^/]+\/download$/,
+];
+
+export function isQueryTokenAllowedPath(req: Request): boolean {
+  const fullPath = `${req.baseUrl || ''}${req.path || ''}`.replace(/\/+$/, '') || '/';
+  return QUERY_TOKEN_ALLOWED_PATTERNS.some((re) => re.test(fullPath));
+}
+
 export function extractBearerToken(req: Request): string {
   const authHeader = String(req.headers.authorization || '').trim();
   if (authHeader.toLowerCase().startsWith('bearer ')) {
     return authHeader.slice(7).trim();
   }
-  // Allow query token ONLY for GET requests (SSE EventSource / PDF iframe / downloads)
-  if (req.method === 'GET' && typeof req.query?.token === 'string') {
+  // Allow query token ONLY on explicit GET download / PDF / SSE / template / file-preview endpoints
+  if (req.method === 'GET' && typeof req.query?.token === 'string' && isQueryTokenAllowedPath(req)) {
     return req.query.token.trim();
   }
   return '';

@@ -426,7 +426,7 @@ describe('Comprehensive System & Liabilities Audit Suite', () => {
         customer_id: custA.id,
         document_type: 'TAX_INVOICE',
         invoice_date: '2026-11-19',
-        is_finalized: true,
+        finalize_on_create: true,
         items: [
           {
             description: 'Consulting',
@@ -439,6 +439,7 @@ describe('Comprehensive System & Liabilities Audit Suite', () => {
       });
 
       // Grand total = 1180.00
+      expect(inv.status).toBe('FINALIZED');
       expect(inv.balance_amount).toBe('1180.00');
 
       // Attempting to allocate 1500 must fail

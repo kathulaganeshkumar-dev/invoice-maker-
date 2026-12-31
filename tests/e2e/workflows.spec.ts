@@ -311,8 +311,8 @@ test.describe.serial('Enterprise Management 2.0 - Full Working Procedures E2E (T
       expect(res.status(), `Expected 200 for ${p}`).toBe(200);
     }
 
-    // Verify public/loopback endpoints return 200 without token
-    expect((await request.get('/api/network-info')).status()).toBe(200);
+    // Verify /api/network-info requires auth while /health stays public
+    expect((await request.get('/api/network-info')).status()).toBe(401);
     expect((await request.get('/health')).status()).toBe(200);
   });
 

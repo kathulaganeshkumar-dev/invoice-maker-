@@ -217,7 +217,7 @@ export async function initDatabase(config?: DbConfig): Promise<Knex> {
     const pgPort = Number(effectiveConfig.pgPort || process.env.PGPORT) || 5432;
     const pgDatabase = effectiveConfig.pgDatabase || process.env.PGDATABASE || 'invoice_manager';
     const pgUser = effectiveConfig.pgUser || process.env.PGUSER || 'postgres';
-    const pgPassword = effectiveConfig.pgPassword || process.env.PGPASSWORD || 'postgres';
+    const pgPassword = effectiveConfig.pgPassword || process.env.PGPASSWORD || '';
 
     const pgDb = knex({
       client: 'pg',

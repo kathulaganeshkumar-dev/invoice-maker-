@@ -112,8 +112,12 @@ describe('LAN Connection Mode & Real-time Data Transfer Verification', () => {
     expect(res.body.timestamp).toBeDefined();
   });
 
-  it('2. Verifies network-info endpoint reports serverHost and available LAN IP addresses', async () => {
-    const res = await makeHttpRequest('GET', '/api/network-info');
+  it('2. Verifies network-info endpoint requires admin auth and reports serverHost and LAN IP addresses', async () => {
+    const unauth = await makeHttpRequest('GET', '/api/network-info');
+    expect(unauth.status).toBe(401);
+    const res = await makeHttpRequest('GET', '/api/network-info', undefined, {
+      Authorization: `Bearer ${hostToken}`,
+    });
     expect(res.status).toBe(200);
     expect(res.body.serverHost).toBe('0.0.0.0');
     expect(res.body.serverPort).toBe(TEST_PORT);

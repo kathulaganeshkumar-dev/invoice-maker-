@@ -371,51 +371,41 @@ export class InvoiceService {
       const now = new Date().toISOString();
       const wasFinalized = existing.status === 'FINALIZED';
 
-      // 1. Revert previous customer balance and stock movements if it was finalized
+      // Enforce strict immutability on finalized invoices: reject financial, line-item, customer, date, or tax mutations.
+      // Only harmless non-monetary metadata (e.g., notes, terms, PO/transport references) may be patched while unpaid.
       if (wasFinalized) {
-        const grandTotalDec = new Decimal(existing.grand_total || 0);
-        if (existing.customer_id) {
-          const oldCust = await trx('customers').where({ id: existing.customer_id, company_id: companyId }).first();
-          if (oldCust) {
-            const prevBal = new Decimal(oldCust.current_balance || 0);
-            const revertedBal =
-              existing.document_type === 'CREDIT_NOTE' ? prevBal.add(grandTotalDec) : prevBal.sub(grandTotalDec);
-            await trx('customers').where({ id: existing.customer_id, company_id: companyId }).update({
-              current_balance: revertedBal.toFixed(2),
-              updated_at: now,
-            });
-          }
+        const forbiddenChange =
+          input.items !== undefined ||
+          (input.customer_id !== undefined && String(input.customer_id || '') !== String(existing.customer_id || '')) ||
+          (input.document_type !== undefined && String(input.document_type) !== String(existing.document_type)) ||
+          (input.invoice_date !== undefined && String(input.invoice_date) !== String(existing.invoice_date)) ||
+          (input.place_of_supply_code !== undefined && String(input.place_of_supply_code) !== String(existing.place_of_supply_code || '')) ||
+          (input.place_of_supply !== undefined && String(input.place_of_supply) !== String(existing.place_of_supply_code || '')) ||
+          (input.overall_discount_amount !== undefined && !new Decimal(input.overall_discount_amount || 0).eq(new Decimal(existing.overall_discount_amount || 0))) ||
+          (input.overall_discount_percentage !== undefined && !new Decimal(input.overall_discount_percentage || 0).eq(new Decimal(existing.overall_discount_percentage || 0))) ||
+          (input.additional_charges !== undefined && !new Decimal(input.additional_charges || 0).eq(new Decimal(existing.additional_charges || 0)));
+
+        if (forbiddenChange) {
+          throw new Error(
+            'Finalized invoices are immutable: line items, customer, dates, discounts, taxes, and totals cannot be edited. Issue a Credit/Debit Note or cancel the invoice with an audited reason.'
+          );
         }
 
-        const oldMovements = await trx('inventory_transactions').where({
-          reference_document_id: invoiceId,
-          company_id: companyId,
-        });
-
-        for (const mov of oldMovements) {
-          const qty = new Decimal(mov.quantity).abs();
-          const prodRec = await trx('products').where({ id: mov.product_id, company_id: companyId }).first();
-          if (prodRec) {
-            const restoredStock = new Decimal(prodRec.current_stock || 0).add(qty);
-            await trx('products').where({ id: mov.product_id, company_id: companyId }).update({
-              current_stock: restoredStock.toFixed(2),
-              updated_at: now,
-            });
-          }
-          const existingBal = await trx('stock_balances')
-            .where({ company_id: companyId, warehouse_id: mov.warehouse_id, product_id: mov.product_id })
-            .first();
-          if (existingBal) {
-            const newWhQty = new Decimal(existingBal.quantity_on_hand || 0).add(qty);
-            const avgCost = new Decimal(existingBal.average_unit_cost || mov.unit_cost || 0);
-            await trx('stock_balances').where({ id: existingBal.id }).update({
-              quantity_on_hand: newWhQty.toFixed(2),
-              total_stock_value: newWhQty.mul(avgCost).toFixed(2),
-              last_updated_at: now,
-            });
-          }
+        const safePatch: Record<string, any> = { updated_at: now };
+        if (input.notes !== undefined) safePatch.notes = input.notes || null;
+        if (input.terms_conditions !== undefined || input.terms_and_conditions !== undefined) {
+          safePatch.terms_conditions = String(input.terms_conditions ?? input.terms_and_conditions ?? '').trim();
         }
-        await trx('inventory_transactions').where({ reference_document_id: invoiceId, company_id: companyId }).del();
+        if (input.po_number !== undefined) safePatch.po_number = input.po_number || null;
+        if (input.po_date !== undefined) safePatch.po_date = input.po_date || null;
+        if (input.vehicle_number !== undefined) safePatch.vehicle_number = input.vehicle_number || null;
+        if (input.e_way_bill_number !== undefined) safePatch.e_way_bill_number = input.e_way_bill_number || null;
+        if (input.payment_terms !== undefined) safePatch.payment_terms = input.payment_terms || null;
+
+        await trx('invoices').where({ id: invoiceId, company_id: companyId }).update(safePatch);
+        const updatedRow = await trx('invoices').where({ id: invoiceId, company_id: companyId }).first();
+        const existingItems = await trx('invoice_items').where({ invoice_id: invoiceId }).orderBy('sort_order', 'asc');
+        return { ...updatedRow, items: existingItems } as Invoice;
       }
 
       // 2. Resolve company, branch, customer, and Place of Supply BEFORE line-item tax calculation

@@ -1,5 +1,6 @@
 // src/server/services/backupRestoreService.ts - WAL-Safe Full & Per-Company Database Backup, Inspect & Live Restore Engine
 import knex, { Knex } from 'knex';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
@@ -58,6 +59,41 @@ export interface RestoreSummary {
 }
 
 const SQLITE_MAGIC_HEADER = Buffer.from('SQLite format 3\0', 'ascii');
+const ENCRYPTED_BACKUP_MAGIC = Buffer.from('EIMBK1\0\0', 'ascii');
+
+/**
+ * Derives a 256-bit key from EIM_BACKUP_ENCRYPTION_KEY using SHA-256.
+ * Returns null when backup encryption key is not configured.
+ */
+export function getBackupEncryptionKey(explicitKey?: string): Buffer | null {
+  const raw = String(explicitKey ?? process.env.EIM_BACKUP_ENCRYPTION_KEY ?? '').trim();
+  if (!raw) return null;
+  return crypto.createHash('sha256').update(raw, 'utf8').digest();
+}
+
+export function encryptBackupBuffer(plain: Buffer, key: Buffer): Buffer {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const ciphertext = Buffer.concat([cipher.update(plain), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+  return Buffer.concat([ENCRYPTED_BACKUP_MAGIC, iv, authTag, ciphertext]);
+}
+
+export function decryptBackupBuffer(payload: Buffer, key: Buffer): Buffer {
+  if (payload.length < 8 + 12 + 16 || !payload.subarray(0, 8).equals(ENCRYPTED_BACKUP_MAGIC)) {
+    throw new Error('Invalid encrypted backup header.');
+  }
+  const iv = payload.subarray(8, 20);
+  const authTag = payload.subarray(20, 36);
+  const ciphertext = payload.subarray(36);
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(authTag);
+  return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+}
+
+export function isEncryptedBackupBuffer(buf: Buffer): boolean {
+  return buf.length >= 8 && buf.subarray(0, 8).equals(ENCRYPTED_BACKUP_MAGIC);
+}
 
 // Complete list of all application tables in strict parent -> child dependency order
 export const BACKUP_TABLE_ORDER = [
@@ -437,7 +473,16 @@ export class BackupRestoreService {
       fs.writeFileSync(destPath + '.json', JSON.stringify(dump, null, 2));
     }
 
-    const finalPath = fs.existsSync(destPath) ? destPath : destPath + '.json';
+    let finalPath = fs.existsSync(destPath) ? destPath : destPath + '.json';
+    const encKey = getBackupEncryptionKey();
+    if (encKey) {
+      const plainBytes = fs.readFileSync(finalPath);
+      const encBytes = encryptBackupBuffer(plainBytes, encKey);
+      const encPath = `${finalPath}.enc`;
+      fs.writeFileSync(encPath, encBytes);
+      fs.unlinkSync(finalPath);
+      finalPath = encPath;
+    }
     const finalName = path.basename(finalPath);
     const stats = fs.statSync(finalPath);
     return {
