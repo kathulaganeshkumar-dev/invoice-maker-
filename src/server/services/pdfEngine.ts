@@ -2066,7 +2066,7 @@ export class PdfEngine {
     // Configurable clearances (when letterhead background is active, ensure >=40mm top & >=40mm bottom to clear logo and footer)
     const rawTopMarginMm = invoice.top_margin_mm !== undefined ? Number(invoice.top_margin_mm) : 40.0;
     const rawBottomMarginMm = invoice.bottom_margin_mm !== undefined ? Number(invoice.bottom_margin_mm) : 30.0;
-    const topMarginMm = hasBgOverlayForMargins ? Math.max(Math.min(rawTopMarginMm, 42.0), 38.0) : rawTopMarginMm;
+    const topMarginMm = hasBgOverlayForMargins ? Math.max(rawTopMarginMm, 50.0) : rawTopMarginMm;
     const bottomMarginMm = hasBgOverlayForMargins ? Math.max(rawBottomMarginMm, 54.0) : rawBottomMarginMm;
     const leftMarginMm = invoice.left_margin_mm !== undefined ? Number(invoice.left_margin_mm) : 15.0;
     const rightMarginMm = invoice.right_margin_mm !== undefined ? Number(invoice.right_margin_mm) : 15.0;
@@ -4510,11 +4510,11 @@ export class PdfEngine {
       quotation.terms_and_conditions ||
       quotation.terms_conditions ||
       options.company?.default_quotation_terms ||
-      `Terms &Conditions: No warranty for burn / Physical Damage.
+      `Terms & Conditions: No warranty for burn / Physical Damage.
 1. Taxes: Inclusive of GST
 2. Payment: 100% Advance along with PO
 3. Validity: 7 Days
-4. Delivery: 1 week form the date of PO
+4. Delivery: 1 week from the date of PO
 5. Installation and transport Included.`;
 
     const allLines = rawTerms
@@ -4522,7 +4522,7 @@ export class PdfEngine {
       .map((l: string) => l.trim())
       .filter((l: string) => l.length > 0);
 
-    const firstLine = allLines[0] || 'Terms &Conditions: No warranty for burn / Physical Damage.';
+    const firstLine = allLines[0] || 'Terms & Conditions: No warranty for burn / Physical Damage.';
     const isFirstLineHeader =
       firstLine.toLowerCase().includes('terms') ||
       firstLine.toLowerCase().includes('condition') ||
@@ -4531,7 +4531,7 @@ export class PdfEngine {
 
     const headerText = isFirstLineHeader
       ? firstLine
-      : 'Terms &Conditions: No warranty for burn / Physical Damage.';
+      : 'Terms & Conditions: No warranty for burn / Physical Damage.';
     const bodyLines = isFirstLineHeader ? allLines.slice(1) : allLines;
 
     const companyPan = (
