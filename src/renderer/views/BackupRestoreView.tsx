@@ -87,7 +87,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
     setRunningAuto(true);
     setAutoMsg(null);
     try {
-      const res = await api.runAutoBackupNow(companyId);
+      const res = await api.runAutoBackupNow();
       if (res.backup) {
         setAutoMsg({
           type: 'success',
@@ -110,7 +110,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
   const loadBackups = async () => {
     setLoading(true);
     try {
-      const data = await api.getBackups(companyId);
+      const data = await api.getBackups();
       setBackups(data);
     } catch (err) {
       console.error(err);
@@ -123,12 +123,9 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
     setCreating(true);
     setMessage('');
     try {
-      const created = await api.createBackup(companyId);
-      setMessage(
-        companyId
-          ? `Company backup created (${created.filename}) for ${companyName || 'this company'}!`
-          : `Full backup created (${created.filename}) — includes all companies & business data!`
-      );
+      // Full database backup: preserves ALL companies, products, customers, suppliers, invoices, GST data, and settings
+      const created = await api.createBackup();
+      setMessage(`Full backup created (${created.filename}) — includes all companies & business data!`);
       await loadBackups();
     } catch (err: any) {
       alert(err.message || 'Error creating backup');
@@ -139,13 +136,12 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
 
   const finishRestore = (res: any) => {
     const s = res?.summary;
-    const isCompanyRestore = Boolean(companyId || s?.mode === 'INTO_COMPANY');
     sessionStorage.removeItem('eim_restore_active_company_id');
     const details = s
       ? `\n\nRestored: ${s.companies ?? 0} ${s.companies === 1 ? 'company' : 'companies'}, ${s.customers} customers, ${s.suppliers} suppliers, ${s.products} products, ${s.invoices} invoices, ${s.quotations} quotations, ${s.purchases} purchases, ${s.payments} payments.`
       : '';
     alert(
-      `${isCompanyRestore ? `Company backup restored successfully into ${companyName || s?.targetCompanyName || 'your active company'}!` : 'Full backup restored successfully!'}${details}\n\nThe software will now reload with your restored data.`
+      `Full backup restored successfully!${details}\n\nThe software will now reload with all your restored companies and data.`
     );
     window.location.href = '/';
   };
@@ -157,12 +153,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
     try {
       const formData = new FormData();
       formData.append('file', file);
-      if (companyId) {
-        formData.append('mode', 'INTO_COMPANY');
-        formData.append('targetCompanyId', companyId);
-      } else {
-        formData.append('mode', 'FULL_REPLACE');
-      }
+      formData.append('mode', 'FULL_REPLACE');
       const res = await api.uploadRestoreBackup(formData);
       finishRestore(res);
     } catch (err: any) {
@@ -174,22 +165,18 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
   };
 
   const handleSavedRestore = async (filename: string) => {
-    const promptMsg = companyId
-      ? `Restore backup "${filename}" into ${companyName || 'this company'}?\n\nOther companies will NOT be changed, and a safety backup of ${companyName || 'this company'} will be created automatically first.`
-      : `Restore full backup "${filename}"?\n\nThis will restore all companies, products, customers, suppliers, invoices, GST data, and settings. A safety backup of your current data will be saved automatically first.`;
-    if (!confirm(promptMsg)) {
+    if (
+      !confirm(
+        `Restore full backup "${filename}"?\n\nThis will restore all companies, products, customers, suppliers, invoices, GST data, and settings exactly as they were when this backup was created. A safety backup of your current data will be saved automatically first.`
+      )
+    ) {
       return;
     }
 
     setRestoring(true);
     setMessage('');
     try {
-      const res = await api.restoreBackup(
-        filename,
-        companyId
-          ? { mode: 'INTO_COMPANY', targetCompanyId: companyId }
-          : { mode: 'FULL_REPLACE' }
-      );
+      const res = await api.restoreBackup(filename, { mode: 'FULL_REPLACE' });
       finishRestore(res);
     } catch (err: any) {
       alert(err.message || 'Error restoring backup');
@@ -420,9 +407,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
       {/* Backup Archives Table */}
       <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
         <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 font-bold text-xs text-black dark:text-slate-200">
-          {companyId
-            ? `Saved Backups for ${companyName || 'Active Company'} & Auto-Backups (${backups.length})`
-            : `Saved Full Database Snapshots (${backups.length})`}
+          {`Saved Full Database Snapshots (${backups.length})`}
         </div>
 
         <table className="w-full text-left text-xs">
@@ -462,7 +447,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                   <td className="py-3 px-4 text-center">
                     <div className="flex items-center justify-center space-x-2">
                       <a
-                        href={api.getBackupDownloadUrl(b.filename, companyId)}
+                        href={api.getBackupDownloadUrl(b.filename)}
                         download={b.filename}
                         className="inline-flex items-center px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-[11px] font-semibold shadow-xs transition-all"
                         title="Download this backup file to save on a USB drive or external folder"
@@ -475,7 +460,7 @@ export const BackupRestoreView: React.FC<Props> = ({ companyId, companyName }) =
                         disabled={restoring || creating}
                         onClick={() => handleSavedRestore(b.filename)}
                         className="inline-flex items-center px-3 py-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-black dark:text-slate-200 rounded text-[11px] font-semibold shadow-xs transition-all disabled:opacity-50 cursor-pointer"
-                        title="Restore this backup directly into your active company"
+                        title="Restore this full backup across all companies"
                       >
                         <span>Restore Snapshot</span>
                       </button>

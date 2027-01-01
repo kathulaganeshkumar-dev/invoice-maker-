@@ -1,0 +1,198 @@
+[
+  {
+    "filename": "01_Invoice_Standard_CGST_SGST_NoLetterhead.pdf",
+    "label": "Standard Tax Invoice (CGST+SGST, NO letterhead)",
+    "bytes": 1129306,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "02_Invoice_Standard_IGST_NoLetterhead.pdf",
+    "label": "Standard Tax Invoice (IGST, NO letterhead)",
+    "bytes": 1129270,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "03_Invoice_Proforma_NoLetterhead.pdf",
+    "label": "Proforma Invoice (NO letterhead)",
+    "bytes": 1129311,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "04_Invoice_CreditNote_NoLetterhead.pdf",
+    "label": "Credit Note (NO letterhead)",
+    "bytes": 1128646,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "05_Invoice_DeliveryChallan_NoLetterhead.pdf",
+    "label": "Delivery Challan (NO letterhead)",
+    "bytes": 1128986,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "06_Invoice_MultiPage_15Items_NoLetterhead.pdf",
+    "label": "Multi-Page Tax Invoice (15 items, NO letterhead)",
+    "bytes": 1133086,
+    "pages": 2,
+    "validPdf": true
+  },
+  {
+    "filename": "07_Invoice_VarunSystems_NormalGST_CGST_SGST.pdf",
+    "label": "Varun Systems Normal GST Invoice (CGST+SGST)",
+    "bytes": 1226076,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "08_Invoice_VarunSystems_NamedGST_IGST.pdf",
+    "label": "Varun Systems Named GST Invoice (IGST)",
+    "bytes": 1225796,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "09_Invoice_VarunShree_NormalGST_CGST_SGST.pdf",
+    "label": "Varun Shree Infotech Normal GST Invoice (CGST+SGST)",
+    "bytes": 1259604,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "10_Invoice_VarunShree_IGST.pdf",
+    "label": "Varun Shree Infotech IGST Invoice",
+    "bytes": 1259361,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "11_Invoice_Letterhead_OmSaiSolutions.pdf",
+    "label": "Tax Invoice + Om Sai Solutions Letterhead + Stamp",
+    "bytes": 1664089,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "12_Invoice_Letterhead_OneStarTech.pdf",
+    "label": "Tax Invoice + OneStar Technology Letterhead + Stamp",
+    "bytes": 1395569,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "13_Invoice_Letterhead_RavulasSystems.pdf",
+    "label": "Tax Invoice + Ravulas Systems PDF Letterhead + Stamp",
+    "bytes": 1669213,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "14_Invoice_Letterhead_RouteHatTech.pdf",
+    "label": "Tax Invoice + RouteHat Technology Letterhead + Stamp",
+    "bytes": 1349628,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "15_Invoice_Letterhead_SriSaiPower.pdf",
+    "label": "Tax Invoice + Sri Sai Power Solutions Letterhead + Stamp",
+    "bytes": 2150237,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "16_Invoice_Letterhead_ShreeSowjanyaInfra.pdf",
+    "label": "Tax Invoice + Shree Sowjanya Infra Letterhead + Stamp",
+    "bytes": 2938638,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "17_Invoice_Letterhead_VarunSystemsAP.pdf",
+    "label": "Tax Invoice + Varun Systems AP Letterhead + Vijayawada Stamp",
+    "bytes": 1338592,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "18_Invoice_Preprinted_Stationery.pdf",
+    "label": "Tax Invoice (PREPRINTED_STATIONERY overlay mode)",
+    "bytes": 1129306,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "19_Quotation_Standard_NoLetterhead_GST.pdf",
+    "label": "Standard Quotation (GST, NO letterhead)",
+    "bytes": 1175153,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "20_Quotation_Standard_NoLetterhead_NoGST.pdf",
+    "label": "Standard Quotation (Without GST, NO letterhead)",
+    "bytes": 1175099,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "21_Quotation_VarunSystems_GST_Template.pdf",
+    "label": "Varun Systems GST Quotation Template",
+    "bytes": 1225952,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "22_Quotation_VarunSystems_WithoutGST_Template.pdf",
+    "label": "Varun Systems Without-GST Quotation Template",
+    "bytes": 1225002,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "23_Quotation_Letterhead_OmSaiSolutions.pdf",
+    "label": "Quotation + Om Sai Solutions Letterhead + Stamp",
+    "bytes": 1712141,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "24_Quotation_Letterhead_VarunSystemsPDF.pdf",
+    "label": "Quotation + Varun Systems PDF Letterhead + Stamp",
+    "bytes": 1410297,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "25_Quotation_Letterhead_RavulasSystems.pdf",
+    "label": "Quotation + Ravulas Systems PDF Letterhead + Stamp",
+    "bytes": 1717330,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "26_Quotation_Letterhead_VarunShreeInfotech.pdf",
+    "label": "Quotation + Varun Shree Infotech Letterhead + Stamp",
+    "bytes": 1807686,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "27_Quotation_Preprinted_Stationery.pdf",
+    "label": "Quotation (PREPRINTED_STATIONERY overlay mode)",
+    "bytes": 1175152,
+    "pages": 1,
+    "validPdf": true
+  },
+  {
+    "filename": "28_Calibration_Grid_Letterhead.pdf",
+    "label": "Letterhead Alignment Calibration Grid",
+    "bytes": 6624,
+    "pages": 1,
+    "validPdf": true
+  }
+]

@@ -237,11 +237,11 @@ test.describe.serial('Templates Download, Demo Data Backup & Live Restore E2E (T
     if (await dismissBtn.isVisible().catch(() => false)) await dismissBtn.click();
 
     await page.getByRole('button', { name: /^Backup & Restore$/i }).click();
-    await expect(page.getByText(/Saved Backups for Demo Restore Corp/i)).toBeVisible();
+    await expect(page.getByText(/Saved Full Database Snapshots/i)).toBeVisible();
 
     // 1. Click "Create Backup Now"
     await page.getByRole('button', { name: 'Create Backup Now' }).click();
-    await expect(page.getByText(/Company backup created/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/Full backup created/i)).toBeVisible({ timeout: 15_000 });
 
     // 2. Click "Download" and verify it downloads a real SQLite3 file
     const downloadPromise = page.waitForEvent('download');
@@ -253,11 +253,11 @@ test.describe.serial('Templates Download, Demo Data Backup & Live Restore E2E (T
     expect(backupBytes.length).toBeGreaterThan(10_000);
     expect(backupBytes.subarray(0, 16).equals(SQLITE_MAGIC)).toBe(true);
 
-    // 3. Click "Run Backup Now" (Auto-Backup) and verify auto_company_ file appears
+    // 3. Click "Run Backup Now" (Auto-Backup) and verify auto_backup_ file appears
     const autoBtn = page.getByRole('button', { name: /Run (Auto-)?Backup Now/i }).first();
     if (await autoBtn.isVisible().catch(() => false)) {
       await autoBtn.click();
-      await expect(page.getByText(/auto_company_/i).first()).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText(/auto_backup_/i).first()).toBeVisible({ timeout: 15_000 });
     }
 
     // 4. Delete Demo Customer from DB to prove restore actually restores lost data!
